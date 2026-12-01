@@ -772,6 +772,12 @@ body.lvpend nav.side .navgrp,body.lvpend nav.side .navsub,body.lvpend nav.side>a
 .tgmemo{font-family:"Times New Roman",Times,serif;font-size:11pt;color:#000}.tgmemo .tgm-co{font-family:Arial,sans-serif;font-size:8.5pt;font-weight:700;border-bottom:1.2px solid #000;padding-bottom:1.5mm}.tgmemo .tgm-ti{text-align:center;font-weight:700;font-size:15pt;letter-spacing:4px;margin:4mm 0 3mm;text-decoration:underline}
 .tgmemo .tgm-hd{border-collapse:collapse;margin:0 0 4mm}.tgmemo .tgm-hd td{padding:.6mm 0;font-size:11pt;border:0}.tgmemo .tgm-p{margin:0 0 2.5mm;text-align:justify;line-height:1.45}.tgmemo .tgm-tb{font-family:Arial,sans-serif;margin:1mm 0 0}.tgmemo .tgm-tb th,.tgmemo .tgm-tb td{font-size:9pt;padding:1.2mm 1.5mm}.tgmemo .tgm-tb th{background:#fff!important;color:#000!important;border:1px solid #000}.tgmemo .tgm-tb td{border:1px solid #000}.tgmemo .hsg{margin-top:8mm}
 .tgket{width:100%;min-width:110px;padding:5px 7px;font-size:13.5px}
+nav.side .navk3 .navgrp{font-size:14px;padding:7px 10px;opacity:.85}nav.side .navk3 .navsub{margin-left:10px}nav.side .navk3>a.nsub{font-weight:600}
+@media (max-width:900px){nav.side .navk3,nav.side .navk3 .navsub{flex-direction:column!important}nav.side .navk3 .navgrp{display:flex!important;width:100%}}
+.wlsec h2{margin:0 0 10px}.wlgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}@media (max-width:760px){.wlgrid{grid-template-columns:1fr}}
+.wlf{display:flex;flex-direction:column;gap:4px;min-width:0}.wlf.open{grid-column:1/-1}.wlhd{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.wll{font-weight:600;font-size:13.5px}.wldet{font-size:12.5px;white-space:nowrap}
+.wlin{width:140px}.wlval{font-size:18px;font-weight:700;padding:4px 2px}.wlnote{font-size:12px}.wldet-box{border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:4px;background:var(--gray-bg)}.wldet-box input.wlc{width:100%;min-width:70px;padding:4px 6px;font-size:13px}
+.wlgroups{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.wlsum{width:100%;font-size:13px}.wlsum td{padding:2px 6px;border-bottom:1px dashed var(--line)}.wlyn{display:flex;gap:10px;align-items:center;margin:0 0 10px}.wlyn span{font-weight:600;font-size:13.5px;min-width:220px}
 </style>
 </head>
 <body>
@@ -791,37 +797,40 @@ body.lvpend nav.side .navgrp,body.lvpend nav.side .navsub,body.lvpend nav.side>a
     <div class="navsub" id="ng-track" data-navgs="track" hidden>
      <a class="nsub" href="#track" data-nav="track">Input proses</a>
      <a class="nsub" href="#track-riwayat" data-nav="track-riwayat">Riwayat & rekap</a></div>
-    <button type="button" class="navgrp" data-navg="p2k3" aria-expanded="false" aria-controls="ng-p2k3">P2K3</button>
+    <button type="button" class="navgrp" data-navg="k3" aria-expanded="false">K3</button>
+    <div class="navsub navk3" data-navgs="k3" id="ng-k3" hidden>
+     <a class="nsub" href="#wlkp" data-nav="wlkp">Data K3 (WLKP)</a>
+     <button type="button" class="navgrp" data-navg="p2k3" aria-expanded="false" aria-controls="ng-p2k3">P2K3</button>
     <div class="navsub" id="ng-p2k3" data-navgs="p2k3" hidden>
      <a class="nsub" href="#p2k3-org" data-nav="p2k3-org">Struktur & anggota</a>
      <a class="nsub" href="#p2k3-rapat" data-nav="p2k3-rapat">Rapat P2K3</a>
      <a class="nsub" href="#p2k3-keg" data-nav="p2k3-keg">Kegiatan K3</a>
      <a class="nsub" href="#p2k3" data-nav="p2k3">Laporan P2K3</a>
      <a class="nsub" href="#p2k3-set" data-nav="p2k3-set">Data umum perusahaan</a></div>
-    <button type="button" class="navgrp" data-navg="pg" aria-expanded="false" aria-controls="ng-pg">Program K3</button>
+     <button type="button" class="navgrp" data-navg="pg" aria-expanded="false" aria-controls="ng-pg">Program K3</button>
     <div class="navsub" id="ng-pg" data-navgs="pg" hidden>
      <a class="nsub" href="#progk3" data-nav="progk3">Rencana & pelaksanaan</a></div>
-    <button type="button" class="navgrp" data-navg="hira" aria-expanded="false" aria-controls="ng-hira">HIRADC</button>
+     <button type="button" class="navgrp" data-navg="hira" aria-expanded="false" aria-controls="ng-hira">HIRADC</button>
     <div class="navsub" id="ng-hira" data-navgs="hira" hidden>
      <a class="nsub" href="#hira" data-nav="hira">HIRA per area</a>
      <a class="nsub" href="#hira-rekap" data-nav="hira-rekap">Prioritas & rekap risiko</a>
      <a class="nsub" href="#matriks" data-nav="matriks">Matriks APD</a></div>
-    <button type="button" class="navgrp" data-navg="apd" aria-expanded="false" aria-controls="ng-apd">Kartu APD</button>
+     <button type="button" class="navgrp" data-navg="apd" aria-expanded="false" aria-controls="ng-apd">Kartu APD</button>
     <div class="navsub" id="ng-apd" data-navgs="apd" hidden>
      <a class="nsub" href="#beranda" data-nav="beranda">Perlu tindakan</a>
      <a class="nsub" href="#karyawan" data-nav="karyawan">Karyawan</a>
      <a class="nsub" href="#matriks" data-nav="matriks">Matriks APD</a>
      <a class="nsub" href="#pengaturan" data-nav="pengaturan">Jenis APD</a>
      <a class="nsub" href="#bagi" data-nav="bagi">Pembagian APD</a></div>
-    <button type="button" class="navgrp" data-navg="ptr" aria-expanded="false" aria-controls="ng-ptr">Patroli K3</button>
+     <button type="button" class="navgrp" data-navg="ptr" aria-expanded="false" aria-controls="ng-ptr">Patroli K3</button>
     <div class="navsub" id="ng-ptr" data-navgs="ptr" hidden>
      <a class="nsub" href="#patroli" data-nav="patroli">Patroli / Inspeksi K3</a></div>
-    <button type="button" class="navgrp" data-navg="kk" aria-expanded="false" aria-controls="ng-kk">Kecelakaan & investigasi</button>
+     <button type="button" class="navgrp" data-navg="kk" aria-expanded="false" aria-controls="ng-kk">Kecelakaan & investigasi</button>
     <div class="navsub" id="ng-kk" data-navgs="kk" hidden>
      <a class="nsub" href="#kecelakaan" data-nav="kecelakaan">Daftar kejadian</a>
      <a class="nsub" href="#investigasi" data-nav="investigasi">Form investigasi</a>
      <a class="nsub" href="#tindakan" data-nav="tindakan">Tindakan perbaikan</a></div>
-    <button type="button" class="navgrp" data-navg="p3k" aria-expanded="false" aria-controls="ng-p3k">Kotak P3K</button>
+     <button type="button" class="navgrp" data-navg="p3k" aria-expanded="false" aria-controls="ng-p3k">Kotak P3K</button>
     <div class="navsub" id="ng-p3k" data-navgs="p3k" hidden>
      <a class="nsub" href="#p3k" data-nav="p3k">Master kotak</a>
      <a class="nsub" href="#p3k-item" data-nav="p3k-item">Master item</a>
@@ -829,15 +838,16 @@ body.lvpend nav.side .navgrp,body.lvpend nav.side .navsub,body.lvpend nav.side>a
      <a class="nsub" href="#p3k-tarik" data-nav="p3k-tarik">Item ditarik & memo pembelian</a>
      <a class="nsub" href="#p3k-riwayat" data-nav="p3k-riwayat">Riwayat pemeriksaan</a>
      <a class="nsub" href="#lapangan" data-nav="lapangan">Mode lapangan (HP)</a></div>
-    <button type="button" class="navgrp" data-navg="apar" aria-expanded="false" aria-controls="ng-apar">APAR</button>
+     <button type="button" class="navgrp" data-navg="apar" aria-expanded="false" aria-controls="ng-apar">APAR</button>
     <div class="navsub" id="ng-apar" data-navgs="apar" hidden>
      <a class="nsub" href="#apar" data-nav="apar">Master APAR</a>
      <a class="nsub" href="#apar-cek" data-nav="apar-cek">Pemeriksaan APAR</a>
      <a class="nsub" href="#apar-lap" data-nav="apar-lap">Laporan pemeriksaan</a>
      <a class="nsub" href="#apar-pic" data-nav="apar-pic">PIC APAR</a></div>
-    <button type="button" class="navgrp" data-navg="peta" aria-expanded="false" aria-controls="ng-peta">Peta K3</button>
+     <button type="button" class="navgrp" data-navg="peta" aria-expanded="false" aria-controls="ng-peta">Peta K3</button>
     <div class="navsub" id="ng-peta" data-navgs="peta" hidden>
      <a class="nsub" href="#peta" data-nav="peta">Layout sarana K3</a></div>
+    </div>
     <button type="button" class="navgrp" data-navg="pic" aria-expanded="false" aria-controls="ng-pic">Area saya</button>
     <div class="navsub" id="ng-pic" data-navgs="pic" hidden>
      <a class="nsub" href="#pic" data-nav="pic">Temuan & pemeriksaan</a></div>
@@ -977,7 +987,7 @@ function writeErr(e){
 function readRoute(){
   const h=(location.hash||"").replace(/^#/,"");
   if(["k-","inv-","box-","itm-","cek-","prt-","lap-","hira-","bagi-","p2k3-e-","p2k3-r-","ptr-","ptrv-","p2k3-n-","p2k3-nv-"].some(p=>h.startsWith(p))) return h;
-  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","apar","apar-cek","apar-lap","apar-pic","patroli","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
+  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","apar","apar-cek","apar-lap","apar-pic","patroli","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
 }
 window.addEventListener("hashchange",()=>{S.route=readRoute(); render(); window.scrollTo(0,0);});
 function go(r){ if(location.hash!=="#"+r) location.hash=r; else {S.route=r; render();} }
@@ -1003,6 +1013,7 @@ function render(){
   else if(S.route==="p3k-item") m.innerHTML=ro+viewP3kItem();
   else if(S.route==="p3k-log") m.innerHTML=ro+viewP3kLog();
   else if(S.route==="p3k-tarik") m.innerHTML=ro+viewTarikGudang();
+  else if(S.route==="wlkp") m.innerHTML=ro+viewWlkp();
   else if(S.route.startsWith("box-")) m.innerHTML=ro+viewBox(S.route);
   else if(S.route.startsWith("itm-")) m.innerHTML=ro+viewItm(S.route);
   else if(S.route.startsWith("cek-")) m.innerHTML=ro+viewCek(S.route);
@@ -1059,7 +1070,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V11.9 · 30/11/2026 (memo item ditarik ke pembelian)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.0 · 01/12/2026 (menu K3 & Data K3 WLKP)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -2954,11 +2965,11 @@ document.addEventListener("change",async ev=>{ const el=ev.target;
 
 // ---------- menu samping yang bisa dilipat ----------
 S.navOpen=null; S._navRG=undefined;
-function navApply(){ const cur=document.querySelector("nav.side a[aria-current=page]"), grp=cur&&cur.closest(".navsub")?cur.closest(".navsub").dataset.navgs:"";
-  if(S._navRG!==grp){ S._navRG=grp; S.navOpen=grp; }
-  document.querySelectorAll("nav.side [data-navg]").forEach(b=>{ const g=b.dataset.navg, open=S.navOpen===g; b.setAttribute("aria-expanded",open); b.classList.toggle("cur",g===grp);
+function navApply(){ const cur=document.querySelector("nav.side a[aria-current=page]"), sub=cur&&cur.closest(".navsub"), grp=sub?sub.dataset.navgs:"", par=sub&&sub.parentElement&&sub.parentElement.closest(".navsub")?sub.parentElement.closest(".navsub").dataset.navgs:"";
+  const key=par+"/"+grp; if(S._navRG!==key){ S._navRG=key; if(par){ S.navOpen=par; S.navOpen2=grp; } else { S.navOpen=grp; S.navOpen2=grp==="k3"?S.navOpen2:""; } }
+  document.querySelectorAll("nav.side [data-navg]").forEach(b=>{ const g=b.dataset.navg, inner=!!b.parentElement.closest(".navsub"), open=inner?S.navOpen2===g:S.navOpen===g; b.setAttribute("aria-expanded",open); b.classList.toggle("cur",g===grp||g===par);
     const s=document.querySelector(`nav.side [data-navgs="${g}"]`); if(s) s.hidden=!open; }); }
-document.addEventListener("click",ev=>{ const b=ev.target.closest("nav.side [data-navg]"); if(!b) return; const g=b.dataset.navg; S.navOpen=S.navOpen===g?"":g; navApply(); });
+document.addEventListener("click",ev=>{ const b=ev.target.closest("nav.side [data-navg]"); if(!b) return; const g=b.dataset.navg; if(b.parentElement.closest(".navsub")){ S.navOpen2=S.navOpen2===g?"":g; } else { S.navOpen=S.navOpen===g?"":g; } navApply(); });
 
 // ---------- Master karyawan ----------
 // Kode bagian contoh M091N = huruf jenis upah (M) + 3 digit kode departemen (091) + huruf shift (N = non-shift, A–G = group A–G).
@@ -5294,7 +5305,7 @@ document.addEventListener("change",ev=>{ const el=ev.target;
 
 // ---------- Multi-unit: Dewasutratex 1, Dewasutratex 2, dan Gabungan ----------
 const UNITS={U1:{nama:"Dewasutratex 1",co:"PT. DEWASUTRATEX 1",alamat:"Jl. Cibaligo No. 76, Leuwigajah 40535, Cimahi, West Java, Indonesia"},U2:{nama:"Dewasutratex 2",co:"PT. DEWASUTRATEX 2",alamat:"Jl. Cibaligo KM 2.8, Leuwigajah 40235, Cimahi, Jawa Barat"}};
-const UNIT_COLS=["karyawan","pembagian","kotak","apar","peta","hira","kecelakaan","track","patroli","penanda","lapapar","lapangan"];
+const UNIT_COLS=["wlkp","karyawan","pembagian","kotak","apar","peta","hira","kecelakaan","track","patroli","penanda","lapapar","lapangan"];
 S.unit=(()=>{ try{ return localStorage.getItem("k3.unit")||"U2"; }catch(e){ return "U2"; } })();
 function unitOf(d){ return (d&&d.unit)||"U2"; }
 function unitChip(d){ const u=unitOf(d); return ` <span class="chip ${u==="U1"?"green":""}" style="${u==="U2"?"background:#dbeafe;color:#1d4ed8":""}">${u==="U1"?"Unit 1":"Unit 2"}</span>`; }
@@ -5528,6 +5539,74 @@ document.addEventListener("click",ev=>{ const t=ev.target.closest("[data-act]");
 document.addEventListener("change",ev=>{ const t=ev.target; if(t.id==="tgY"){ S.tgY=t.value; S.tgSel=null; render(); } else if(t.id==="tgS"){ S.tgS=t.value; S.tgSel=null; render(); }
   else if(t.dataset&&t.dataset.tgsel){ if(!S.tgSel) S.tgSel=new Set(tgRows().rows.map(x=>x._key)); if(t.checked) S.tgSel.add(t.dataset.tgsel); else S.tgSel.delete(t.dataset.tgsel); const y=window.scrollY; render(); window.scrollTo(0,y); } });
 
+// ---------- Data K3 (WLKP) dengan rincian per poin ----------
+const WL_ORG=["Pesawat Uap dan Bejana Tekan","Pesawat Tenaga Produksi","Pesawat Mekanik dan Angkat Angkut","Listrik","Penanggulangan Kebakaran","Lingkungan Kerja"];
+const WL_SEC=[
+ {id:"ahli",t:"Personil K3 — Ahli K3",ty:"org",f:[["ahli_umum","Jumlah Ahli K3 Umum"],...WL_ORG.map((x,i)=>["ahli_"+i,"Jumlah Ahli K3 "+x]),["ahli_kes","Jumlah Ahli K3 Kesehatan Kerja"],["ahli_kim","Jumlah Ahli K3 Kimia"],["ahli_tinggi","Jumlah Ahli K3 Bekerja di Ketinggian"],["ahli_kons","Jumlah Ahli K3 Konstruksi Bangunan"]]},
+ {id:"opr",t:"Personil K3 — Operator K3",ty:"org",f:[...WL_ORG.map((x,i)=>["opr_"+i,"Jumlah Operator K3 "+x]),["opr_kim","Jumlah Operator K3 Kimia"],["opr_tinggi","Jumlah Operator K3 Bekerja di Ketinggian"],["opr_kons","Jumlah Operator K3 Konstruksi Bangunan"]]},
+ {id:"tek",t:"Personil K3 — Teknisi K3",ty:"org",f:[...WL_ORG.map((x,i)=>["tek_"+i,"Jumlah Teknisi K3 "+x]),["tek_kim","Jumlah Teknisi K3 Kimia"],["tek_tinggi","Jumlah Teknisi K3 Bekerja di Ketinggian"],["tek_kons","Jumlah Teknisi K3 Konstruksi Bangunan"]]},
+ {id:"ptg",t:"Petugas K3",ty:"org",f:[["ptg_p3k","Jumlah Petugas K3 P3K"],["ptg_kes","Jumlah Petugas K3 Kesehatan Kerja"],["ptg_kim","Jumlah Petugas K3 Kimia"],["auditor","Jumlah Auditor SMK3"],["dokter","Jumlah Dokter Kesehatan Kerja"]]},
+ {id:"dmk",t:"Personil Penanggulangan Kebakaran",ty:"org",f:[["dmk_peran","Jumlah Petugas Peran Kebakaran"],["dmk_regu","Jumlah Regu Kebakaran"],["dmk_koor","Jumlah Koordinator Kebakaran"]]},
+ {id:"fas",t:"Keberadaan Fasilitas K3",ty:"item",yn:[["makan","Penyelenggaraan Makanan"]],f:[["fas_yankes","Jumlah Pelayanan Kesehatan"],["fas_ruang","Jumlah Ruang P3K"],["fas_kotak","Jumlah Kotak P3K",{auto:"kotak"}],["fas_apd","Jumlah Alat Pelindung Diri"]]},
+ {id:"alat",t:"Keberadaan Alat",ty:"alat",f:[["al_prod","Total Mesin Produksi"],["al_diesel","Total Mesin Tenaga/Mesin Diesel"],["al_aa","Total Pesawat Angkat Angkut"],["al_mek","Total Pesawat Mekanik"],["al_uap","Total Pesawat Uap"],["al_bejana","Total Bejana Bertekanan"],["al_ipk","Total Instalasi Penanggulangan Kebakaran"],["al_apar","Total Alat Pemadam Kebakaran",{auto:"apar"}],["al_lift","Total Elevator/Pesawat Lift"],["al_esk","Total Eskalator"],["al_tangki","Total Tangki Timbun"],["al_kimia","Total Instalasi Pengelolaan Bahan Kimia"],["al_petir","Total Instalasi Penyalur Petir"]]},
+ {id:"limbah",t:"Limbah Produksi",ty:"limbah",yn:[["lb_olah","Memiliki Instalasi Pengolahan"],["lb_pihak3","Limbah Diambil oleh Pihak Ke-3"]],f:[["lb_qty","Kuantitas",{sat:true}]]}];
+function wlDoc(u){ u=u||S.unit; const k="wlkp/"+u; if(!STORE[k]) STORE[k]={unit:u,f:{},yn:{},dibuat:new Date().toISOString()}; return STORE[k]; }
+function wlPeek(u){ return STORE["wlkp/"+u]||{f:{},yn:{}}; }
+function wlUnits(){ return S.unit==="ALL"?["U1","U2"]:[S.unit]; }
+function wlAuto(kind,u){ const per=c=>Object.keys(STORE).filter(k=>k.startsWith(c+"/")&&k.split("/").length===2&&unitOf(STORE[k])===u).map(k=>STORE[k]);
+  if(kind==="kotak"){ const L=per("kotak"); return {n:L.length,rows:L.map(b=>({bagian:b.bagian||"(tanpa bagian)",nama:b.kode+(b.penempatan?" · "+b.penempatan:""),jumlah:1}))}; }
+  if(kind==="apar"){ const L=per("apar").filter(a=>(a.status||"aktif")!=="afkir"); return {n:L.length,rows:L.map(a=>({bagian:a.bagian||"(tanpa bagian)",nama:(typeof apJenis==="function"?apJenis(a):"")||(/^CAR/i.test(a.bc)?"APAR CO2":"APAR Powder"),jumlah:1}))}; }
+  return {n:0,rows:[]}; }
+function wlVal(sec,fd,u){ const [key,,opt]=fd, d=wlPeek(u), x=(d.f||{})[key]||{}; if(opt&&opt.auto) return wlAuto(opt.auto,u).n;
+  const det=x.det||[]; if(det.length) return sec.ty==="org"?det.length:det.reduce((a,r)=>a+(+r.jumlah||0),0); return x.v==null||x.v===""?null:+x.v; }
+function wlValAll(sec,fd){ let t=null; wlUnits().forEach(u=>{ const v=wlVal(sec,fd,u); if(v!=null) t=(t||0)+v; }); return t; }
+function viewWlkp(){ const ro=!S.canWrite||S.unit==="ALL";
+  return `<h1>Data K3 (WLKP)</h1><p class="sub">Angka untuk diisi di WLKP Kemnaker aspek K3${S.unit==="ALL"?" — gabungan kedua unit":" — "+esc(unitName(S.unit))}. Setiap poin bisa dilengkapi rincian; angka otomatis dihitung dari rincian.</p>
+   <div class="row" style="gap:6px;margin-bottom:10px"><button class="btn" data-act="wl-copy">Salin semua angka</button><button class="btn" data-act="wl-expand">${S.wlOpenAll?"Sembunyikan semua detail":"Tampilkan semua detail"}</button></div>
+   ${WL_SEC.map(sec=>`<section class="panel wlsec"><h2>${esc(sec.t)}</h2>
+    ${(sec.yn||[]).map(([k,l])=>{ const on=wlUnits().some(u=>!!(wlPeek(u).yn||{})[k]); return `<label class="wlyn"><span>${esc(l)}</span>${ro?`<b>${on?"Ya":"Tidak"}</b>`:`<select data-wlyn="${k}"><option value="1" ${on?"selected":""}>Ya</option><option value="0" ${on?"":"selected"}>Tidak</option></select>`}</label>`; }).join("")}
+    <div class="wlgrid">${sec.f.map(fd=>wlField(sec,fd,ro)).join("")}</div></section>`).join("")}`; }
+function wlField(sec,fd,ro){ const [key,label,opt]=fd, u=S.unit, d=S.unit==="ALL"?{f:{}}:wlPeek(u), x=(d.f||{})[key]||{}, det=x.det||[], auto=opt&&opt.auto, val=wlValAll(sec,fd), open=S.wlOpenAll||(S.wlOpen||{})[key];
+  const nDet=auto?wlUnits().reduce((a,uu)=>a+wlAuto(auto,uu).rows.length,0):det.length, locked=ro||auto||det.length;
+  const inp=locked?`<div class="wlval">${val==null?"–":val.toLocaleString("id-ID")}${opt&&opt.sat?" "+esc(x.sat||"Ton"):""}</div>`:`<input type="number" min="0" step="any" class="wlin" data-wlv="${key}" value="${x.v==null?"":esc(x.v)}" placeholder="0">${opt&&opt.sat?`<select data-wlsat="${key}">${["Ton","Kg","m³","Liter"].map(o=>`<option ${(x.sat||"Ton")===o?"selected":""}>${o}</option>`).join("")}</select>`:""}`;
+  return `<div class="wlf${open?" open":""}"><div class="wlhd"><span class="wll">${esc(label)}</span><button type="button" class="linkbtn wldet" data-wlopen="${key}">${open?"Sembunyikan detail":"Tampilkan detail"}${nDet?" ("+nDet+")":""}</button></div>
+   <div class="row" style="gap:6px;flex-wrap:nowrap">${inp}</div>${auto?`<div class="muted wlnote">Otomatis dari ${auto==="kotak"?"data Kotak P3K":"data APAR aktif"}</div>`:det.length?`<div class="muted wlnote">Dihitung dari rincian</div>`:""}
+   ${open?wlDetail(sec,fd,ro):""}</div>`; }
+function wlDetail(sec,fd,ro){ const [key,,opt]=fd, auto=opt&&opt.auto;
+  if(S.unit==="ALL"&&!auto) return `<div class="wldet-box muted">Pilih unit (Dewasutratex 1 atau 2) untuk melihat dan mengisi rincian.</div>`;
+  if(auto){ const rows=wlUnits().flatMap(u=>wlAuto(auto,u).rows); return `<div class="wldet-box">${wlGroup(rows)}</div>`; }
+  const x=(wlPeek(S.unit).f||{})[key]||{}, det=x.det||[];
+  if(sec.ty==="org") return `<div class="wldet-box"><div class="tablewrap"><table><thead><tr><th>No</th><th>NRP</th><th>Nama</th><th>Bagian</th><th>No. sertifikat / lisensi</th><th>Berlaku s/d</th><th>Ket.</th>${ro?"":"<th></th>"}</tr></thead><tbody>
+    ${det.map((r,i)=>`<tr><td class="c">${i+1}</td>${ro?`<td class="num">${esc(r.nrp||"")}</td><td>${esc(r.nama||"")}</td><td>${esc(r.bagian||"")}</td><td>${esc(r.sert||"")}</td><td class="num">${r.sd?fmt(r.sd):""}</td><td>${esc(r.ket||"")}</td>`:
+      `<td><input class="wlc" data-wlr="${key}|${i}|nrp" value="${esc(r.nrp||"")}" placeholder="NRP" style="width:90px"></td><td><input class="wlc" data-wlr="${key}|${i}|nama" value="${esc(r.nama||"")}" list="wlNamaDL"></td><td><input class="wlc" data-wlr="${key}|${i}|bagian" value="${esc(r.bagian||"")}"></td><td><input class="wlc" data-wlr="${key}|${i}|sert" value="${esc(r.sert||"")}"></td><td><input type="date" class="wlc" data-wlr="${key}|${i}|sd" value="${esc(r.sd||"")}"></td><td><input class="wlc" data-wlr="${key}|${i}|ket" value="${esc(r.ket||"")}"></td><td><button class="btn small danger" data-wldel="${key}|${i}" aria-label="Hapus">✕</button></td>`}</tr>`).join("")||`<tr><td colspan="8" class="empty">Belum ada rincian. Angka diisi manual.</td></tr>`}</tbody></table></div>
+    ${ro?"":`<div class="row" style="gap:6px;margin-top:6px"><input id="wlNrp_${key}" placeholder="Ketik NRP atau nama karyawan" list="wlNamaDL" style="flex:1;max-width:320px"><button class="btn small" data-wladd="${key}">+ Tambah dari Master karyawan</button><button class="btn small" data-wladdx="${key}">+ Tambah non-karyawan</button></div><datalist id="wlNamaDL">${[...S.list.values()].filter(k=>k.aktif!==false).slice(0,3000).map(k=>`<option value="${esc(k.nrp+" – "+k.nama)}">`).join("")}</datalist>`}</div>`;
+  const isL=sec.ty==="limbah";
+  return `<div class="wldet-box"><div class="tablewrap"><table><thead><tr><th>No</th><th>${isL?"Jenis limbah":sec.ty==="alat"?"Bagian / lokasi":"Nama / lokasi"}</th><th>${isL?"Pengangkut / pihak ke-3":sec.ty==="alat"?"Jenis / nama alat":"Keterangan"}</th><th class="num">Jumlah</th>${ro?"":"<th></th>"}</tr></thead><tbody>
+    ${det.map((r,i)=>`<tr><td class="c">${i+1}</td>${ro?`<td>${esc(r.bagian||"")}</td><td>${esc(r.nama||"")}</td><td class="num">${esc(r.jumlah||"")}</td>`:`<td><input class="wlc" data-wlr="${key}|${i}|bagian" value="${esc(r.bagian||"")}" list="wlBagDL"></td><td><input class="wlc" data-wlr="${key}|${i}|nama" value="${esc(r.nama||"")}"></td><td><input type="number" min="0" step="any" class="wlc" data-wlr="${key}|${i}|jumlah" value="${esc(r.jumlah||"")}" style="width:90px"></td><td><button class="btn small danger" data-wldel="${key}|${i}" aria-label="Hapus">✕</button></td>`}</tr>`).join("")||`<tr><td colspan="5" class="empty">Belum ada rincian. Angka diisi manual.</td></tr>`}</tbody></table></div>
+    ${ro?"":`<button class="btn small" style="margin-top:6px" data-wladdr="${key}">+ Tambah baris</button><datalist id="wlBagDL">${(typeof bagianList==="function"?bagianList():[]).map(b=>`<option value="${esc(b)}">`).join("")}</datalist>`}
+    ${sec.ty==="alat"&&det.length?wlGroup(det):""}</div>`; }
+function wlGroup(rows){ const g=(f)=>{ const m=new Map(); rows.forEach(r=>{ const k=r[f]||"–"; m.set(k,(m.get(k)||0)+(+r.jumlah||0)); }); return [...m.entries()].sort((a,b)=>b[1]-a[1]); };
+  const t=(title,L)=>`<div><b style="font-size:13px">${title}</b><table class="wlsum"><tbody>${L.map(([k,n])=>`<tr><td>${esc(k)}</td><td class="num"><b>${n.toLocaleString("id-ID")}</b></td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="wlgroups">${t("Total per bagian",g("bagian"))}${t("Total per jenis",g("nama"))}</div>`; }
+async function wlSave(){ wlDoc().diubah=new Date().toISOString(); await persist(); notify(); }
+function wlFieldObj(key){ const d=wlDoc(); d.f=d.f||{}; return d.f[key]=d.f[key]||{}; }
+document.addEventListener("change",ev=>{ const t=ev.target; if(!t.dataset) return;
+  if(t.dataset.wlv){ wlFieldObj(t.dataset.wlv).v=t.value===""?null:+t.value; wlSave(); }
+  else if(t.dataset.wlsat){ wlFieldObj(t.dataset.wlsat).sat=t.value; wlSave(); }
+  else if(t.dataset.wlyn){ const d=wlDoc(); d.yn=d.yn||{}; d.yn[t.dataset.wlyn]=t.value==="1"; wlSave(); }
+  else if(t.dataset.wlr){ const [key,i,f]=t.dataset.wlr.split("|"), o=wlFieldObj(key), r=(o.det||[])[+i]; if(!r) return; r[f]=t.value.trim();
+    if(f==="nrp"){ const k=kByNrp(r.nrp); if(k){ r.nama=k.nama; r.bagian=k.bagian||""; } } wlSave().then(()=>{ if(f==="nrp"||f==="jumlah"){ const y=window.scrollY; render(); window.scrollTo(0,y); } }); } });
+document.addEventListener("click",ev=>{ const t=ev.target, y=window.scrollY, rr=()=>{ render(); window.scrollTo(0,y); };
+  const op=t.closest("[data-wlopen]"); if(op){ S.wlOpen=S.wlOpen||{}; const k=op.dataset.wlopen; S.wlOpen[k]=!(S.wlOpen[k]||S.wlOpenAll); if(S.wlOpenAll&&!S.wlOpen[k]){ S.wlOpenAll=false; } rr(); return; }
+  if(t.closest('[data-act="wl-expand"]')){ S.wlOpenAll=!S.wlOpenAll; S.wlOpen={}; rr(); return; }
+  const ad=t.closest("[data-wladd]"); if(ad){ const key=ad.dataset.wladd, q=(($("#wlNrp_"+key)||{}).value||"").trim(), nrp=q.split(" – ")[0].trim(); let k=kByNrp(nrp); if(!k){ const n=q.toLowerCase(); const c=[...S.list.values()].filter(x=>(x.nama||"").toLowerCase()===n); if(c.length===1) k=c[0]; }
+    if(!k){ toast("Karyawan tidak ditemukan. Pilih dari daftar (NRP – nama)."); return; } const o=wlFieldObj(key); o.det=o.det||[]; if(o.det.some(r=>r.nrp===k.nrp)){ toast(k.nama+" sudah ada di daftar."); return; } o.det.push({nrp:k.nrp,nama:k.nama,bagian:k.bagian||""}); wlSave().then(rr); return; }
+  const ax=t.closest("[data-wladdx]"); if(ax){ const o=wlFieldObj(ax.dataset.wladdx); o.det=o.det||[]; o.det.push({nrp:"",nama:"",bagian:"",ket:"non-karyawan"}); wlSave().then(rr); return; }
+  const ar=t.closest("[data-wladdr]"); if(ar){ const o=wlFieldObj(ar.dataset.wladdr); o.det=o.det||[]; o.det.push({bagian:"",nama:"",jumlah:1}); wlSave().then(rr); return; }
+  const dl=t.closest("[data-wldel]"); if(dl){ const [key,i]=dl.dataset.wldel.split("|"), o=wlFieldObj(key); (o.det||[]).splice(+i,1); wlSave().then(rr); return; }
+  if(t.closest('[data-act="wl-copy"]')){ const L=[]; WL_SEC.forEach(sec=>{ L.push("== "+sec.t+" =="); (sec.yn||[]).forEach(([k,l])=>L.push(l+": "+(wlUnits().some(u=>!!(wlPeek(u).yn||{})[k])?"Ya":"Tidak"))); sec.f.forEach(fd=>{ const v=wlValAll(sec,fd); L.push(fd[1]+": "+(v==null?"":v)+(fd[2]&&fd[2].sat?" "+(((wlPeek(S.unit==="ALL"?"U2":S.unit).f||{})[fd[0]]||{}).sat||"Ton"):"")); }); L.push(""); });
+    const txt=L.join("\n"); (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Semua angka disalin.")).catch(()=>{ openDlg(`<header><h2>Angka WLKP</h2></header><div class="body"><textarea style="width:100%;height:50vh">${esc(txt)}</textarea></div><footer><button class="btn" value="cancel">Tutup</button></footer>`,async()=>{}); }); } });
+
 // ---------- konfirmasi saat scan item yang seharusnya ditarik ----------
 function tarikPerlu(x){ if(!x||!x.exp) return false; const e=expSt(x.exp); return e.cls==="red"||e.cls==="amber"; }
 function tarikTxt(x){ if(!x||!x.exp) return ""; const e=expSt(x.exp), d=daysBetween(todayISO(),x.exp); return e.cls==="red"?`sudah kadaluarsa sejak ${fmt(x.exp)}`:`kadaluarsa ${fmt(x.exp)} (${d} hari lagi, sudah masuk masa tarik H-6 bulan)`; }
@@ -5673,21 +5752,23 @@ document.addEventListener("click",async ev=>{ const a=ev.target.closest("[data-a
   else if(a.dataset.act==="qr-print"){ try{ const c=await qrCanvas(1000), pa=$("#printArea"); pa.innerHTML=`<div style="text-align:center;font-family:Arial,sans-serif;padding-top:30mm"><h1 style="font-size:22pt;margin:0 0 4mm">K3 Dewasutratex</h1><p style="margin:0 0 8mm;font-size:12pt">Pindai untuk membuka & memasang aplikasi</p><img src="${c.toDataURL()}" style="width:110mm;height:110mm" alt=""><p style="margin:8mm 0 0;font-size:13pt"><b>${esc(appUrl())}</b></p></div>`; document.body.classList.add("printing"); const done=()=>{ document.body.classList.remove("printing"); window.removeEventListener("afterprint",done); }; window.addEventListener("afterprint",done); setTimeout(()=>{ window.print(); setTimeout(done,500); },200); }catch(e){ toast("Kode QR perlu internet untuk dibuat."); } } });
 
 // ---------- urutan menu yang bisa diatur & dikunci (per perangkat) ----------
-const NAV_DEF=["ms","track","p2k3","pg","hira","apd","ptr","kk","p3k","apar","peta","pic","akses","data"];
+const NAV_DEF=["ms","track","k3","pic","akses","data"], NAV_K3=["p2k3","pg","hira","apd","ptr","kk","p3k","apar","peta"];
+function navOrderGetK3(){ try{ const o=JSON.parse(localStorage.getItem("k3.navOrderK3")||"null"); if(Array.isArray(o)) return o.filter(k=>NAV_K3.includes(k)).concat(NAV_K3.filter(k=>!o.includes(k))); }catch(e){} return NAV_K3.slice(); }
 function navOrderGet(){ try{ const o=JSON.parse(localStorage.getItem("k3.navOrder")||"null"); if(Array.isArray(o)) return o.filter(k=>NAV_DEF.includes(k)).concat(NAV_DEF.filter(k=>!o.includes(k))); }catch(e){} return NAV_DEF.slice(); }
 function navOrderApply(){ const nav=document.querySelector("nav.side"), foot=nav&&nav.querySelector(".foot"); if(!nav||!foot) return; const tools=nav.querySelector(".navtools");
-  navOrderGet().forEach(k=>{ const b=nav.querySelector(`.navgrp[data-navg="${k}"]`), d=nav.querySelector(`.navsub[data-navgs="${k}"]`); if(b){ nav.insertBefore(b,tools||foot); if(d) nav.insertBefore(d,tools||foot); } }); }
+  navOrderGet().forEach(k=>{ const b=nav.querySelector(`.navgrp[data-navg="${k}"]`), d=nav.querySelector(`.navsub[data-navgs="${k}"]`); if(b){ nav.insertBefore(b,tools||foot); if(d) nav.insertBefore(d,tools||foot); } });
+  const kc=document.getElementById("ng-k3"); if(kc) navOrderGetK3().forEach(k=>{ const b=kc.querySelector(`.navgrp[data-navg="${k}"]`), d=kc.querySelector(`.navsub[data-navgs="${k}"]`); if(b){ kc.appendChild(b); if(d) kc.appendChild(d); } }); }
 function navEditOn(){ return document.body.classList.contains("navedit"); }
 function navToolsDraw(){ const nav=document.querySelector("nav.side"); if(!nav) return; let t=nav.querySelector(".navtools"); if(!t){ t=document.createElement("div"); t.className="navtools"; nav.insertBefore(t,nav.querySelector(".foot")); }
   t.innerHTML=navEditOn()?`<button type="button" class="btn small primary" data-navlock>🔒 Selesai & kunci urutan</button><button type="button" class="linkbtn" data-navreset>Kembalikan urutan bawaan</button>`:`<button type="button" class="linkbtn" data-navunlock>⇅ Atur urutan menu</button>`;
   nav.querySelectorAll(".navgrp").forEach(b=>{ let a=b.querySelector(".navmv"); if(navEditOn()){ if(!a){ a=document.createElement("span"); a.className="navmv"; a.innerHTML=`<span role="button" tabindex="0" data-navmv="-1" aria-label="Naikkan">▲</span><span role="button" tabindex="0" data-navmv="1" aria-label="Turunkan">▼</span>`; b.appendChild(a); } } else if(a) a.remove(); }); }
-function navMove(k,dx){ const o=navOrderGet().filter(x=>document.querySelector(`nav.side .navgrp[data-navg="${x}"]`)&&getComputedStyle(document.querySelector(`nav.side .navgrp[data-navg="${x}"]`)).display!=="none"), all=navOrderGet(), i=o.indexOf(k), j=i+dx; if(i<0||j<0||j>=o.length) return;
+function navMove(k,dx){ if(NAV_K3.includes(k)){ const all=navOrderGetK3(), i=all.indexOf(k), j=i+dx; if(i<0||j<0||j>=all.length) return; [all[i],all[j]]=[all[j],all[i]]; try{ localStorage.setItem("k3.navOrderK3",JSON.stringify(all)); }catch(e){} navOrderApply(); return; } const o=navOrderGet().filter(x=>document.querySelector(`nav.side .navgrp[data-navg="${x}"]`)&&getComputedStyle(document.querySelector(`nav.side .navgrp[data-navg="${x}"]`)).display!=="none"), all=navOrderGet(), i=o.indexOf(k), j=i+dx; if(i<0||j<0||j>=o.length) return;
   const a=all.indexOf(o[i]), b=all.indexOf(o[j]); [all[a],all[b]]=[all[b],all[a]]; try{ localStorage.setItem("k3.navOrder",JSON.stringify(all)); }catch(e){} navOrderApply(); }
 document.addEventListener("click",ev=>{ const t=ev.target;
   const mv=t.closest("[data-navmv]"); if(mv){ ev.preventDefault(); ev.stopPropagation(); navMove(mv.closest(".navgrp").dataset.navg,+mv.dataset.navmv); return; }
   if(t.closest("[data-navunlock]")){ document.body.classList.add("navedit"); navToolsDraw(); toast("Gunakan ▲ ▼ untuk mengubah urutan menu, lalu kunci."); return; }
   if(t.closest("[data-navlock]")){ document.body.classList.remove("navedit"); navToolsDraw(); toast("Urutan menu dikunci."); return; }
-  if(t.closest("[data-navreset]")){ try{ localStorage.removeItem("k3.navOrder"); }catch(e){} navOrderApply(); toast("Urutan menu dikembalikan ke bawaan."); return; } },true);
+  if(t.closest("[data-navreset]")){ try{ localStorage.removeItem("k3.navOrder"); localStorage.removeItem("k3.navOrderK3"); }catch(e){} navOrderApply(); toast("Urutan menu dikembalikan ke bawaan."); return; } },true);
 setTimeout(()=>{ navOrderApply(); navToolsDraw(); },0);
 
 // ---------- Ubah teks tanda tangan dokumen cetak (per dokumen, tersimpan sebagai pengaturan) ----------
@@ -6088,7 +6169,7 @@ document.addEventListener("click",ev=>{ const t=ev.target, pane=document.querySe
 // Disinkronkan: karyawan & kartu APD, pembagian APD, kotak P3K, APAR, peta, HIRADC, kecelakaan & investigasi, beserta pengaturannya.
 // Tetap lokal: track proses. Field "nik" tidak pernah dikirim ke server (NIK hanya ada di komputer kantor).
 const FB_CFG={apiKey:"AIzaSyDO6zLuw8sMEWTExa1UuEFxeGvBSx6Pn8o",authDomain:"k3-dewasutratex.firebaseapp.com",projectId:"k3-dewasutratex",storageBucket:"k3-dewasutratex.firebasestorage.app",messagingSenderId:"864608893325",appId:"1:864608893325:web:f12a06b2a9d4506ce9e5c4"};
-const FB_VER="10.12.2", SYNC_COLS=["respon","track","penanda","karyawan","pembagian","kotak","apar","peta","hira","kecelakaan","p2k3","p2k3keg","patroli","progk3","p2k3rapat"], SYNC_SET=["p3k","hira","peta","aparpic","apd","masaPakai","matriks","p2k3","p2k3org","track","cetak"], SY_VER=2, BLOB_MIN=40000, CHUNK=700000;
+const FB_VER="10.12.2", SYNC_COLS=["respon","track","penanda","wlkp","karyawan","pembagian","kotak","apar","peta","hira","kecelakaan","p2k3","p2k3keg","patroli","progk3","p2k3rapat"], SYNC_SET=["p3k","hira","peta","aparpic","apd","masaPakai","matriks","p2k3","p2k3org","track","cetak"], SY_VER=2, BLOB_MIN=40000, CHUNK=700000;
 const SY_OWNER="adrisatriaputra3@gmail.com";
 const SY={me:null,users:new Map(),acc:null,ready:{},admins:null,fb:null,auth:null,db:null,user:null,meta:{base:{},seen:{},joined:"",blobs:{}},loaded:false,unsub:[],live:{},busy:0,inflight:{},err:"",lastOk:"",timer:null,dev:""};
 function syTrackOK(){ return !!(SY.user&&SY.meta.joined==="up"&&syLevel()==="super"); }
