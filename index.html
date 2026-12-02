@@ -530,6 +530,13 @@ body.hprole nav.side [data-navg="track"],body.hprole nav.side .navgrp[data-navg=
 .ptrlp{margin:0 0 2mm}.ptrlp b{display:block}.ptrlp div{border-bottom:.6pt solid #000;padding:.5mm 0 1mm;min-height:4mm}
 .ptrsg4{margin-top:5mm;table-layout:fixed;break-inside:avoid}.ptrsg4 td{border:0;text-align:center;vertical-align:top;width:25%}
 .ptrbrk{break-before:page}
+.ptrkes{font-size:8pt;line-height:1.4;border:.6pt solid #000;padding:1.5mm 2mm}
+.ptrsktb{flex-wrap:wrap;align-items:flex-end;gap:8px}.ptrsktb .f{margin:0}
+.ptrsktbl{width:100%;border-collapse:collapse;font-size:14px}.ptrsktbl th,.ptrsktbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.ptrsktbl th{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}.ptrsktbl .num{text-align:right}
+.ptrsktbl tr.skbad td:first-child{box-shadow:inset 3px 0 0 var(--red)}.skok{color:var(--green)}.sklo{color:var(--red)}
+.ptrskg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.ptrskg .panel{margin:0}
+.skgrow{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:0 0 10px;font-size:14px}.skgrow .ptrbar{grid-column:1/-1;margin-top:2px}
+@media (max-width:760px){.ptrskg{grid-template-columns:1fr}}
 .pgtab th,.pgtab td{padding:6px 6px}.pgtab td.pgc,.pgtab th.c{text-align:center;width:34px;min-width:34px;padding:4px 2px;font-weight:700}
 .pgtab th.now{background:var(--accent);color:#fff;border-radius:4px}
 .pgtab td.pgc.on{background:var(--gray-bg);color:var(--muted);cursor:pointer}
@@ -1011,7 +1018,7 @@ function writeErr(e){
 function readRoute(){
   const h=(location.hash||"").replace(/^#/,"");
   if(["k-","inv-","box-","itm-","cek-","prt-","lap-","hira-","bagi-","p2k3-e-","p2k3-r-","ptr-","ptrv-","p2k3-n-","p2k3-nv-"].some(p=>h.startsWith(p))) return h;
-  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","apar","apar-cek","apar-lap","apar-pic","patroli","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
+  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","apar","apar-cek","apar-lap","apar-pic","patroli","ptrsk","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
 }
 window.addEventListener("hashchange",()=>{S.route=readRoute(); render(); window.scrollTo(0,0);});
 function go(r){ if(location.hash!=="#"+r) location.hash=r; else {S.route=r; render();} }
@@ -1020,7 +1027,7 @@ function go(r){ if(location.hash!=="#"+r) location.hash=r; else {S.route=r; rend
 function render(){
   document.querySelectorAll("[data-nav]").forEach(a=>{
     const on = a.dataset.nav===S.route || (a.dataset.nav==="karyawan" && S.route.startsWith("k-")) || (a.dataset.nav==="investigasi" && S.route.startsWith("inv-")) || (a.dataset.nav==="p3k" && /^(box|cek|prt)-/.test(S.route)) || (a.dataset.nav==="p3k-item" && S.route.startsWith("itm-"));
-    if(on||(a.dataset.nav==="patroli"&&/^ptrv?-/.test(S.route))||(a.dataset.nav==="p2k3"&&/^p2k3-[er]-/.test(S.route))||(a.dataset.nav==="p2k3-rapat"&&/^p2k3-nv?-/.test(S.route))||(a.dataset.nav==="bagi"&&S.route.startsWith("bagi-"))||(a.dataset.nav==="lapangan"&&S.route.startsWith("lap-"))||(a.dataset.nav==="hira"&&S.route.startsWith("hira-")&&S.route!=="hira-rekap")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+    if(on||(a.dataset.nav==="patroli"&&(/^ptrv?-/.test(S.route)||S.route==="ptrsk"))||(a.dataset.nav==="p2k3"&&/^p2k3-[er]-/.test(S.route))||(a.dataset.nav==="p2k3-rapat"&&/^p2k3-nv?-/.test(S.route))||(a.dataset.nav==="bagi"&&S.route.startsWith("bagi-"))||(a.dataset.nav==="lapangan"&&S.route.startsWith("lap-"))||(a.dataset.nav==="hira"&&S.route.startsWith("hira-")&&S.route!=="hira-rekap")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
   });
   navApply(); document.body.classList.toggle("laproute",S.route.startsWith("lap-")); if(typeof ptAfterRender==="function") queueMicrotask(ptAfterRender); if(typeof liveTick==="function") queueMicrotask(liveTick);
   const m=$("#main");
@@ -1051,6 +1058,7 @@ function render(){
   else if(S.route==="bagi") m.innerHTML=ro+viewBagiHome();
   else if(S.route==="peta") m.innerHTML=ro+viewPeta();
   else if(S.route==="patroli") m.innerHTML=ro+viewPatroli();
+  else if(S.route==="ptrsk") m.innerHTML=ro+viewPtrSk();
   else if(S.route==="progk3") m.innerHTML=ro+viewProgK3();
   else if(S.route==="bagikan") m.innerHTML=viewBagikan();
   else if(S.route==="bantu") m.innerHTML=viewBantu();
@@ -1094,7 +1102,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.1 · 02/12/2026 (checklist & laporan tertulis Patroli K3)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.2 · 02/12/2026 (skor patroli K3, skor minimum & tren per area)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -5123,6 +5131,80 @@ function ptrDp(p){ return p&&p.dp&&p.dp.aktif?p.dp:null; }
 function ptrRekap(p){ const T=p.temuan||[], ck=ptrCkStat(p), lv=k=>T.filter(t=>k.includes(t.tingkat)).length;
   return {ck,n:T.length,t:lv(["tinggi","ekstrem"]),s:lv(["sedang"]),r:lv(["rendah"]),langsung:T.filter(t=>t.status==="selesai"&&t.tglSelesai&&t.tglSelesai<=(p.tgl||"")).length}; }
 function ptrPrevOpen(p,id){ return ptrList().filter(x=>x._id!==id&&(x.tgl||"")<=(p.tgl||"")&&((x.tgl||"")<(p.tgl||"")||(x.dibuat||"")<(p.dibuat||""))).flatMap(x=>(x.temuan||[]).filter(t=>t.status!=="selesai"&&(!p.area||t.area===p.area||x.area===p.area)).map(t=>({p:x,t}))); }
+// ---- skor patroli: kepatuhan checklist per area, skor minimum, tren
+function ptrSkSet(){ const s=STORE["pengaturan/patroli"]||{}; return {min:s.min!=null&&s.min!==""?+s.min:80,tol:s.tol!=null&&s.tol!==""?+s.tol:5}; }
+function ptrSkor(p){ const st=ptrCkStat(p), d=st.ya+st.tdk; return d?Math.round(st.ya/d*100):null; }
+function ptrSkChip(p,lbl){ const s=ptrSkor(p); if(s==null) return ""; const m=ptrSkSet().min; return `<span class="chip ${s>=m?"green":"red"}" title="Skor minimum ${m}">${lbl||"Skor"} ${s}${s<m?" · di bawah min.":""}</span>`; }
+const PTR_SKST={naik:["▲","Naik","green"],turun:["▼","Turun","red"],stabil:["●","Stabil","green"],tetap:["■","Tidak ada perubahan","red"],baru:["○","Baru 1 kali dinilai","gray"]};
+function ptrSkDefDari(){ const d=new Date(); d.setMonth(d.getMonth()-5,1); return d.toISOString().slice(0,10); }
+function ptrSkData(){ const cfg=ptrSkSet(), dari=S.ptr.skDari||ptrSkDefDari(), sd=S.ptr.skSd||todayISO();
+  const P=ptrList().filter(p=>ptrSkor(p)!=null).sort((a,b)=>(a.tgl||"").localeCompare(b.tgl||"")||(a.dibuat||"").localeCompare(b.dibuat||""));
+  const by=new Map(); P.forEach(p=>{ const nm=(p.area||"").trim()||"Seluruh area", k=(S.unit==="ALL"?unitOf(p)+"|":"")+nm.toLowerCase(); if(!by.has(k)) by.set(k,{nama:nm,unit:unitOf(p),all:[]}); by.get(k).all.push(p); });
+  const fails=p=>ptrCkItems(p).filter(x=>ptrCkVal(p,x.id).v==="tidak").map(x=>x.id);
+  const rows=[]; by.forEach(a=>{ const inP=a.all.filter(p=>(p.tgl||"")>=dari&&(p.tgl||"")<=sd); if(!inP.length) return; const last=inP[inP.length-1], li=a.all.indexOf(last), prev=li>0?a.all[li-1]:null;
+    const sk=ptrSkor(last), pv=prev?ptrSkor(prev):null, dl=pv==null?null:sk-pv, avg=Math.round(inP.reduce((s,p)=>s+ptrSkor(p),0)/inP.length);
+    let st=pv==null?"baru":dl>=cfg.tol?"naik":dl<=-cfg.tol?"turun":sk>=cfg.min?"stabil":"tetap";
+    let streak=0; for(let i=li;i>=0&&ptrSkor(a.all[i])<cfg.min;i--) streak++;
+    const fl=fails(last), rep=prev?fails(prev).filter(x=>fl.includes(x)):[];
+    rows.push({nama:a.nama,unit:a.unit,last,prev,sk,pv,dl,avg,n:inP.length,st,streak,rep,hist:a.all.slice(Math.max(0,li-5),li+1).map(ptrSkor),ok:sk>=cfg.min}); });
+  // kelompok checklist & item yang paling sering tidak sesuai (patroli terakhir tiap area / semua patroli periode)
+  const grp=new Map(), itm=new Map(); rows.forEach(r=>{ const p=r.last; ptrCkGroups(p).forEach(g=>{ g.i.forEach(([cid])=>{ const v=ptrCkVal(p,cid).v; if(v!=="ya"&&v!=="tidak") return; const o=grp.get(g.k)||{k:g.k,l:g.l,ya:0,tdk:0}; o[v==="ya"?"ya":"tdk"]++; grp.set(g.k,o); }); }); });
+  P.filter(p=>(p.tgl||"")>=dari&&(p.tgl||"")<=sd).forEach(p=>ptrCkItems(p).forEach(x=>{ if(ptrCkVal(p,x.id).v!=="tidak") return; const o=itm.get(x.id)||{id:x.id,l:x.l,n:0,area:new Set()}; o.n++; o.area.add((p.area||"").trim()||"Seluruh area"); itm.set(x.id,o); }));
+  const G=[...grp.values()].map(g=>Object.assign(g,{pct:Math.round(g.ya/(g.ya+g.tdk)*100)})).sort((a,b)=>a.pct-b.pct), I=[...itm.values()].sort((a,b)=>b.n-a.n).slice(0,8);
+  const cnt=k=>rows.filter(r=>r.st===k).length, avg=rows.length?Math.round(rows.reduce((s,r)=>s+r.sk,0)/rows.length):null;
+  return {cfg,dari,sd,rows,G,I,avg,bawah:rows.filter(r=>!r.ok).length,naik:cnt("naik"),turun:cnt("turun"),stabil:cnt("stabil"),tetap:cnt("tetap"),baru:cnt("baru"),nP:rows.reduce((s,r)=>s+r.n,0)}; }
+function ptrSkSort(rows){ const s=S.ptr.skSort||"tinggi"; return rows.slice().sort(s==="rendah"?(a,b)=>a.sk-b.sk:s==="ubah"?(a,b)=>(a.dl??0)-(b.dl??0):s==="nama"?(a,b)=>a.nama.localeCompare(b.nama):(a,b)=>b.sk-a.sk||a.nama.localeCompare(b.nama)); }
+function ptrSkDl(r){ return r.dl==null?"–":(r.dl>0?"+":"")+r.dl; }
+function ptrSkKet(r,cfg){ const o=[]; if(!r.ok) o.push(r.streak>1?`${r.streak}× berturut-turut di bawah minimum`:"Di bawah minimum"); if(r.rep.length) o.push(`Item tidak sesuai berulang: ${r.rep.join(", ")}`); return o.join("; "); }
+function ptrSkView(){ const D=ptrSkData(), c=D.cfg, R=ptrSkSort(D.rows);
+  const tl=(n,l,cls)=>`<div class="tile ${cls||""}"><span class="num">${n}</span>${l}</div>`;
+  return `<div class="toolbar ptrsktb"><label class="f"><span class="lbl">Dari</span><input type="date" id="ptrSkDari" value="${esc(D.dari)}"></label><label class="f"><span class="lbl">Sampai</span><input type="date" id="ptrSkSd" value="${esc(D.sd)}"></label>
+    <label class="f"><span class="lbl">Urutkan</span><select id="ptrSkSort">${[["tinggi","Skor tertinggi"],["rendah","Skor terendah"],["ubah","Penurunan terbesar"],["nama","Nama area"]].map(([k,l])=>`<option value="${k}" ${(S.ptr.skSort||"tinggi")===k?"selected":""}>${l}</option>`).join("")}</select></label>
+    <span class="row" style="gap:6px;margin-left:auto">${S.canWrite?`<button class="btn" data-act="ptr-skset">Atur skor minimum (${c.min})</button>`:""}<button class="btn primary" data-go="ptrsk">Tinjau & cetak laporan ›</button></span></div>
+   <p class="hint" style="margin:4px 0 10px">Skor = item checklist <b>Ya</b> ÷ (item <b>Ya</b> + <b>Tidak</b>) × 100; item N/A tidak dihitung. Skor minimum <b>${c.min}</b>. Perubahan dibandingkan dengan patroli sebelumnya di area yang sama: <b>Naik</b> / <b>Turun</b> bila berubah ${c.tol} poin atau lebih; selain itu <b>Stabil</b> bila skor memenuhi minimum, <b>Tidak ada perubahan</b> bila skor tetap di bawah minimum.</p>
+   <div class="tiles">${tl(D.rows.length,"Area dinilai")}${tl(D.avg==null?"–":D.avg,"Rata-rata skor")}${tl(D.bawah,"Di bawah minimum",D.bawah?"bad":"")}${tl(D.naik,"▲ Naik")}${tl(D.turun,"▼ Turun",D.turun?"warn":"")}${tl(D.stabil,"● Stabil")}${tl(D.tetap,"■ Tidak ada perubahan",D.tetap?"warn":"")}</div>
+   ${D.rows.length?`<section class="panel" style="padding:0;overflow:auto"><table class="ptrsktbl"><thead><tr><th>#</th><th>Area</th><th class="num">Patroli</th><th class="num">Skor terakhir</th><th class="num">Sebelumnya</th><th class="num">Perubahan</th><th class="num">Rata-rata</th><th>Riwayat skor</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>
+    ${R.map((r,i)=>{ const s=PTR_SKST[r.st]; return `<tr class="click${r.ok?"":" skbad"}" data-go="ptr-${esc(r.last._id)}" tabindex="0" title="Buka patroli terakhir"><td class="num">${i+1}</td><td><b>${esc(r.nama)}</b>${S.unit==="ALL"?unitChip(r.last):""}</td><td class="num">${r.n}</td>
+     <td class="num"><b class="${r.ok?"skok":"sklo"}">${r.sk}</b><div class="muted" style="font-size:12px">${fmt(r.last.tgl)}</div></td><td class="num">${r.pv??"–"}${r.prev?`<div class="muted" style="font-size:12px">${fmt(r.prev.tgl)}</div>`:""}</td><td class="num">${ptrSkDl(r)}</td><td class="num">${r.avg}</td>
+     <td style="white-space:nowrap;font-size:13px">${r.hist.join(" → ")}</td><td><span class="chip ${s[2]}">${s[0]} ${s[1]}</span></td><td style="font-size:13px">${esc(ptrSkKet(r,c))||"–"}</td></tr>`; }).join("")}</tbody></table></section>
+   <div class="ptrskg"><section class="panel"><h2>Kepatuhan per kelompok checklist</h2><p class="hint" style="margin:-4px 0 8px">Dari patroli terakhir setiap area. Kelompok terlemah di atas.</p>
+    ${D.G.map(g=>`<div class="skgrow"><span>${esc(g.k)}. ${esc(g.l)}</span><b class="${g.pct>=c.min?"skok":"sklo"}">${g.pct}%</b><div class="ptrbar"><i style="width:${g.pct}%;${g.pct<c.min?"background:var(--red)":""}"></i></div></div>`).join("")||`<p class="muted">Belum ada data.</p>`}</section>
+    <section class="panel"><h2>Item paling sering tidak sesuai</h2><p class="hint" style="margin:-4px 0 8px">Semua patroli dalam periode ini.</p>
+    ${D.I.length?`<table class="ptrsktbl"><thead><tr><th>Item</th><th class="num">Kali</th><th>Area</th></tr></thead><tbody>${D.I.map(x=>`<tr><td><b>${esc(x.id)}</b> ${esc(x.l)}</td><td class="num">${x.n}</td><td style="font-size:13px">${esc([...x.area].join(", "))}</td></tr>`).join("")}</tbody></table>`:`<p class="muted">Tidak ada item tidak sesuai. 👍</p>`}</section></div>`
+   :`<div class="panel empty">Belum ada patroli dengan checklist yang terisi pada periode ini. Skor muncul setelah item checklist diisi <b>Ya</b> / <b>Tidak</b>.</div>`}`; }
+function dlgPtrSkSet(){ const c=ptrSkSet();
+  openDlg(`<header><h2>Skor minimum patroli</h2></header><div class="body"><div class="grid2">
+    <label class="f"><span>Skor minimum (0–100)</span><input type="number" name="min" min="0" max="100" step="1" required value="${c.min}"></label>
+    <label class="f"><span>Batas perubahan (poin)</span><input type="number" name="tol" min="1" max="50" step="1" required value="${c.tol}"></label></div>
+    <p class="hint">Area dengan skor di bawah minimum ditandai merah. Perubahan kurang dari batas perubahan dianggap <b>Stabil</b> (bila memenuhi minimum) atau <b>Tidak ada perubahan</b> (bila tetap di bawah minimum). Berlaku untuk semua pengguna setelah sinkron.</p></div>${foot("Simpan")}`,
+   async f=>{ const min=Math.max(0,Math.min(100,Math.round(+f.min.value))), tol=Math.max(1,Math.min(50,Math.round(+f.tol.value))); STORE["pengaturan/patroli"]=Object.assign({},STORE["pengaturan/patroli"]||{},{min,tol,diubah:new Date().toISOString()}); await persist(); render(); toast("Skor minimum disimpan."); }); }
+function ptrSkDocHtml(){ const D=ptrSkData(), c=D.cfg, R=ptrSkSort(D.rows), org=typeof p2Org==="function"?p2Org():{ketua:{},sekretaris:{}}, kp={unit:S.unit==="ALL"?"U2":S.unit,_co:S.unit==="ALL"?"PT. DEWASUTRATEX":""};
+  const W=[7,38,12,17,17,15,13,24,28,null];
+  const ls=(t,a)=>a.length?`<b>${t}:</b> ${esc(a.map(r=>r.nama+" ("+r.sk+")").join(", "))}.`:"";
+  const kes=[ls("Di bawah skor minimum",D.rows.filter(r=>!r.ok)),ls("Skor turun",D.rows.filter(r=>r.st==="turun")),ls("Tidak ada perubahan (tetap di bawah minimum)",D.rows.filter(r=>r.st==="tetap")),ls("Skor naik",D.rows.filter(r=>r.st==="naik"))].filter(Boolean);
+  return `<div class="ptrdoc">${ptrKop(kp,"Laporan Skor Patroli K3 per Area")}<table class="ptrinfo"><tr><td><span>Periode</span><b>${fmt(D.dari)} s/d ${fmt(D.sd)}</b></td><td><span>Unit</span><b>${esc(unitName(S.unit))}</b></td><td><span>Skor minimum</span><b>${c.min}</b></td><td><span>Area dinilai / patroli</span><b>${D.rows.length} area / ${D.nP} patroli</b></td><td><span>Rata-rata skor</span><b>${D.avg??"-"}</b></td><td><span>Di bawah minimum</span><b>${D.bawah} area</b></td></tr></table>
+   <div class="ptrsec">A. PERINGKAT SKOR PER AREA <span>(skor = item Ya ÷ (Ya + Tidak) × 100; ▲ naik, ▼ turun ≥ ${c.tol} poin; ● stabil; ■ tidak ada perubahan / tetap di bawah minimum; ○ baru 1 kali dinilai; * di bawah minimum)</span></div>
+   <table class="ptrckt"><colgroup>${W.map(w=>w?`<col style="width:${w}mm">`:"<col>").join("")}</colgroup><thead><tr><th>No</th><th>Area</th><th>Patroli</th><th>Skor terakhir</th><th>Sebelumnya</th><th>Perubahan</th><th>Rata-rata</th><th>Riwayat skor</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>
+   ${R.map((r,i)=>{ const s=PTR_SKST[r.st]; return `<tr><td class="c">${i+1}</td><td>${esc(r.nama)}${S.unit==="ALL"?" ("+esc(r.unit)+")":""}</td><td class="c">${r.n}</td><td class="c"><b>${r.sk}${r.ok?"":"*"}</b><br>${fmt(r.last.tgl)}</td><td class="c">${r.pv??"-"}${r.prev?"<br>"+fmt(r.prev.tgl):""}</td><td class="c">${ptrSkDl(r)}</td><td class="c">${r.avg}</td><td class="c">${r.hist.join(" → ")}</td><td>${s[0]} ${s[1]}</td><td>${esc(ptrSkKet(r,c))||"-"}</td></tr>`; }).join("")||`<tr><td colspan="10" class="c">Belum ada patroli dengan checklist terisi pada periode ini.</td></tr>`}</tbody></table>
+   <table class="ptr2c" style="margin-top:3mm"><tr><td style="width:50%"><div class="ptrsec" style="margin-top:0">B. KEPATUHAN PER KELOMPOK CHECKLIST <span>(patroli terakhir tiap area)</span></div>
+    <table class="ptrckt"><colgroup><col><col style="width:14mm"><col style="width:14mm"><col style="width:16mm"></colgroup><thead><tr><th>Kelompok</th><th>Ya</th><th>Tidak</th><th>Kepatuhan</th></tr></thead><tbody>${D.G.map(g=>`<tr><td>${esc(g.k)}. ${esc(g.l)}</td><td class="c">${g.ya}</td><td class="c">${g.tdk}</td><td class="c"><b>${g.pct}%${g.pct<c.min?"*":""}</b></td></tr>`).join("")||`<tr><td colspan="4" class="c">-</td></tr>`}</tbody></table><div class="ptrsec" style="margin-top:2.5mm">D. KESIMPULAN</div><div class="ptrkes">Rekap status: ${D.naik} area naik, ${D.turun} turun, ${D.stabil} stabil, ${D.tetap} tidak ada perubahan, ${D.baru} baru 1 kali dinilai.${kes.length?"<br>"+kes.join("<br>"):""}</div></td>
+    <td><div class="ptrsec" style="margin-top:0">C. ITEM PALING SERING TIDAK SESUAI</div>
+    <table class="ptrckt"><colgroup><col><col style="width:10mm"><col style="width:45mm"></colgroup><thead><tr><th>Item</th><th>Kali</th><th>Area</th></tr></thead><tbody>${D.I.map(x=>`<tr><td>${esc(x.id)} ${esc(x.l)}</td><td class="c">${x.n}</td><td>${esc([...x.area].join(", "))}</td></tr>`).join("")||`<tr><td colspan="3" class="c">Tidak ada</td></tr>`}</tbody></table></td></tr></table>
+   <table class="ptrsg" style="margin-top:3mm"><tr><td>Dibuat oleh,<br>Petugas K3<br><br><br><b><u>……………………</u></b></td><td>Diketahui oleh,<br>Sekretaris P2K3<br><br><br><b><u>${esc(org.sekretaris&&org.sekretaris.nama||"……………………")}</u></b></td><td>Disetujui oleh,<br>Ketua P2K3<br><br><br><b><u>${esc(org.ketua&&org.ketua.nama||"……………………")}</u></b></td></tr></table></div>`; }
+function viewPtrSk(){ if(!S.loaded) return `<p class="muted">Memuat data…</p>`;
+  return `<button class="back" data-go="patroli">‹ Patroli / Inspeksi K3</button><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h1 style="margin:0">Laporan skor patroli</h1>
+   <div class="row" style="gap:6px"><button class="btn primary" data-act="ptrsk-out" data-fmt="print">Cetak</button><span class="dlrow"><span>Unduh</span><button class="btn" data-act="ptrsk-out" data-fmt="pdf">PDF</button><button class="btn" data-act="ptrsk-out" data-fmt="docx">Word</button><button class="btn" data-act="ptrsk-out" data-fmt="odt">ODT</button></span></div></div>
+   <p class="sub">Periode dan urutan mengikuti pilihan di tab <b>Skor & tren</b>. Laporan dibuat hitam-putih: area di bawah minimum diberi tanda *.</p>
+   <div class="p2paper ptrpaper">${ptrSkDocHtml()}</div>`; }
+async function ptrSkOut(fmtX){ const html=ptrSkDocHtml(), base=("Skor-Patroli-K3-"+(S.ptr.skDari||ptrSkDefDari())+"_sd_"+(S.ptr.skSd||todayISO())).replace(/[^\w.-]+/g,"_"); let st=null;
+  try{ if(fmtX==="print"){ const pa=$("#printArea"); pa.innerHTML=html; const ps=document.createElement("style"); ps.textContent="@page{size:A4 landscape;margin:10mm}"; document.head.appendChild(ps); document.body.classList.add("printing"); const done=()=>{ document.body.classList.remove("printing"); ps.remove(); window.removeEventListener("afterprint",done); }; window.addEventListener("afterprint",done); setTimeout(()=>{ window.print(); setTimeout(done,500); },300); return; }
+    toast("Menyiapkan file "+(fmtX==="docx"?"Word":fmtX.toUpperCase())+"…");
+    if(fmtX==="pdf"){ st=xStage(html); st.style.width="277mm"; await new Promise(z=>setTimeout(z,300)); const pages=await pdfPages(st,{landscape:true,sel:".ptrdoc",fit:1.15}); await saveBlob(base+".pdf",buildPdf(pages,{landscape:true}),"application/pdf"); }
+    else { const m=xModel(null,html,".ptrdoc",277); st=m.st; await new Promise(z=>setTimeout(z,300)); const imgs=await xImages(m.model);
+      if(fmtX==="docx") await saveBlob(base+".docx",buildDocx(m.model,imgs,"Laporan Skor Patroli K3",{landscape:true}),"application/vnd.openxmlformats-officedocument.wordprocessingml.document"); else await saveBlob(base+".odt",buildOdtForm(m.model,imgs,"Laporan Skor Patroli K3",{landscape:true}),"application/vnd.oasis.opendocument.text"); }
+  }catch(e){ console.error(e); toast("File gagal dibuat. "+(e.message||"")); } finally{ if(st) st.remove(); } }
+document.addEventListener("change",ev=>{ const el=ev.target; if(el.id==="ptrSkDari"){ S.ptr.skDari=el.value||""; render(); } else if(el.id==="ptrSkSd"){ S.ptr.skSd=el.value||""; render(); } else if(el.id==="ptrSkSort"){ S.ptr.skSort=el.value; render(); } });
+document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-act]"); if(!b) return; if(b.dataset.act==="ptrsk-out") ptrSkOut(b.dataset.fmt); else if(b.dataset.act==="ptr-skset"&&S.canWrite) dlgPtrSkSet(); });
 // ---- daftar patroli & temuan terbuka
 function viewPatroli(){ if(!S.loaded) return `<h1>Patroli / Inspeksi K3</h1><p class="muted">Memuat data…</p>`;
   const P=ptrList(), all=P.flatMap(p=>(p.temuan||[]).map(t=>({p,t}))), buka=all.filter(x=>x.t.status!=="selesai"), lewat=buka.filter(x=>x.t.target&&x.t.target<todayISO()).length;
@@ -5130,15 +5212,15 @@ function viewPatroli(){ if(!S.loaded) return `<h1>Patroli / Inspeksi K3</h1><p c
   const listP=`<div class="ptrcards">${P.map(p=>{ const c=ptrCount(p), ck=ptrCkStat(p), dp=ptrDp(p); return `<button class="ptrcard" data-go="ptr-${esc(p._id)}"><div class="row" style="justify-content:space-between;gap:8px"><b>${fmt(p.tgl)}</b><span class="chip ${p.status==="selesai"?"green":"gray"}">${p.status==="selesai"?"Selesai":"Draft"}</span></div>
      <div class="muted" style="font-size:13px">${esc(p.noDok||"")} · ${esc(p.area||"Seluruh area")}${p.jenis?" · "+esc(p.jenis):""}</div><div style="font-size:13px">Examiner: ${esc((p.examiner||[]).map(e=>e.nama).filter(Boolean).join(", ")||"–")}</div>
      ${dp?`<div style="font-size:13px">Pendampingan: <b>${esc(dp.nama||"–")}</b>${dp.pdNama?" · didampingi "+esc(dp.pdNama):""}</div>`:""}
-     <div class="row" style="gap:6px;margin-top:4px">${ck.isi?`<span class="chip">Checklist ${ck.isi}/${ck.n}</span>`:""}<span class="chip">${c.n} temuan</span>${c.buka?`<span class="chip red">${c.buka} terbuka</span>`:""}${c.selesai?`<span class="chip green">${c.selesai} selesai</span>`:""}</div></button>`; }).join("")||`<div class="panel empty">Belum ada patroli. Tekan <b>Mulai patroli</b> untuk memeriksa area berdasarkan checklist dan mencatat temuan dengan foto dari HP.</div>`}</div>`;
+     <div class="row" style="gap:6px;margin-top:4px">${ptrSkChip(p)}${ck.isi?`<span class="chip">Checklist ${ck.isi}/${ck.n}</span>`:""}<span class="chip">${c.n} temuan</span>${c.buka?`<span class="chip red">${c.buka} terbuka</span>`:""}${c.selesai?`<span class="chip green">${c.selesai} selesai</span>`:""}</div></button>`; }).join("")||`<div class="panel empty">Belum ada patroli. Tekan <b>Mulai patroli</b> untuk memeriksa area berdasarkan checklist dan mencatat temuan dengan foto dari HP.</div>`}</div>`;
   const rows=(S.ptr.st==="buka"?buka:all).filter(x=>!S.ptr.q||[x.t.area,x.t.lokasi,x.t.sumber,x.t.pic,x.t.kategori].join(" ").toLowerCase().includes(S.ptr.q.toLowerCase())).sort((a,b)=>(a.t.target||"9").localeCompare(b.t.target||"9"));
   const listT=`<div class="toolbar"><select id="ptrSt"><option value="buka" ${S.ptr.st==="buka"?"selected":""}>Belum selesai (${buka.length})</option><option value="semua" ${S.ptr.st==="semua"?"selected":""}>Semua temuan (${all.length})</option></select><input type="search" id="ptrQ" placeholder="Cari area, lokasi, sumber bahaya, PIC" value="${esc(S.ptr.q)}"></div>
    <div class="ptrlist">${rows.map(({p,t})=>ptrTemuanCard(p,t,true)).join("")||`<div class="panel empty">Tidak ada temuan.</div>`}</div>`;
   return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Patroli / Inspeksi K3</h1>${S.canWrite?`<button class="btn primary" data-act="ptr-new">+ Mulai patroli</button>`:""}</div>
    <p class="sub">Periksa area berdasarkan checklist K3, catat temuan bahaya dengan foto kondisi awal dan setelah perbaikan, lalu susun laporan tertulisnya. Bisa juga untuk pendampingan karyawan diperbantukan.</p>
    <div class="tiles"><button class="tile" data-ptrtab="patroli"><span class="num">${P.length}</span>Patroli tercatat</button><button class="tile ${buka.length?"warn":""}" data-ptrtab="temuan"><span class="num">${buka.length}</span>Temuan belum selesai</button><button class="tile ${lewat?"bad":""}" data-ptrtab="temuan"><span class="num">${lewat}</span>Lewat target perbaikan</button></div>
-   <div class="lkchips" style="margin:0 0 12px">${[["patroli","Daftar patroli"],["temuan","Daftar temuan"]].map(([k,l])=>`<button class="lkchip" data-ptrtab="${k}" aria-pressed="${tab===k}">${l}</button>`).join("")}</div>
-   ${tab==="temuan"?listT:listP}`; }
+   <div class="lkchips" style="margin:0 0 12px">${[["patroli","Daftar patroli"],["temuan","Daftar temuan"],["skor","Skor & tren"]].map(([k,l])=>`<button class="lkchip" data-ptrtab="${k}" aria-pressed="${tab===k}">${l}</button>`).join("")}</div>
+   ${tab==="temuan"?listT:tab==="skor"?ptrSkView():listP}`; }
 function ptrThumb(src,label){ return src?`<figure class="ptrph"><img src="${src}" alt="${esc(label)}"><figcaption>${esc(label)}</figcaption></figure>`:`<figure class="ptrph none"><span>${esc(label)}<br>belum ada foto</span></figure>`; }
 function ptrTemuanCard(p,t,withPatrol){ const lv=ptrLv(t.tingkat), st=ptrSt(t.status), lewat=t.status!=="selesai"&&t.target&&t.target<todayISO();
   return `<div class="ptrtm"><div class="ptrtm-ph">${ptrThumb(t.fotoAwal,"Kondisi awal")}${ptrThumb(t.fotoAkhir,"Kondisi akhir")}</div>
@@ -5161,7 +5243,7 @@ function viewPtrOne(route){ const id=route.slice(4), p=STORE["patroli/"+id]; if(
    <div class="row" style="justify-content:space-between;align-items:flex-end;gap:10px"><div><h1 style="margin:0">Patroli ${fmt(p.tgl)}</h1><p class="sub" style="margin:2px 0 0">${esc(p.noDok||"")} · ${esc(p.lokasi||"")}${p.area?" · "+esc(p.area):""} · Examiner: ${esc((p.examiner||[]).map(e=>e.nama).filter(Boolean).join(", ")||"–")}</p>${meta?`<p class="sub" style="margin:2px 0 0">${esc(meta)}</p>`:""}</div>
     <div class="row" style="gap:6px">${S.canWrite?`<button class="btn" data-act="ptr-info" data-p="${esc(id)}">Ubah data patroli</button>`:""}<button class="btn primary" data-go="ptrv-${esc(id)}">Tinjau & cetak ›</button></div></div>
    ${dp?`<div class="banner ptrdpban">👥 <b>Pendampingan karyawan diperbantukan:</b> ${esc(dp.nama||"–")}${dp.nrp?" ("+esc(dp.nrp)+")":""}${dp.unitAsal?" · dari "+esc(unitName(dp.unitAsal)):""}${dp.bagian?" · "+esc(dp.bagian):""}${dp.pdNama?" · didampingi <b>"+esc(dp.pdNama)+"</b>":""}</div>`:""}
-   <div class="row" style="gap:6px;margin:10px 0"><span class="chip">${c.n} temuan</span>${c.buka?`<span class="chip red">${c.buka} belum selesai</span>`:""}${c.selesai?`<span class="chip green">${c.selesai} selesai</span>`:""}${ck.tdk?`<span class="chip red">${ck.tdk} item checklist tidak sesuai</span>`:""}</div>
+   <div class="row" style="gap:6px;margin:10px 0">${ptrSkChip(p,"Skor kepatuhan")}<span class="chip">${c.n} temuan</span>${c.buka?`<span class="chip red">${c.buka} belum selesai</span>`:""}${c.selesai?`<span class="chip green">${c.selesai} selesai</span>`:""}${ck.tdk?`<span class="chip red">${ck.tdk} item checklist tidak sesuai</span>`:""}</div>
    <div class="lkchips" style="margin:0 0 12px">${tabs.map(([k,l])=>`<button class="lkchip" data-ptrsub="${k}" data-p="${esc(id)}" aria-pressed="${sub===k}">${esc(l)}</button>`).join("")}</div>
    ${body}`; }
 function ptrCkView(P){ const id=P._id, groups=ptrCkGroups(P), items=ptrCkItems(P), st=ptrCkStat(P,items), w=S.canWrite;
@@ -5173,7 +5255,7 @@ function ptrCkView(P){ const id=P._id, groups=ptrCkGroups(P), items=ptrCkItems(P
      ${v.v?`<input type="text" class="ckket" data-ptrckket="${esc(cid)}" data-p="${esc(id)}" value="${esc(v.ket||"")}" placeholder="Keterangan (opsional)" ${w?"":"disabled"}>`:""}
      ${v.v==="tidak"?`<div class="cktm">${tm?`<span class="chip ${ptrLv(tm.tingkat)[2]}">Risiko ${ptrLv(tm.tingkat)[1]}</span><span class="chip ${ptrSt(tm.status)[2]}">${ptrSt(tm.status)[1]}</span>${w?`<button type="button" class="btn small" data-act="ptr-tm" data-p="${esc(id)}" data-id="${esc(tm.id)}">Lihat / ubah temuan</button>`:""}`:w?`<button type="button" class="btn small primary" data-act="ptr-cktm" data-p="${esc(id)}" data-ck="${esc(cid)}">📷 Catat temuan</button><span class="muted" style="font-size:12px">Item “Tidak” wajib dicatat sebagai temuan</span>`:`<span class="muted" style="font-size:12px">Belum dicatat sebagai temuan</span>`}</div>`:""}
      ${g.k===PTR_CK_LAIN.k&&w?`<button type="button" class="linkbtn ckdel" data-act="ptr-ckdel" data-p="${esc(id)}" data-ck="${esc(cid)}" title="Hapus item" aria-label="Hapus item">✕</button>`:""}</div>`; };
-  return `<div class="panel ptrckhd"><div class="row" style="justify-content:space-between;gap:8px"><b>${st.isi} dari ${st.n} item diperiksa</b><span class="row" style="gap:4px"><span class="chip green">Ya ${st.ya}</span><span class="chip red">Tidak ${st.tdk}</span><span class="chip gray">N/A ${st.na}</span></span></div>
+  return `<div class="panel ptrckhd"><div class="row" style="justify-content:space-between;gap:8px"><b>${st.isi} dari ${st.n} item diperiksa</b><span class="row" style="gap:4px">${ptrSkChip(P)}<span class="chip green">Ya ${st.ya}</span><span class="chip red">Tidak ${st.tdk}</span><span class="chip gray">N/A ${st.na}</span></span></div>
     <div class="ptrbar"><i style="width:${st.n?Math.round(st.isi/st.n*100):0}%"></i></div><p class="hint" style="margin:6px 0 0">Tekan <b>Ya</b> bila sesuai, <b>Tidak</b> bila tidak sesuai (langsung dicatat sebagai temuan dengan foto), <b>N/A</b> bila tidak berlaku di area ini.</p></div>
    ${groups.map(g=>{ const gs=ptrCkStat(P,g.i.map(([x])=>({id:x}))); return `<details class="ptrckg" data-ckg="${esc(g.k)}" data-p="${esc(id)}" ${open.has(g.k)?"open":""}><summary><b>${esc(g.k)}. ${esc(g.l)}</b><span class="row" style="gap:4px">${gs.tdk?`<span class="chip red">${gs.tdk} tidak</span>`:""}<span class="chip ${gs.n&&gs.isi===gs.n?"green":"gray"}">${gs.isi}/${gs.n}</span></span></summary>
      ${g.i.map(it=>row(g,it)).join("")||`<p class="muted" style="margin:0;padding:8px 12px">Belum ada item tambahan.</p>`}
@@ -5276,7 +5358,7 @@ function dlgPtrTL(pid,tid){ const t=ptrFind(pid,tid); if(!t) return; const PH={f
 function ptrImg(src,w,h){ return src?`<svg class="smooth photo" viewBox="0 0 400 300" style="width:${w}mm;height:${h}mm"><image href="${src}" x="0" y="0" width="400" height="300" preserveAspectRatio="xMidYMid slice"/></svg>`:""; }
 function ptrKop(p,t2){ return `<table class="ptrkop"><tr><td class="pl"><svg class="smooth" viewBox="0 0 240 230" style="width:20mm;height:19.2mm"><image href="${K3_LOGO}" x="0" y="0" width="240" height="230"/></svg></td>
      <td class="pt"><div class="t1">PEMANTAUAN DAN PENGENDALIAN BAHAYA</div><div class="t2">${t2}</div></td>
-     <td class="pr"><svg class="smooth" viewBox="0 0 285 190" style="width:27mm;height:18mm"><image href="${P2_LOGO}" x="0" y="0" width="285" height="190"/></svg><div class="pn">${esc(unitOf(p)==="U1"?"PT. DEWASUTRATEX 1":"PT. DEWASUTRATEX 2")}</div></td></tr></table>`; }
+     <td class="pr"><svg class="smooth" viewBox="0 0 285 190" style="width:27mm;height:18mm"><image href="${P2_LOGO}" x="0" y="0" width="285" height="190"/></svg><div class="pn">${esc(p._co||(unitOf(p)==="U1"?"PT. DEWASUTRATEX 1":"PT. DEWASUTRATEX 2"))}</div></td></tr></table>`; }
 function ptrInfoRows(p){ const exa=(p.examiner||[]).map(e=>e.nama).filter(Boolean), dp=ptrDp(p);
   const r2=[["Jenis kegiatan",p.jenis],["Jam",(p.jamMulai||p.jamSelesai)?`${p.jamMulai||"…"} – ${p.jamSelesai||"…"}`:""],["Shift / group",p.shift],["Kepala bagian area",p.kabag]].filter(x=>x[1]);
   return `<table class="ptrinfo"><tr><td><span>No. Dok</span><b>${esc(p.noDok||"-")}</b></td><td><span>Tanggal patroli</span><b>${esc(p2TglPanjang?p2TglPanjang(p.tgl):fmt(p.tgl))}</b></td><td><span>Lokasi</span><b>${esc(p.lokasi||"-")}</b></td><td><span>Area</span><b>${esc(p.area||"Seluruh area")}</b></td><td><span>Examiner</span><b>${esc(exa.join(", ")||"-")}</b></td></tr></table>
@@ -5289,7 +5371,7 @@ function ptrDocHtml(p){ const org=typeof p2Org==="function"?p2Org():{ketua:{},se
    <table class="ptrt"><colgroup>${W.map(w=>`<col style="width:${w}mm">`).join("")}</colgroup><thead><tr><th>No</th><th>Tgl</th><th>Area</th><th>Lokasi</th><th>Jenis sumber bahaya</th><th>Risiko</th><th>Rekomendasi</th><th>Ket. / PIC</th><th>Kondisi awal</th><th>Kondisi akhir</th><th>Status</th></tr></thead><tbody>
    ${T.map((t,i)=>`<tr><td class="c">${i+1}</td><td class="c">${fmt(t.tgl||p.tgl)}</td><td>${esc(t.area||"")}</td><td>${esc(t.lokasi||"")}</td><td>${esc(t.sumber||"")}${t.kategori?`<br><i>${esc(t.kategori)}</i>`:""}${t.ck?`<br><i>Checklist ${esc(t.ck)}</i>`:""}</td><td>${esc(t.risiko||"")}<br><b>Risiko ${esc(ptrLv(t.tingkat)[1])}</b></td><td>${t.tindakan?`<i>Tindakan segera:</i> ${esc(t.tindakan)}<br>`:""}${esc(t.rekomendasi||"")}${t.regulasi?`<br><i>Acuan: ${esc(t.regulasi)}</i>`:""}</td>
      <td>${esc(t.pic||"")}${t.target?`<br>Target: ${fmt(t.target)}`:""}</td><td class="c ph">${ptrImg(t.fotoAwal,35,26.25)||"-"}</td><td class="c ph">${ptrImg(t.fotoAkhir,35,26.25)||"-"}</td><td class="c">${esc(ptrSt(t.status)[1])}${t.tglSelesai?`<br>${fmt(t.tglSelesai)}`:""}${t.catTL?`<br><i>${esc(t.catTL)}</i>`:""}</td></tr>`).join("")||`<tr><td colspan="11" class="c">Tidak ada temuan pada patroli ini.</td></tr>`}</tbody></table>
-   <p class="ptrsum">Ringkasan: ${c.n} temuan (${PTR_LV.filter(([k])=>lv[k]).map(([k,l])=>l.toLowerCase()+" "+lv[k]).join(", ")||"-"}); ${c.selesai} selesai, ${c.buka} belum selesai.${p.catatan?" Catatan: "+esc(p.catatan):""}</p>
+   <p class="ptrsum">${ptrSkor(p)!=null?`Skor kepatuhan checklist: <b>${ptrSkor(p)}</b> (minimum ${ptrSkSet().min}, ${ptrSkor(p)>=ptrSkSet().min?"memenuhi":"di bawah minimum"}). `:""}Ringkasan: ${c.n} temuan (${PTR_LV.filter(([k])=>lv[k]).map(([k,l])=>l.toLowerCase()+" "+lv[k]).join(", ")||"-"}); ${c.selesai} selesai, ${c.buka} belum selesai.${p.catatan?" Catatan: "+esc(p.catatan):""}</p>
    <table class="ptrsg"><tr><td>Dibuat oleh,<br>Examiner<br><br><br><br><b><u>${esc(exa[0]||"……………………")}</u></b></td><td>Diketahui oleh,<br>Sekretaris P2K3<br><br><br><br><b><u>${esc(org.sekretaris&&org.sekretaris.nama||"……………………")}</u></b></td><td>Disetujui oleh,<br>Ketua P2K3<br><br><br><br><b><u>${esc(org.ketua&&org.ketua.nama||"……………………")}</u></b></td></tr></table></div>`; }
 // lampiran: checklist, laporan tertulis, evaluasi pendampingan (halaman terpisah)
 function ptrHasLamp(p){ const L=p.lap||{}; return ptrCkStat(p).isi>0||Object.keys(L).some(k=>String(L[k]||"").trim())||!!ptrDp(p); }
@@ -5305,7 +5387,7 @@ function ptrLampHtml(p){ if(!ptrHasLamp(p)) return ""; const org=typeof p2Org===
    ${r.ck.isi?`<div class="ptrsec">A. CHECKLIST INSPEKSI K3 <span>(${r.ck.isi} dari ${r.ck.n} item diperiksa: ${r.ck.ya} ya, ${r.ck.tdk} tidak, ${r.ck.na} N/A)</span></div>
    <table class="ptr2c"><tr><td>${tbl(gl.slice(0,cut))}</td><td>${tbl(gl.slice(cut))}</td></tr></table>`:""}
    <div class="ptrsec">${r.ck.isi?"B":"A"}. LAPORAN TERTULIS HASIL PATROLI</div>
-   <table class="ptr2c"><tr><td style="width:62mm"><table class="ptrckt"><tbody><tr><th>Rekap</th><th>Jumlah</th></tr>${[["Item checklist diperiksa",r.ck.isi],["Item sesuai (Ya)",r.ck.ya],["Item tidak sesuai",r.ck.tdk],["Temuan risiko tinggi / ekstrem",r.t],["Temuan risiko sedang",r.s],["Temuan risiko rendah",r.r],["Langsung diperbaiki saat patroli",r.langsung]].map(([a,b])=>`<tr><td>${a}</td><td class="c">${b}</td></tr>`).join("")}</tbody></table></td>
+   <table class="ptr2c"><tr><td style="width:62mm"><table class="ptrckt"><tbody><tr><th>Rekap</th><th>Jumlah</th></tr>${(ptrSkor(p)!=null?[["Skor kepatuhan checklist",ptrSkor(p)+(ptrSkor(p)<ptrSkSet().min?"*":"")],["Skor minimum",ptrSkSet().min]]:[]).concat([["Item checklist diperiksa",r.ck.isi],["Item sesuai (Ya)",r.ck.ya],["Item tidak sesuai",r.ck.tdk],["Temuan risiko tinggi / ekstrem",r.t],["Temuan risiko sedang",r.s],["Temuan risiko rendah",r.r],["Langsung diperbaiki saat patroli",r.langsung]]).map(([a,b])=>`<tr><td>${a}</td><td class="c">${b}</td></tr>`).join("")}</tbody></table></td>
     <td>${sec("ringkasan","1. Ringkasan kondisi area")}${sec("penting","2. Temuan paling penting dan alasannya")}${sec("tindakan","3. Tindakan yang sudah dilakukan saat patroli")}${sec("usulan","4. Usulan perbaikan / tindak lanjut")}<div class="ptrlp"><b>5. Tindak lanjut temuan patroli sebelumnya</b><div>${esc(tlTxt)}</div></div>${sec("kendala","6. Hal yang dipelajari / kendala selama patroli")}</td></tr></table>
    ${dp?`<div class="ptrsec">${r.ck.isi?"C":"B"}. EVALUASI PENDAMPINGAN <span>(1 = Kurang, 2 = Cukup, 3 = Baik, 4 = Sangat baik)</span></div>
    <table class="ptr2c"><tr><td style="width:150mm"><table class="ptrckt"><colgroup><col style="width:8mm"><col><col style="width:9mm"><col style="width:9mm"><col style="width:9mm"><col style="width:9mm"></colgroup><thead><tr><th>No</th><th>Aspek yang dinilai</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody>${PTR_EV.map(([k,l],i)=>`<tr><td class="c">${i+1}</td><td>${l}</td>${[1,2,3,4].map(x=>`<td class="c">${+((E.n||{})[k])===x?"√":""}</td>`).join("")}</tr>`).join("")}</tbody></table></td>
@@ -5946,7 +6028,7 @@ setTimeout(()=>{ navOrderApply(); navToolsDraw(); },0);
 
 // ---------- Ubah teks tanda tangan dokumen cetak (per dokumen, tersimpan sebagai pengaturan) ----------
 const SIG_SEL="table.hsg td, table.ntsg td, table.p2sg td, table.psign td, table.ptrsg td";
-const SIG_ACTS=/^(tg-dl|tg-print|kx-dl|kx-print|ap-lap|hr-dl|hr-print|prt-dl|prt-go|bulk-go|p2-out|ptr-out|pg-out|p2o-out|p2k-out|nt-out|bg-tt-go|inv-dl|box-print|pt-print)$/;
+const SIG_ACTS=/^(tg-dl|tg-print|kx-dl|kx-print|ap-lap|hr-dl|hr-print|prt-dl|prt-go|bulk-go|p2-out|ptr-out|ptrsk-out|pg-out|p2o-out|p2k-out|nt-out|bg-tt-go|inv-dl|box-print|pt-print)$/;
 function sigKey(act){ return String(S.route||"").split("-")[0]+"|"+String(act||"").replace(/-(print|dl|go|out)$/,""); }
 function sigSet(){ return (STORE["pengaturan/cetak"]&&STORE["pengaturan/cetak"].docs)||{}; }
 function sigSegs(td){ return td.innerHTML.split(/<br\s*\/?>/i); }
@@ -5965,7 +6047,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
 // tampilan pratinjau di layar (laporan P2K3, patroli, dll.)
 function sigPreview(){ const m=$("main"); if(!m) return; const btn=m.querySelector("[data-act][data-fmt]"); if(!btn||!SIG_ACTS.test(btn.dataset.act)) return; m.querySelectorAll(".p2paper,.ptrpaper").forEach(p=>sigApply(p,sigKey(btn.dataset.act))); }
 // tombol "Ubah tanda tangan" di samping tombol cetak/unduh
-function sigInject(){ const m=$("main"); if(!m||!S.canWrite) return; m.querySelectorAll("[data-act][data-fmt]").forEach(b=>{ if(!SIG_ACTS.test(b.dataset.act)) return; const grp=b.closest(".dlrow")||b.parentElement; const host=grp&&grp.parentElement; if(!host||host.querySelector(":scope > [data-sigedit]")) return;
+function sigInject(){ const m=$("main"); if(!m||!S.canWrite) return; m.querySelectorAll("[data-act][data-fmt]").forEach(b=>{ if(!SIG_ACTS.test(b.dataset.act)) return; const grp=b.closest(".dlrow")||b.parentElement; const host=grp&&grp.parentElement; if(!host||host.querySelector(":scope > [data-sigedit]")||m.querySelector(`[data-sigedit="${b.dataset.act}"]`)) return;
     const e=document.createElement("button"); e.type="button"; e.className="btn small sigbtn"; e.dataset.sigedit=b.dataset.act; e.textContent="✎ Ubah tanda tangan"; e.title="Ubah teks tanda tangan (dibuat oleh, jabatan, nama) untuk dokumen ini"; host.appendChild(e); }); }
 { const _r=render; render=function(){ const x=_r.apply(this,arguments); try{ sigInject(); sigPreview(); }catch(e){} return x; }; }
 // ambil susunan tanda tangan dari dokumen yang dibuat (tanpa mencetak/mengunduh)
@@ -6342,7 +6424,7 @@ document.addEventListener("click",ev=>{ const t=ev.target, pane=document.querySe
 // Disinkronkan: karyawan & kartu APD, pembagian APD, kotak P3K, APAR, peta, HIRADC, kecelakaan & investigasi, beserta pengaturannya.
 // Tetap lokal: track proses. Field "nik" tidak pernah dikirim ke server (NIK hanya ada di komputer kantor).
 const FB_CFG={apiKey:"AIzaSyDO6zLuw8sMEWTExa1UuEFxeGvBSx6Pn8o",authDomain:"k3-dewasutratex.firebaseapp.com",projectId:"k3-dewasutratex",storageBucket:"k3-dewasutratex.firebasestorage.app",messagingSenderId:"864608893325",appId:"1:864608893325:web:f12a06b2a9d4506ce9e5c4"};
-const FB_VER="10.12.2", SYNC_COLS=["respon","track","penanda","wlkp","karyawan","pembagian","kotak","apar","peta","hira","kecelakaan","p2k3","p2k3keg","patroli","progk3","p2k3rapat"], SYNC_SET=["p3k","hira","peta","aparpic","apd","masaPakai","matriks","p2k3","p2k3org","track","cetak"], SY_VER=2, BLOB_MIN=40000, CHUNK=700000;
+const FB_VER="10.12.2", SYNC_COLS=["respon","track","penanda","wlkp","karyawan","pembagian","kotak","apar","peta","hira","kecelakaan","p2k3","p2k3keg","patroli","progk3","p2k3rapat"], SYNC_SET=["p3k","hira","peta","aparpic","apd","masaPakai","matriks","p2k3","p2k3org","track","cetak","patroli"], SY_VER=2, BLOB_MIN=40000, CHUNK=700000;
 const SY_OWNER="adrisatriaputra3@gmail.com";
 const SY={me:null,users:new Map(),acc:null,ready:{},admins:null,fb:null,auth:null,db:null,user:null,meta:{base:{},seen:{},joined:"",blobs:{}},loaded:false,unsub:[],live:{},busy:0,inflight:{},err:"",lastOk:"",timer:null,dev:""};
 function syTrackOK(){ return !!(SY.user&&SY.meta.joined==="up"&&syLevel()==="super"); }
