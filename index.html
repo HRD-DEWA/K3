@@ -531,6 +531,7 @@ body.hprole nav.side [data-navg="track"],body.hprole nav.side .navgrp[data-navg=
 .ptrsg4{margin-top:5mm;table-layout:fixed;break-inside:avoid}.ptrsg4 td{border:0;text-align:center;vertical-align:top;width:25%}
 .ptrbrk{break-before:page}
 .ptrkes{font-size:8pt;line-height:1.4;border:.6pt solid #000;padding:1.5mm 2mm}
+.ptrcked{padding:12px 14px}.ckedrow{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}.ckedrow:first-of-type{margin-top:8px}.ckedrow .ckn{padding-top:8px;font-weight:600;color:var(--muted);font-size:13px}.ckedrow textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:40px;font:inherit}.ckedbt{display:flex;gap:4px}
 .ptrsktb{flex-wrap:wrap;align-items:flex-end;gap:8px}.ptrsktb .f{margin:0}
 .ptrsktbl{width:100%;border-collapse:collapse;font-size:14px}.ptrsktbl th,.ptrsktbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.ptrsktbl th{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}.ptrsktbl .num{text-align:right}
 .ptrsktbl tr.skbad td:first-child{box-shadow:inset 3px 0 0 var(--red)}.skok{color:var(--green)}.sklo{color:var(--red)}
@@ -1018,7 +1019,7 @@ function writeErr(e){
 function readRoute(){
   const h=(location.hash||"").replace(/^#/,"");
   if(["k-","inv-","box-","itm-","cek-","prt-","lap-","hira-","bagi-","p2k3-e-","p2k3-r-","ptr-","ptrv-","p2k3-n-","p2k3-nv-"].some(p=>h.startsWith(p))) return h;
-  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","apar","apar-cek","apar-lap","apar-pic","patroli","ptrsk","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
+  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","apar","apar-cek","apar-lap","apar-pic","patroli","ptrsk","ptrck","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
 }
 window.addEventListener("hashchange",()=>{S.route=readRoute(); render(); window.scrollTo(0,0);});
 function go(r){ if(location.hash!=="#"+r) location.hash=r; else {S.route=r; render();} }
@@ -1027,7 +1028,7 @@ function go(r){ if(location.hash!=="#"+r) location.hash=r; else {S.route=r; rend
 function render(){
   document.querySelectorAll("[data-nav]").forEach(a=>{
     const on = a.dataset.nav===S.route || (a.dataset.nav==="karyawan" && S.route.startsWith("k-")) || (a.dataset.nav==="investigasi" && S.route.startsWith("inv-")) || (a.dataset.nav==="p3k" && /^(box|cek|prt)-/.test(S.route)) || (a.dataset.nav==="p3k-item" && S.route.startsWith("itm-"));
-    if(on||(a.dataset.nav==="patroli"&&(/^ptrv?-/.test(S.route)||S.route==="ptrsk"))||(a.dataset.nav==="p2k3"&&/^p2k3-[er]-/.test(S.route))||(a.dataset.nav==="p2k3-rapat"&&/^p2k3-nv?-/.test(S.route))||(a.dataset.nav==="bagi"&&S.route.startsWith("bagi-"))||(a.dataset.nav==="lapangan"&&S.route.startsWith("lap-"))||(a.dataset.nav==="hira"&&S.route.startsWith("hira-")&&S.route!=="hira-rekap")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+    if(on||(a.dataset.nav==="patroli"&&(/^ptrv?-/.test(S.route)||S.route==="ptrsk"||S.route==="ptrck"))||(a.dataset.nav==="p2k3"&&/^p2k3-[er]-/.test(S.route))||(a.dataset.nav==="p2k3-rapat"&&/^p2k3-nv?-/.test(S.route))||(a.dataset.nav==="bagi"&&S.route.startsWith("bagi-"))||(a.dataset.nav==="lapangan"&&S.route.startsWith("lap-"))||(a.dataset.nav==="hira"&&S.route.startsWith("hira-")&&S.route!=="hira-rekap")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
   });
   navApply(); document.body.classList.toggle("laproute",S.route.startsWith("lap-")); if(typeof ptAfterRender==="function") queueMicrotask(ptAfterRender); if(typeof liveTick==="function") queueMicrotask(liveTick);
   const m=$("#main");
@@ -1059,6 +1060,7 @@ function render(){
   else if(S.route==="peta") m.innerHTML=ro+viewPeta();
   else if(S.route==="patroli") m.innerHTML=ro+viewPatroli();
   else if(S.route==="ptrsk") m.innerHTML=ro+viewPtrSk();
+  else if(S.route==="ptrck") m.innerHTML=ro+viewPtrCk();
   else if(S.route==="progk3") m.innerHTML=ro+viewProgK3();
   else if(S.route==="bagikan") m.innerHTML=viewBagikan();
   else if(S.route==="bantu") m.innerHTML=viewBantu();
@@ -1102,7 +1104,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.2 · 02/12/2026 (skor patroli K3, skor minimum & tren per area)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.3 · 02/12/2026 (checklist patroli bisa diubah & ditambah, skor menyesuaikan)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -5122,7 +5124,52 @@ async function ptrPhoto(file){ const url=await new Promise((res,rej)=>{ const r=
   return c.toDataURL("image/jpeg",0.72); }
 function ptrCount(p){ const t=p.temuan||[]; return {n:t.length,buka:t.filter(x=>x.status!=="selesai").length,selesai:t.filter(x=>x.status==="selesai").length}; }
 // ---- checklist
-function ptrCkGroups(p){ const lain=(p.ckLain||[]).map(x=>[x.id,x.l]); return PTR_CK.concat([Object.assign({},PTR_CK_LAIN,{i:lain})]); }
+// ---- template checklist yang bisa diubah (poin 1–9): narasi sub poin bisa diubah, ditambah, dihapus
+function ptrCkCfg(){ return (STORE["pengaturan/patroli"]||{}).ck||{}; }
+function ptrCkTpl(){ const o=ptrCkCfg(); return PTR_CK.map(g=>{ const c=o[g.k]; if(!c) return g; return Object.assign({},g,{l:c.l||g.l,i:(c.i||[]).map(x=>x.slice())}); }); }
+function ptrCkOldLbl(k,id){ const c=ptrCkCfg()[k], d=c&&(c.del||[]).find(x=>x[0]===id); if(d) return d[1]; const g=PTR_CK.find(g=>g.k===k), x=g&&g.i.find(x=>x[0]===id); return x?x[1]:""; }
+S.ptrCkEd=null;
+function ptrCkEdInit(){ S.ptrCkEd=ptrCkTpl().map(g=>({k:g.k,l:g.l,l0:(PTR_CK.find(x=>x.k===g.k)||{}).l,i:g.i.map(x=>({id:x[0],l:x[1],kat:x[2]??null,reg:x[3]??null}))})); }
+function ptrCkNextId(k){ const cfg=ptrCkCfg(), seq=((STORE["pengaturan/patroli"]||{}).ckSeq||{})[k]||0, ed=(S.ptrCkEd||[]).find(g=>g.k===k);
+  const used=[...(PTR_CK.find(g=>g.k===k)||{i:[]}).i.map(x=>x[0]),...((cfg[k]||{}).i||[]).map(x=>x[0]),...((cfg[k]||{}).del||[]).map(x=>x[0]),...(ed?ed.i.map(x=>x.id):[])];
+  ptrList().forEach(p=>Object.keys(p.ceklis||{}).forEach(id=>{ if(id.split(".")[0]===k) used.push(id); }));
+  const mx=used.reduce((a,id)=>Math.max(a,+String(id).split(".")[1]||0),seq); return k+"."+(mx+1); }
+function viewPtrCk(){ if(!S.loaded) return `<p class="muted">Memuat data…</p>`; if(!S.canWrite) return `<button class="back" data-go="patroli">‹ Patroli / Inspeksi K3</button><div class="panel">Hanya Level II / III yang dapat mengatur checklist.</div>`;
+  if(!S.ptrCkEd) ptrCkEdInit(); const E=S.ptrCkEd, cfg=ptrCkCfg();
+  return `<button class="back" data-go="patroli">‹ Patroli / Inspeksi K3</button><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h1 style="margin:0">Atur checklist patroli</h1>
+   <div class="row" style="gap:6px"><button class="btn" data-act="ptrck-reset">Kembalikan ke bawaan</button><button class="btn primary" data-act="ptrck-save">Simpan checklist</button></div></div>
+   <p class="sub">Ubah judul poin dan narasi sub poin, tambah atau hapus sub poin. Berlaku untuk patroli yang sedang berjalan dan berikutnya, untuk semua pengguna setelah sinkron.</p>
+   <div class="banner" style="margin:0 0 12px">Skor menyesuaikan otomatis: skor = item <b>Ya</b> ÷ (item <b>Ya</b> + <b>Tidak</b>) × 100, hanya dari sub poin yang diisi pada patroli itu. Sub poin baru belum dihitung pada patroli lama; sub poin yang dihapus tetap tercatat (dan tetap dihitung) pada patroli lama yang sudah mengisinya. Nomor sub poin tidak dipakai ulang agar riwayat tidak tercampur.</div>
+   ${E.map((g,gi)=>`<section class="panel ptrcked"><div class="row" style="gap:8px;align-items:center"><b style="min-width:22px">${esc(g.k)}.</b><input type="text" data-ckedg="${gi}" value="${esc(g.l)}" aria-label="Judul poin ${esc(g.k)}" style="flex:1;font-weight:600">${(cfg[g.k]||g.l!==g.l0)?`<span class="chip gray">diubah</span>`:""}</div>
+     ${g.i.map((x,ii)=>`<div class="ckedrow"><span class="ckn">${esc(x.id)}</span><textarea rows="2" data-ckedi="${gi}.${ii}" aria-label="Sub poin ${esc(x.id)}">${esc(x.l)}</textarea><span class="ckedbt"><button type="button" class="btn small" data-act="ptrck-up" data-g="${gi}" data-i="${ii}" ${ii?"":"disabled"} title="Naikkan" aria-label="Naikkan">↑</button><button type="button" class="btn small" data-act="ptrck-del" data-g="${gi}" data-i="${ii}" title="Hapus sub poin" aria-label="Hapus sub poin" style="color:var(--red)">✕</button></span></div>`).join("")||`<p class="muted" style="margin:8px 0">Belum ada sub poin.</p>`}
+     <div class="ptrckft" style="padding:8px 0 0;border:0"><input type="text" data-ckednew="${gi}" placeholder="Sub poin baru, misal: Tangga / platform kerja aman"><button type="button" class="btn small" data-act="ptrck-add" data-g="${gi}">+ Tambah sub poin</button></div></section>`).join("")}
+   <div class="row" style="justify-content:flex-end;gap:6px"><button class="btn primary" data-act="ptrck-save">Simpan checklist</button></div>`; }
+async function ptrCkSave(){ const E=S.ptrCkEd; if(!E) return; for(const g of E){ g.l=g.l.trim(); g.i.forEach(x=>x.l=x.l.trim()); if(!g.l){ toast(`Judul poin ${g.k} tidak boleh kosong.`); return; } if(g.i.some(x=>!x.l)){ toast(`Ada sub poin kosong di poin ${g.k}. Isi atau hapus dulu.`); return; } }
+  const cur=Object.assign({},STORE["pengaturan/patroli"]||{}), old=ptrCkCfg(), ck={}, seq=Object.assign({},cur.ckSeq||{});
+  E.forEach(g=>{ const def=PTR_CK.find(x=>x.k===g.k), items=g.i.map(x=>[x.id,x.l,x.kat,x.reg]);
+    const prevI=old[g.k]?old[g.k].i:def.i, keep=new Set(items.map(x=>x[0])), del=((old[g.k]||{}).del||[]).filter(d=>!keep.has(d[0]));
+    prevI.forEach(x=>{ if(!keep.has(x[0])&&!del.some(d=>d[0]===x[0])) del.push([x[0],x[1]]); });
+    seq[g.k]=items.concat(del).reduce((a,x)=>Math.max(a,+String(x[0]).split(".")[1]||0),seq[g.k]||0);
+    const same=g.l===def.l&&items.length===def.i.length&&items.every((x,i)=>x[0]===def.i[i][0]&&x[1]===def.i[i][1]);
+    if(!same||del.length) ck[g.k]={l:g.l,i:items.map(x=>{ const a=[x[0],x[1]]; if(x[2]!=null||x[3]!=null){ a.push(x[2]); if(x[3]!=null) a.push(x[3]); } return a; }),del}; });
+  cur.ck=ck; cur.ckSeq=seq; cur.diubah=new Date().toISOString(); STORE["pengaturan/patroli"]=cur;
+  try{ await persist(); S.ptrCkEd=null; toast("Checklist patroli disimpan."); go("patroli"); }catch(e){ writeErr(e); } }
+document.addEventListener("input",ev=>{ const el=ev.target, E=S.ptrCkEd; if(!E) return;
+  if(el.dataset.ckedg!=null){ E[+el.dataset.ckedg].l=el.value; } else if(el.dataset.ckedi!=null){ const [g,i]=el.dataset.ckedi.split(".").map(Number); E[g].i[i].l=el.value; } });
+document.addEventListener("keydown",ev=>{ const el=ev.target; if(ev.key==="Enter"&&el.dataset&&el.dataset.ckednew!=null){ ev.preventDefault(); const b=document.querySelector(`[data-act="ptrck-add"][data-g="${el.dataset.ckednew}"]`); if(b) b.click(); } });
+document.addEventListener("click",async ev=>{ const b=ev.target.closest&&ev.target.closest("[data-act]"); if(!b||!/^ptrck-/.test(b.dataset.act)) return; const a=b.dataset.act, E=S.ptrCkEd;
+  if(a==="ptrck-open"){ ptrCkEdInit(); go("ptrck"); return; }
+  if(!E||!S.canWrite) return; const g=E[+b.dataset.g], i=+b.dataset.i;
+  if(a==="ptrck-add"){ const inp=document.querySelector(`[data-ckednew="${b.dataset.g}"]`), l=inp&&inp.value.trim(); if(!l){ toast("Tulis narasi sub poin dulu."); if(inp) inp.focus(); return; } g.i.push({id:ptrCkNextId(g.k),l,kat:null,reg:null}); render(); const n=document.querySelector(`[data-ckednew="${b.dataset.g}"]`); if(n) n.focus(); return; }
+  if(a==="ptrck-del"){ const x=g.i[i]; if(!confirm(`Hapus sub poin ${x.id}?\n\n${x.l}\n\nPatroli lama yang sudah mengisinya tetap menyimpan hasilnya.`)) return; g.i.splice(i,1); render(); return; }
+  if(a==="ptrck-up"&&i>0){ [g.i[i-1],g.i[i]]=[g.i[i],g.i[i-1]]; render(); return; }
+  if(a==="ptrck-reset"){ if(!confirm("Kembalikan semua judul poin dan sub poin 1–9 ke checklist bawaan?\n\nSub poin tambahan akan dihapus dari checklist (hasil pada patroli lama tetap tersimpan). Perubahan baru tersimpan setelah menekan Simpan checklist.")) return;
+    S.ptrCkEd=PTR_CK.map(d=>({k:d.k,l:d.l,l0:d.l,i:d.i.map(x=>({id:x[0],l:x[1],kat:x[2]??null,reg:x[3]??null}))})); render(); toast("Checklist bawaan dimuat. Tekan Simpan checklist untuk menyimpan."); return; }
+  if(a==="ptrck-save") ptrCkSave(); });
+function ptrCkGroups(p){ const ce=(p&&p.ceklis)||{}, lain=((p&&p.ckLain)||[]).map(x=>[x.id,x.l]);
+  const tpl=ptrCkTpl().map(g=>{ const have=new Set(g.i.map(x=>x[0])), extra=Object.keys(ce).filter(id=>id.split(".")[0]===g.k&&!have.has(id)&&ce[id]&&ce[id].v).sort((a,b)=>(+a.split(".")[1]||0)-(+b.split(".")[1]||0)).map(id=>[id,ce[id].l||ptrCkOldLbl(g.k,id)||("Sub poin "+id),null,null,1]);
+    return extra.length?Object.assign({},g,{i:g.i.concat(extra)}):g; });
+  return tpl.concat([Object.assign({},PTR_CK_LAIN,{i:lain})]); }
 function ptrCkItems(p){ return ptrCkGroups(p).flatMap(g=>g.i.map(([id,l,kat,reg])=>({id,l,g,kat:kat||g.kat,reg:PTR_REG[reg!=null?reg:g.reg]||""}))); }
 function ptrCkItem(p,id){ return ptrCkItems(p).find(x=>x.id===id)||null; }
 function ptrCkVal(p,id){ return ((p.ceklis||{})[id])||{}; }
@@ -5216,7 +5263,7 @@ function viewPatroli(){ if(!S.loaded) return `<h1>Patroli / Inspeksi K3</h1><p c
   const rows=(S.ptr.st==="buka"?buka:all).filter(x=>!S.ptr.q||[x.t.area,x.t.lokasi,x.t.sumber,x.t.pic,x.t.kategori].join(" ").toLowerCase().includes(S.ptr.q.toLowerCase())).sort((a,b)=>(a.t.target||"9").localeCompare(b.t.target||"9"));
   const listT=`<div class="toolbar"><select id="ptrSt"><option value="buka" ${S.ptr.st==="buka"?"selected":""}>Belum selesai (${buka.length})</option><option value="semua" ${S.ptr.st==="semua"?"selected":""}>Semua temuan (${all.length})</option></select><input type="search" id="ptrQ" placeholder="Cari area, lokasi, sumber bahaya, PIC" value="${esc(S.ptr.q)}"></div>
    <div class="ptrlist">${rows.map(({p,t})=>ptrTemuanCard(p,t,true)).join("")||`<div class="panel empty">Tidak ada temuan.</div>`}</div>`;
-  return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Patroli / Inspeksi K3</h1>${S.canWrite?`<button class="btn primary" data-act="ptr-new">+ Mulai patroli</button>`:""}</div>
+  return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Patroli / Inspeksi K3</h1>${S.canWrite?`<span class="row" style="gap:6px"><button class="btn" data-act="ptrck-open">✎ Atur checklist</button><button class="btn primary" data-act="ptr-new">+ Mulai patroli</button></span>`:""}</div>
    <p class="sub">Periksa area berdasarkan checklist K3, catat temuan bahaya dengan foto kondisi awal dan setelah perbaikan, lalu susun laporan tertulisnya. Bisa juga untuk pendampingan karyawan diperbantukan.</p>
    <div class="tiles"><button class="tile" data-ptrtab="patroli"><span class="num">${P.length}</span>Patroli tercatat</button><button class="tile ${buka.length?"warn":""}" data-ptrtab="temuan"><span class="num">${buka.length}</span>Temuan belum selesai</button><button class="tile ${lewat?"bad":""}" data-ptrtab="temuan"><span class="num">${lewat}</span>Lewat target perbaikan</button></div>
    <div class="lkchips" style="margin:0 0 12px">${[["patroli","Daftar patroli"],["temuan","Daftar temuan"],["skor","Skor & tren"]].map(([k,l])=>`<button class="lkchip" data-ptrtab="${k}" aria-pressed="${tab===k}">${l}</button>`).join("")}</div>
@@ -5249,14 +5296,14 @@ function viewPtrOne(route){ const id=route.slice(4), p=STORE["patroli/"+id]; if(
 function ptrCkView(P){ const id=P._id, groups=ptrCkGroups(P), items=ptrCkItems(P), st=ptrCkStat(P,items), w=S.canWrite;
   if(!S.ptr.ckOpen[id]){ const g=groups.find(g=>g.i.some(([x])=>!ptrCkVal(P,x).v)); S.ptr.ckOpen[id]=new Set(g?[g.k]:[]); }
   const open=S.ptr.ckOpen[id], T=P.temuan||[];
-  const row=(g,[cid,l])=>{ const v=ptrCkVal(P,cid), tm=v.tm&&T.find(t=>t.id===v.tm);
-    return `<div class="ptrck ${v.v==="tidak"?"bad":v.v==="ya"?"ok":v.v==="na"?"na":""}"><span class="ckn">${esc(cid)}</span><span class="ckl">${esc(l)}</span>
+  const row=(g,[cid,l,,,old])=>{ const v=ptrCkVal(P,cid), tm=v.tm&&T.find(t=>t.id===v.tm);
+    return `<div class="ptrck ${v.v==="tidak"?"bad":v.v==="ya"?"ok":v.v==="na"?"na":""}"><span class="ckn">${esc(cid)}</span><span class="ckl">${esc(l)}${old?` <span class="muted" style="font-size:12px">(sub poin lama, sudah dihapus dari checklist)</span>`:""}</span>
      <div class="seg ptrseg" role="group" aria-label="${esc(l)}">${[["ya","Ya"],["tidak","Tidak"],["na","N/A"]].map(([k,t])=>`<button type="button" data-ptrck="${esc(cid)}" data-p="${esc(id)}" data-v="${k}" aria-pressed="${v.v===k}" ${w?"":"disabled"}>${t}</button>`).join("")}</div>
      ${v.v?`<input type="text" class="ckket" data-ptrckket="${esc(cid)}" data-p="${esc(id)}" value="${esc(v.ket||"")}" placeholder="Keterangan (opsional)" ${w?"":"disabled"}>`:""}
      ${v.v==="tidak"?`<div class="cktm">${tm?`<span class="chip ${ptrLv(tm.tingkat)[2]}">Risiko ${ptrLv(tm.tingkat)[1]}</span><span class="chip ${ptrSt(tm.status)[2]}">${ptrSt(tm.status)[1]}</span>${w?`<button type="button" class="btn small" data-act="ptr-tm" data-p="${esc(id)}" data-id="${esc(tm.id)}">Lihat / ubah temuan</button>`:""}`:w?`<button type="button" class="btn small primary" data-act="ptr-cktm" data-p="${esc(id)}" data-ck="${esc(cid)}">📷 Catat temuan</button><span class="muted" style="font-size:12px">Item “Tidak” wajib dicatat sebagai temuan</span>`:`<span class="muted" style="font-size:12px">Belum dicatat sebagai temuan</span>`}</div>`:""}
      ${g.k===PTR_CK_LAIN.k&&w?`<button type="button" class="linkbtn ckdel" data-act="ptr-ckdel" data-p="${esc(id)}" data-ck="${esc(cid)}" title="Hapus item" aria-label="Hapus item">✕</button>`:""}</div>`; };
   return `<div class="panel ptrckhd"><div class="row" style="justify-content:space-between;gap:8px"><b>${st.isi} dari ${st.n} item diperiksa</b><span class="row" style="gap:4px">${ptrSkChip(P)}<span class="chip green">Ya ${st.ya}</span><span class="chip red">Tidak ${st.tdk}</span><span class="chip gray">N/A ${st.na}</span></span></div>
-    <div class="ptrbar"><i style="width:${st.n?Math.round(st.isi/st.n*100):0}%"></i></div><p class="hint" style="margin:6px 0 0">Tekan <b>Ya</b> bila sesuai, <b>Tidak</b> bila tidak sesuai (langsung dicatat sebagai temuan dengan foto), <b>N/A</b> bila tidak berlaku di area ini.</p></div>
+    <div class="ptrbar"><i style="width:${st.n?Math.round(st.isi/st.n*100):0}%"></i></div>${w?`<button type="button" class="linkbtn" data-act="ptrck-open" style="float:right;margin-top:6px">✎ Atur checklist</button>`:""}<p class="hint" style="margin:6px 0 0">Tekan <b>Ya</b> bila sesuai, <b>Tidak</b> bila tidak sesuai (langsung dicatat sebagai temuan dengan foto), <b>N/A</b> bila tidak berlaku di area ini.</p></div>
    ${groups.map(g=>{ const gs=ptrCkStat(P,g.i.map(([x])=>({id:x}))); return `<details class="ptrckg" data-ckg="${esc(g.k)}" data-p="${esc(id)}" ${open.has(g.k)?"open":""}><summary><b>${esc(g.k)}. ${esc(g.l)}</b><span class="row" style="gap:4px">${gs.tdk?`<span class="chip red">${gs.tdk} tidak</span>`:""}<span class="chip ${gs.n&&gs.isi===gs.n?"green":"gray"}">${gs.isi}/${gs.n}</span></span></summary>
      ${g.i.map(it=>row(g,it)).join("")||`<p class="muted" style="margin:0;padding:8px 12px">Belum ada item tambahan.</p>`}
      ${w?`<div class="ptrckft">${g.k===PTR_CK_LAIN.k?`<input type="text" id="ptrCkNew" placeholder="Item pemeriksaan lain, misal: Tangga / platform kerja aman"><button type="button" class="btn small" data-act="ptr-ckadd" data-p="${esc(id)}">+ Tambah item</button>`:gs.isi<gs.n?`<button type="button" class="btn small" data-act="ptr-ckall" data-p="${esc(id)}" data-g="${esc(g.k)}">Item yang belum diisi = Ya</button>`:""}</div>`:""}</details>`; }).join("")}`; }
@@ -5425,7 +5472,7 @@ document.addEventListener("click",ev=>{ const tb=ev.target.closest("[data-ptrtab
   const sb=ev.target.closest("[data-ptrsub]"); if(sb){ S.ptr.sub[sb.dataset.p]=sb.dataset.ptrsub; render(); return; }
   const dk=ev.target.closest("[data-ptrdpk]"); if(dk){ const k=STORE["karyawan/"+dk.dataset.ptrdpk], f=dk.closest("form"); if(k&&f){ const pk=f.querySelector('[data-pick="ptrx-dp"]'); if(pk) pk.value=k.nrp||""; if(f.dpNama) f.dpNama.value=k.nama||""; ptrPickX("dp",k); } return; }
   const cb=ev.target.closest("[data-ptrck]"); if(cb){ if(!S.canWrite) return; const pid=cb.dataset.p, p=STORE["patroli/"+pid], cid=cb.dataset.ptrck, v=cb.dataset.v; if(!p) return; p.ceklis=p.ceklis||{}; const cur=p.ceklis[cid]||{};
-    const nv=cur.v===v?"":v; p.ceklis[cid]=Object.assign({},cur,{v:nv}); ptrSaveSoon(p); render();
+    const nv=cur.v===v?"":v; p.ceklis[cid]=Object.assign({},cur,{v:nv,l:(ptrCkItem(p,cid)||{}).l||cur.l||""}); ptrSaveSoon(p); render();
     if(nv==="tidak"&&!(cur.tm&&(p.temuan||[]).some(t=>t.id===cur.tm))) setTimeout(()=>dlgPtrTemuan(pid,null,cid),60); return; }
   const cl=ev.target.closest("[data-ptrclr]"); if(cl){ S.ptrPH[cl.dataset.ptrclr]=""; const pv=document.querySelector(`[data-prev="${cl.dataset.ptrclr}"]`); if(pv) pv.innerHTML=`<span class="muted">Belum ada foto</span>`; cl.remove(); return; }
   const t=ev.target.closest("[data-act]"); if(!t||!t.dataset.act.startsWith("ptr-")) return;
@@ -5433,7 +5480,7 @@ document.addEventListener("click",ev=>{ const tb=ev.target.closest("[data-ptrtab
     case "ptr-new": dlgPtrInfo(null); break; case "ptr-info": dlgPtrInfo(t.dataset.p); break;
     case "ptr-tm": dlgPtrTemuan(t.dataset.p,t.dataset.id||null); break; case "ptr-tl": dlgPtrTL(t.dataset.p,t.dataset.id); break;
     case "ptr-cktm": dlgPtrTemuan(t.dataset.p,null,t.dataset.ck); break;
-    case "ptr-ckall": { const p=STORE["patroli/"+t.dataset.p], g=PTR_CK.find(g=>g.k===t.dataset.g); if(!p||!g) break; p.ceklis=p.ceklis||{}; let n=0; g.i.forEach(([cid])=>{ if(!(p.ceklis[cid]||{}).v){ p.ceklis[cid]=Object.assign({},p.ceklis[cid]||{},{v:"ya"}); n++; } }); ptrSaveSoon(p); render(); toast(n+" item ditandai Ya."); break; }
+    case "ptr-ckall": { const p=STORE["patroli/"+t.dataset.p], g=p&&ptrCkGroups(p).find(g=>g.k===t.dataset.g); if(!p||!g) break; p.ceklis=p.ceklis||{}; let n=0; g.i.forEach(([cid,cl])=>{ if(!(p.ceklis[cid]||{}).v){ p.ceklis[cid]=Object.assign({},p.ceklis[cid]||{},{v:"ya",l:cl}); n++; } }); ptrSaveSoon(p); render(); toast(n+" item ditandai Ya."); break; }
     case "ptr-ckadd": { const p=STORE["patroli/"+t.dataset.p], inp=$("#ptrCkNew"), l=inp&&inp.value.trim(); if(!p) break; if(!l){ toast("Tulis item pemeriksaan dulu."); if(inp) inp.focus(); break; } p.ckLain=p.ckLain||[]; const nx=p.ckLain.reduce((a,x)=>Math.max(a,+String(x.id).split(".")[1]||0),0)+1; p.ckLain.push({id:"10."+nx,l}); (S.ptr.ckOpen[t.dataset.p]=S.ptr.ckOpen[t.dataset.p]||new Set()).add("10"); ptrSaveSoon(p); render(); break; }
     case "ptr-ckdel": { const p=STORE["patroli/"+t.dataset.p], cid=t.dataset.ck; if(!p) break; p.ckLain=(p.ckLain||[]).filter(x=>x.id!==cid); if(p.ceklis) delete p.ceklis[cid]; ptrSaveSoon(p); render(); break; }
     case "ptr-lapdraft": { const f=$("#ptrLapF"), p=STORE["patroli/"+t.dataset.p]; if(f&&p){ const v=Object.fromEntries(new FormData(f)), tr=x=>String(x||"").trim(); p.lap=Object.assign(p.lap||{},{ringkasan:tr(v.ringkasan),penting:tr(v.penting),tindakan:tr(v.tindakan),usulan:tr(v.usulan),tl:v.tl||(p.lap||{}).tl||"",tlNo:tr(v.tlNo),kendala:tr(v.kendala)}); } ptrLapDraft(t.dataset.p); break; }
