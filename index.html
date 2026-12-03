@@ -530,6 +530,9 @@ body.hprole nav.side [data-navg="track"],body.hprole nav.side .navgrp[data-navg=
 .ptrlp{margin:0 0 2mm}.ptrlp b{display:block}.ptrlp div{border-bottom:.6pt solid #000;padding:.5mm 0 1mm;min-height:4mm}
 .ptrsg4{margin-top:5mm;table-layout:fixed;break-inside:avoid}.ptrsg4 td{border:0;text-align:center;vertical-align:top;width:25%}
 .ptrbrk{break-before:page}
+.lgt{width:100%;border-collapse:collapse;table-layout:fixed}.lgt th,.lgt td{border:1px solid #000;vertical-align:top;overflow-wrap:anywhere}.lgt th{background:#e6e6e6}.lgt td.c{text-align:center}.lgtot td{border-top:1.6px solid #000}
+.lgb{display:inline-block;white-space:nowrap;margin:0 1.4mm .3mm 0;font-size:6.9pt}.lgb small{font-size:6pt}.lgb i{font-style:normal;font-weight:700;display:inline-block;border:1px solid #000;width:2.8mm;height:2.8mm;line-height:2.8mm;text-align:center;font-size:6pt;margin-right:.8mm;vertical-align:middle}
+.lgtp{font-weight:700;text-decoration:underline}.lghl s{text-decoration-thickness:1.2px}.lgpaper{margin:0 auto 14px}
 .ptrdoc.pfdoc{width:190mm;font-size:9pt}.pfdoc .ptrkop .t1{font-size:12.5pt}.pfdoc .ptrkop .pr{width:34mm}.pfdoc .ptrkop .pl{width:22mm}.pfdoc + .ptrbrk,.ptrbrk > .pfdoc{margin-top:0}.pfdoc .ptrckt{font-size:8.5pt}.pfdoc .ptrckt th,.pfdoc .ptrckt td{padding:1.2mm 1.2mm}.pfdoc .pfr td{height:6.5mm;vertical-align:middle}.pfdoc .pftr td{height:13mm}
 .pfbox{font-size:13pt;line-height:1}.pfln{letter-spacing:0;white-space:nowrap}.ptrinfo span.pfln,.ptrinfo span.pfbox{display:inline;font-size:inherit;color:#000}
 .pfhint{font-size:8pt;margin:1.5mm 0}.pfinfo td{padding:1.6mm 2mm}.pfsk{margin-top:2mm}.pfsk td{padding:2mm!important;vertical-align:middle!important}.pfrisk{font-size:8pt;white-space:nowrap}
@@ -1022,7 +1025,7 @@ function writeErr(e){
 function readRoute(){
   const h=(location.hash||"").replace(/^#/,"");
   if(["k-","inv-","box-","itm-","cek-","prt-","lap-","hira-","bagi-","p2k3-e-","p2k3-r-","ptr-","ptrv-","p2k3-n-","p2k3-nv-"].some(p=>h.startsWith(p))) return h;
-  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","apar","apar-cek","apar-lap","apar-pic","patroli","ptrsk","ptrck","ptrckf","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
+  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","apar","apar-cek","apar-lap","apar-pic","lgd","patroli","ptrsk","ptrck","ptrckf","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
 }
 window.addEventListener("hashchange",()=>{S.route=readRoute(); render(); window.scrollTo(0,0);});
 function go(r){ if(location.hash!=="#"+r) location.hash=r; else {S.route=r; render();} }
@@ -1061,6 +1064,7 @@ function render(){
   else if(S.route==="p3k-riwayat") m.innerHTML=ro+viewP3kRiwayat();
   else if(S.route==="bagi") m.innerHTML=ro+viewBagiHome();
   else if(S.route==="peta") m.innerHTML=ro+viewPeta();
+  else if(S.route==="lgd") m.innerHTML=ro+viewLgd();
   else if(S.route==="patroli") m.innerHTML=ro+viewPatroli();
   else if(S.route==="ptrsk") m.innerHTML=ro+viewPtrSk();
   else if(S.route==="ptrck") m.innerHTML=ro+viewPtrCk();
@@ -1108,7 +1112,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.4 · 03/12/2026 (checklist patroli kertas untuk diunduh/dicetak)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.5 · 03/12/2026 (laporan hasil pemeriksaan kotak P3K untuk gudang)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -2167,7 +2171,7 @@ function viewP3k(){
      <td><button class="btn small" data-act="box-print" data-kode="${esc(b.kode)}" aria-label="Cetak form pemeriksaan ${esc(b.kode)}" style="white-space:nowrap">Cetak</button></td></tr>`; }).join("");
   const opt=(v,l)=>`<option value="${v}" ${f===v?"selected":""}>${l}</option>`;
   return tarikBanner()+`<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Master kotak P3K</h1>
-   <div class="row">${S.canWrite?`<button class="btn primary" data-act="box-add">Tambah kotak</button><button class="btn" data-act="p3k-import">Impor data kotak</button><input type="file" id="p3kImport" accept=".json,application/json" hidden>`:""}<button class="btn" data-act="p3k-export">Ekspor CSV</button></div></div>
+   <div class="row">${S.canWrite?`<button class="btn primary" data-act="box-add">Tambah kotak</button><button class="btn" data-act="p3k-import">Impor data kotak</button><input type="file" id="p3kImport" accept=".json,application/json" hidden>`:""}<button class="btn" data-act="lgd-open">Laporan untuk gudang</button><button class="btn" data-act="p3k-export">Ekspor CSV</button></div></div>
    <p class="sub">${all.length} kotak · standar isi ${p3kItems().length} item / ${sumStd} pcs per kotak · pemeriksaan setiap ${p3kInterval()} hari ${S.canWrite?`<button class="linkbtn" data-act="p3k-interval">ubah</button>`:""}</p>
    <div class="tiles"><button class="tile" data-p3kf=""><span class="num">${n(s=>!s.kosong&&!s.kurangQty&&!s.exp&&!s.due)}</span>Kotak lengkap & terjadwal</button>
     <button class="tile ${n(s=>!s.kosong&&s.kurangQty)?"warn":""}" data-p3kf="kurang"><span class="num">${n(s=>!s.kosong&&s.kurangQty)}</span>Kotak kurang isi</button>
@@ -2212,7 +2216,7 @@ function viewBox(route){
   const kel2=(b.keluar||[]).map((x,i)=>Object.assign({_box:b.kode,_i:i},x)).sort((x,y)=>(y.tgl||"").localeCompare(x.tgl||""));
   return `<button class="back" data-go="p3k">‹ Master kotak</button>
    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h1>${esc(b.kode)}</h1><p class="sub">${esc(b.bagian||"–")} (kode ${esc(b.bagianKode||"–")}) · ${esc(b.penempatan||"–")} · PIC: ${b.picNama?esc(b.picNama)+(b.picNrp?" (NRP "+esc(b.picNrp)+")":""):"belum ditentukan"} · ${boxChip(s)}</p></div>
-   <div class="row">${S.canWrite?`<button class="btn primary" data-go="cek-${esc(b.kode)}">Mulai pemeriksaan</button><button class="btn" data-act="isi-add" data-kode="${esc(b.kode)}">Isi ulang item</button>`:""}<button class="btn" data-act="box-print" data-kode="${esc(b.kode)}">Cetak form pemeriksaan</button>${S.canWrite?`<button class="btn" data-act="box-edit" data-kode="${esc(b.kode)}">Ubah data kotak</button>`:""}</div></div>
+   <div class="row">${S.canWrite?`<button class="btn primary" data-go="cek-${esc(b.kode)}">Mulai pemeriksaan</button><button class="btn" data-act="isi-add" data-kode="${esc(b.kode)}">Isi ulang item</button>`:""}<button class="btn" data-act="box-print" data-kode="${esc(b.kode)}">Cetak form pemeriksaan</button><button class="btn" data-act="lgd-open" data-kode="${esc(b.kode)}">Laporan untuk gudang</button>${S.canWrite?`<button class="btn" data-act="box-edit" data-kode="${esc(b.kode)}">Ubah data kotak</button>`:""}</div></div>
    <div class="tiles" style="margin-top:16px"><div class="tile"><span class="num">${s.ada} / ${s.std}</span>Isi / standar</div><div class="tile ${s.kurangQty?"warn":""}"><span class="num">${s.kurangQty}</span>Kurang (${s.kurangItem} jenis item)</div>
     <div class="tile ${s.exp||s.soon?"warn":""}"><span class="num">${s.exp+s.soon}</span>Perlu ditarik (${s.exp} kadaluarsa, ${s.soon} H-6 bulan)</div><div class="tile ${s.due&&s.last?"warn":""}"><span class="num">${s.last?fmt(s.last):"–"}</span>Pemeriksaan terakhir${s.last?` (${daysBetween(s.last,today)} hari lalu)`:""}</div></div>
    <section class="panel"><h2>Kelengkapan dibanding standar</h2><div class="tablewrap"><table><thead><tr><th>No. Stock</th><th>Item</th><th>Std</th><th>Ada</th><th>Kurang</th><th>Exp. terdekat</th></tr></thead><tbody>${kel}</tbody></table></div>
@@ -4159,7 +4163,7 @@ function p3kVisible(){ const all=boxList(), st=new Map(all.map(b=>[b.kode,boxSta
 function bulkTargets(){ const vis=p3kVisible(); const sel=[...S.p3kSel].filter(k=>S.kotak.has(k)); return sel.length?boxList().filter(b=>S.p3kSel.has(b.kode)):vis; }
 function bulkBar(){ const vis=p3kVisible(), n=[...S.p3kSel].filter(k=>S.kotak.has(k)).length, t=n||vis.length;
   return `<section class="panel bulkbar"><div class="row" style="justify-content:space-between;gap:10px"><div><b>${n?n+" kotak dipilih":"Belum ada kotak yang dipilih"}</b><div class="muted" style="font-size:13px">${n?"Cetak & unduh hanya kotak yang dicentang.":`Centang kotak di tabel untuk memilih, atau langsung cetak semua ${vis.length} kotak yang tampil.`}${n?` <button class="linkbtn" data-act="bulk-clear">Batalkan pilihan</button>`:""}</div></div>
-   <div class="row"><button class="btn primary" data-act="bulk-go" data-fmt="print" ${t?"":"disabled"}>Cetak ${t} kotak</button><span class="dlrow"><span>Unduh</span><button class="btn" data-act="bulk-go" data-fmt="docx" ${t?"":"disabled"}>Word</button><button class="btn" data-act="bulk-go" data-fmt="odt" ${t?"":"disabled"}>ODT</button><button class="btn" data-act="bulk-go" data-fmt="pdf" ${t?"":"disabled"}>PDF</button></span></div></div></section>`; }
+   <div class="row"><button class="btn primary" data-act="bulk-go" data-fmt="print" ${t?"":"disabled"}>Cetak ${t} kotak</button><span class="dlrow"><span>Unduh</span><button class="btn" data-act="bulk-go" data-fmt="docx" ${t?"":"disabled"}>Word</button><button class="btn" data-act="bulk-go" data-fmt="odt" ${t?"":"disabled"}>ODT</button><button class="btn" data-act="bulk-go" data-fmt="pdf" ${t?"":"disabled"}>PDF</button></span><button class="btn" data-act="lgd-open" data-sel="1" ${n?"":"disabled"}>Laporan gudang ${n||""} kotak</button></div></div></section>`; }
 function prFor(b,o){ return {kode:b.kode,mode:o.mode,tgl:o.tgl||"",pem:"",pemNrp:"",pic:b.picNama||"",picNrp:b.picNrp||""}; }
 function withPr(b,o,fn){ const old=S.pr; S.pr=prFor(b,o); try{ return fn(); } finally{ S.pr=old; } }
 function dlgBulk(fmtX){ const list=bulkTargets(); if(!list.length) return; const lbl={print:"Cetak",docx:"Unduh Word",odt:"Unduh ODT",pdf:"Unduh PDF"}[fmtX];
@@ -4200,6 +4204,114 @@ function fitRingkas(pa){ const docs=[...pa.querySelectorAll(".pdoc.pkompak")]; i
   st.remove(); }
 function modelFit(m){ const d=m.st.querySelector(".pdoc"); if(!d) return; const h=d.getBoundingClientRect().height/MMPX; if(h<=262) return; const z=Math.max(.72,262/h);
   const walk=bs=>bs.forEach(b=>{ if(b.t==="p"){ b.size=Math.round((b.size||8)*z*2)/2; b.runs.forEach(r=>{ if(r.size) r.size=Math.max(5,Math.round(r.size*z*2)/2); if(r.svg){ r.w*=z; r.h*=z; } }); } else if(b.t==="table") b.rows.forEach(r=>{ r.h*=z; r.cells.forEach(c=>{ c.h*=z; walk(c.blocks); }); }); }); walk(m.model); }
+// ---------- V12.5: laporan hasil pemeriksaan kotak P3K untuk Bagian Gudang ----------
+S.lg=S.lg||{mode:"kotak",kode:"",bagian:"",ex:new Set(),pm:"akhir",v:2,ttd:true,cover:true,ket:true};
+function lgPmOf(b,pm){ const L=(b.pemeriksaan||[]).map((p,i)=>({p,i})).filter(o=>o.p&&o.p.tgl); if(!L.length) return null;
+  const C=pm&&pm!=="akhir"?L.filter(o=>o.p.tgl===pm):L; if(!C.length) return null; return C.sort((a,c)=>a.p.tgl.localeCompare(c.p.tgl)||a.i-c.i)[C.length-1].p; }
+function lgCalc(b,p){ const pm=b.pemeriksaan||[], idx=pm.indexOf(p), T=p.tgl||"", ids=new Map(pm.map((q,i)=>[q.id,i]));
+  const mine=x=>x.pid&&ids.has(x.pid)?x.pid===p.id:(x.tgl||"")===T&&(!x.pid||x.pid===p.id);
+  const later=x=>x.pid&&ids.has(x.pid)?ids.get(x.pid)>idx:(x.tgl||"")>T;
+  const cur=new Map((b.isi||[]).filter(x=>!(x.masuk&&x.masuk>T)).map(x=>[x.bc,x]));
+  (b.isiLog||[]).slice().reverse().forEach(l=>{ if(String(l.tgl||"").slice(0,10)<=T) return; (l.tambah||[]).forEach(t=>cur.delete(t.bc||t)); (l.hapus||[]).forEach(t=>{ const bc=t.bc||t; if(!cur.has(bc)) cur.set(bc,{bc,kode:t.kode||guessKode(bc),exp:""}); }); });
+  const kel=(b.keluar||[]).filter(x=>x&&x.bc);
+  kel.filter(later).forEach(x=>{ if(!cur.has(x.bc)) cur.set(x.bc,{bc:x.bc,kode:x.kode,exp:x.exp||""}); });
+  const out=kel.filter(mine), outBc=new Set(out.map(x=>x.bc));
+  (p.keluar||[]).forEach(k=>{ if(k&&k.bc&&!outBc.has(k.bc)&&KELUAR[k.kat]){ const z=cur.get(k.bc)||{}; out.push({bc:k.bc,kode:z.kode||guessKode(k.bc),exp:z.exp||"",kat:k.kat}); outBc.add(k.bc); } });
+  const ada=[...cur.values()].filter(x=>!outBc.has(x.bc));
+  const kodes=p3kItems().map(i=>i.kode), extra=[...new Set(ada.concat(out).map(x=>x.kode||""))].filter(k=>!kodes.includes(k));
+  const srt=(a,c)=>String(a.bc).localeCompare(String(c.bc),"id",{numeric:true});
+  const rows=kodes.concat(extra).map(k=>{ const it=itemOf(k), A=ada.filter(x=>(x.kode||"")===k).sort(srt), O=out.filter(x=>(x.kode||"")===k).sort(srt);
+    return {k,n:it.nama,std:kodes.includes(k)?(+it.std||0):0,ada:A,tp:O.filter(x=>x.kat==="terpakai"),hl:O.filter(x=>x.kat==="hilang"),tr:O.filter(x=>x.kat==="exp")}; }).filter(r=>r.std||r.ada.length||r.tp.length||r.hl.length||r.tr.length);
+  const tot=k=>rows.reduce((s,r)=>s+r[k].length,0), std=rows.reduce((s,r)=>s+r.std,0), prev=pm.filter(q=>q!==p&&q.tgl&&q.tgl<T).map(q=>q.tgl).sort().pop()||"";
+  return {b,p,rows,std,ada:tot("ada"),tp:tot("tp"),hl:tot("hl"),tr:tot("tr"),sebelum:tot("ada")+out.length,prev}; }
+function lgBoxes(){ const L=S.lg, all=[...S.kotak.values()]; let list=[];
+  if(L.mode==="kotak") list=all.filter(b=>b.kode===L.kode);
+  else if(L.mode==="bagian") list=all.filter(b=>(b.bagian||"(tanpa bagian)")===L.bagian&&!L.ex.has(b.kode));
+  else list=all.filter(b=>S.p3kSel&&S.p3kSel.has(b.kode));
+  return list.sort((a,c)=>(a.urut??1e9)-(c.urut??1e9)||a.kode.localeCompare(c.kode)); }
+function lgList(){ return lgBoxes().map(b=>({b,p:lgPmOf(b,S.lg.pm)})); }
+const lgFm=d=>d?fmt(d):"", lgFs=d=>d?d.slice(8,10)+"/"+d.slice(5,7):"", lgFy=d=>d?d.slice(5,7)+"/"+d.slice(0,4):"";
+function lgDoc(c,o){ const {b,p,rows}=c;
+  const head=`<div class="phd"><div><div class="pt">LAPORAN HASIL PEMERIKSAAN KOTAK P3K</div><div>${esc(unitCo())} · Departemen HRD / K3</div></div><div class="pr prk">Kode kotak<br><b>${esc(b.kode)}</b></div></div>
+   <table class="pinfo"><tr><td>Bagian</td><td>${esc(b.bagianKode||"")}${b.bagianKode?" · ":""}${esc(b.bagian||"–")}</td><td>Tanggal pemeriksaan</td><td><b>${lgFm(p.tgl)}</b></td></tr>
+    <tr><td>Penempatan</td><td>${esc(b.penempatan||"–")}</td><td>Personil pemeriksa</td><td>${esc(p.pemeriksa||"")}${p.pemNrp?" · NRP "+esc(p.pemNrp):""}</td></tr>
+    <tr><td>PIC kotak P3K</td><td>${esc(p.pic||b.picNama||"")}${(p.pic?p.picNrp:b.picNrp)?" · NRP "+esc(p.pic?p.picNrp:b.picNrp):""}</td><td>Hasil pemeriksaan</td><td>Ada <b>${c.ada}</b> dari standar ${c.std} · terpakai ${c.tp} · hilang ${c.hl} · ditarik ${c.tr}${c.prev?" · pemeriksaan sebelumnya "+lgFm(c.prev):""}</td></tr></table>`;
+  const real=r=>`<b>${r.ada.length}</b>${r.ada.length<r.std?`<br><small>kurang ${r.std-r.ada.length}</small>`:""}`, n0=v=>v?`<b>${v}</b>`:"";
+  const exps=r=>[...new Set(r.ada.filter(x=>x.exp).map(x=>x.exp))].sort().map(lgFm).join("<br>");
+  const totRow=(mid)=>`<tr class="lgtot"><td colspan="3"><b>Jumlah</b></td><td class="c">${c.std}</td><td class="c"><b>${c.ada}</b></td>${mid}</tr>`;
+  let body;
+  if(o.v===1){
+    const bc=r=>[...r.ada.map(x=>`<span class="lgb">${esc(x.bc)}</span>`),...r.tp.map(x=>`<span class="lgb lgtp"><i>T</i>${esc(x.bc)}${pakaiRaw(x)?` <small>${lgFs(pakaiRaw(x))}</small>`:""}</span>`),...r.hl.map(x=>`<span class="lgb lghl"><i>✕</i><s>${esc(x.bc)}</s></span>`)].join(" ")||"–";
+    body=`<p class="pnote">Barcode: <span class="lgb">KA224082</span> = ada di kotak, <span class="lgb lgtp"><i>T</i>KA224086 <small>27/11</small></span> = terpakai (dengan tanggal terpakai bila dicatat), <span class="lgb lghl"><i>✕</i><s>GL224010</s></span> = hilang. Item ditarik (kadaluarsa / H-6 bulan) hanya dihitung di kolom Tarik.</p>
+     <table class="plist lgt"><colgroup><col style="width:6mm"><col style="width:13mm"><col style="width:30mm"><col style="width:8mm"><col style="width:12mm"><col><col style="width:16mm"><col style="width:12mm"><col style="width:10mm"><col style="width:9mm"></colgroup>
+     <thead><tr><th>No</th><th>No. Stock</th><th>Nama item</th><th>Std</th><th>Real<br>(ada)</th><th>Barcode</th><th>Tgl. exp.</th><th>Terpakai</th><th>Hilang</th><th>Tarik</th></tr></thead><tbody>
+     ${rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.k)}</td><td>${esc(r.n)}</td><td class="c">${r.std||"–"}</td><td class="c">${real(r)}</td><td class="pbcs">${bc(r)}</td><td class="c">${exps(r)}</td><td class="c">${n0(r.tp.length)}</td><td class="c">${n0(r.hl.length)}</td><td class="c">${n0(r.tr.length)}</td></tr>`).join("")}
+     ${totRow(`<td></td><td></td><td class="c">${c.tp}</td><td class="c">${c.hl}</td><td class="c">${c.tr}</td>`)}</tbody></table>`;
+  } else {
+    const L=(a,f)=>a.map(f).join(" ");
+    body=`<p class="pnote">Setiap barcode diletakkan di kolom sesuai hasil pemeriksaan. Tanggal di kolom Terpakai = tanggal terpakai bila dicatat saat pemeriksaan.</p>
+     <table class="plist lgt"><colgroup><col style="width:6mm"><col style="width:12mm"><col style="width:26mm"><col style="width:7mm"><col style="width:12mm"><col><col style="width:26mm"><col style="width:19mm"><col style="width:23mm"></colgroup>
+     <thead><tr><th>No</th><th>No. Stock</th><th>Nama item</th><th>Std</th><th>Real<br>(ada)</th><th>Barcode ada di kotak</th><th>Terpakai</th><th>Hilang</th><th>Ditarik</th></tr></thead><tbody>
+     ${rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.k)}</td><td>${esc(r.n)}</td><td class="c">${r.std||"–"}</td><td class="c">${real(r)}</td><td class="pbcs">${L(r.ada,x=>`<span class="lgb">${esc(x.bc)}${x.exp?` <small>(${lgFy(x.exp)})</small>`:""}</span>`)||"–"}</td>
+      <td class="pbcs">${L(r.tp,x=>`<span class="lgb"><b>${esc(x.bc)}</b> <small>${pakaiRaw(x)?lgFs(pakaiRaw(x)):"tgl –"}</small></span>`)}</td><td class="pbcs">${L(r.hl,x=>`<span class="lgb"><b>${esc(x.bc)}</b></span>`)}</td><td class="pbcs">${L(r.tr,x=>`<span class="lgb"><b>${esc(x.bc)}</b>${x.exp?`<br><small>exp ${lgFy(x.exp)}</small>`:""}</span>`)}</td></tr>`).join("")}
+     ${totRow(`<td></td><td class="c"><b>${c.tp}</b></td><td class="c"><b>${c.hl}</b></td><td class="c"><b>${c.tr}</b></td>`)}</tbody></table>`;
+  }
+  const tps=rows.flatMap(r=>r.tp.map(x=>Object.assign({_n:r.n},x)));
+  const ket=o.ket&&tps.length?`<table class="plist lgt" style="margin-top:5px"><colgroup><col style="width:24mm"><col style="width:34mm"><col style="width:19mm"><col style="width:42mm"><col></colgroup><thead><tr><th colspan="5" style="text-align:left">Keterangan item terpakai (dari catatan pemeriksaan)</th></tr><tr><th>Barcode</th><th>Nama item</th><th>Tgl. terpakai</th><th>Pengguna</th><th>Alasan</th></tr></thead><tbody>${tps.map(x=>`<tr><td>${esc(x.bc)}</td><td>${esc(x._n)}</td><td class="c">${pakaiRaw(x)?lgFm(pakaiRaw(x)):"tidak dicatat"}</td><td>${x.pengguna?esc(x.pengguna)+(x.nrp?" · NRP "+esc(x.nrp):""):"–"}</td><td>${esc(x.alasan||"–")}</td></tr>`).join("")}</tbody></table>`:"";
+  const tl=(p.temuanList||[]).filter(t=>t&&(t.bc||t.nama));
+  const tem=tl.length?`<p class="pnote" style="margin-top:4px"><b>Item temuan di kotak yang belum tercatat di program:</b> ${esc(tl.map(t=>(t.bc||"tanpa barcode")+(t.nama?" ("+t.nama+")":"")).join(", "))}.</p>`:"";
+  const cat=p.catatan?`<p class="pnote"><b>Catatan pemeriksaan:</b> ${esc(p.catatan)}</p>`:"";
+  const sign=o.ttd?`<table class="psign"><tr><td>Diperiksa oleh,<br><br><br>(${esc(p.pemeriksa||"______________________")})<br>Personil pemeriksa</td><td>PIC kotak P3K,<br><br><br>(${esc(p.pic||b.picNama||"______________________")})<br>${esc(b.bagian||"")}</td><td>Dicek oleh,<br><br><br>(______________________)<br>Bagian Gudang · Tgl: ___________</td></tr></table>`:"";
+  return `<div class="pdoc pkompak lgdoc">${head}${body}${ket}${tem}${cat}${sign}</div>`; }
+function lgCover(cs){ const bags=[...new Set(cs.map(c=>c.b.bagian||"(tanpa bagian)"))], one=bags.length===1, bk=one?(cs[0].b.bagianKode||""):"";
+  return `<div class="pdoc pkompak lgdoc"><div class="phd"><div><div class="pt">LAPORAN HASIL PEMERIKSAAN KOTAK P3K</div><div>${esc(unitCo())} · Departemen HRD / K3 · Ringkasan</div></div><div class="pr prk">${one?"Bagian<br><b>"+esc(bk||bags[0])+"</b>":"Jumlah kotak<br><b>"+cs.length+"</b>"}</div></div>
+   <table class="pinfo"><tr><td>Bagian</td><td>${esc(one?(bk?bk+" · ":"")+bags[0]:bags.join(", "))}</td><td>Jumlah kotak</td><td>${cs.length} kotak (masing-masing di halaman tersendiri)</td></tr>
+   <tr><td>Pemeriksaan</td><td>${S.lg.pm==="akhir"?"Pemeriksaan terakhir setiap kotak":"Pemeriksaan tanggal "+lgFm(S.lg.pm)}</td><td>Dicetak</td><td>${lgFm(todayISO())}</td></tr></table>
+   <table class="plist lgt" style="margin-top:8px"><colgroup><col style="width:7mm"><col style="width:22mm"><col><col style="width:20mm"><col style="width:11mm"><col style="width:11mm"><col style="width:14mm"><col style="width:12mm"><col style="width:13mm"><col style="width:15mm"></colgroup>
+   <thead><tr><th>No</th><th>Kode kotak</th><th>Penempatan</th><th>Tgl. pemeriksaan</th><th>Std</th><th>Ada</th><th>Terpakai</th><th>Hilang</th><th>Ditarik</th><th>Kurang<br>dari std</th></tr></thead><tbody>
+   ${cs.map((c,i)=>`<tr><td class="c">${i+1}</td><td><b>${esc(c.b.kode)}</b></td><td>${esc(c.b.penempatan||"–")}${one?"":`<br><small>${esc(c.b.bagian||"")}</small>`}</td><td class="c">${lgFm(c.p.tgl)}</td><td class="c">${c.std}</td><td class="c">${c.ada}</td><td class="c">${c.tp||"–"}</td><td class="c">${c.hl||"–"}</td><td class="c">${c.tr||"–"}</td><td class="c">${c.rows.reduce((s,r)=>s+Math.max(0,r.std-r.ada.length),0)||"–"}</td></tr>`).join("")}
+   <tr class="lgtot"><td colspan="4"><b>Jumlah</b></td>${["std","ada","tp","hl","tr"].map(k=>`<td class="c"><b>${cs.reduce((s,c)=>s+c[k],0)}</b></td>`).join("")}<td class="c"><b>${cs.reduce((s,c)=>s+c.rows.reduce((t,r)=>t+Math.max(0,r.std-r.ada.length),0),0)}</b></td></tr></tbody></table>
+   <p class="pnote">Rincian setiap kotak, termasuk barcode yang ada, terpakai, hilang, dan ditarik, ada di halaman berikutnya.</p></div>`; }
+function lgParts(){ const o=S.lg, cs=lgList().filter(x=>x.p).map(x=>lgCalc(x.b,x.p)); const parts=[]; if(o.cover&&cs.length>1) parts.push({html:lgCover(cs)}); cs.forEach(c=>parts.push({html:lgDoc(c,o),kode:c.b.kode})); return {cs,parts}; }
+function viewLgd(){ if(!S.loaded) return `<p class="muted">Memuat data…</p>`; const L=S.lg, all=[...S.kotak.values()].sort((a,c)=>a.kode.localeCompare(c.kode));
+  const bags=[...new Set(all.map(b=>b.bagian||"(tanpa bagian)"))].sort((a,c)=>a.localeCompare(c,"id"));
+  if(L.mode==="kotak"&&!all.some(b=>b.kode===L.kode)) L.kode=(all[0]||{}).kode||""; if(L.mode==="bagian"&&!bags.includes(L.bagian)) L.bagian=bags[0]||"";
+  const lst=lgList(), noPm=lst.filter(x=>!x.p), dates=[...new Set(lgBoxes().flatMap(b=>(b.pemeriksaan||[]).map(p=>p.tgl).filter(Boolean)))].sort().reverse();
+  if(L.pm!=="akhir"&&!dates.includes(L.pm)) L.pm="akhir";
+  const {cs,parts}=lgParts(), nSel=S.p3kSel?S.p3kSel.size:0;
+  return `<button class="back" data-go="p3k">‹ Kotak P3K</button><h1>Laporan kotak P3K untuk gudang</h1><p class="sub">Laporan hasil pemeriksaan per kotak: barcode yang ada, terpakai, hilang, dan ditarik, untuk crosscheck Bagian Gudang.</p>
+   <section class="panel"><h2>Pilih kotak</h2><div class="grid3">
+    <label class="f"><span>Cetak per</span><select data-lgf="mode"><option value="kotak" ${L.mode==="kotak"?"selected":""}>Satu kotak</option><option value="bagian" ${L.mode==="bagian"?"selected":""}>Bagian (semua kotak di bagian)</option><option value="pilih" ${L.mode==="pilih"?"selected":""}>Kotak yang dicentang di Master kotak (${nSel})</option></select></label>
+    ${L.mode==="kotak"?`<label class="f"><span>Kotak</span><select data-lgf="kode">${all.map(b=>`<option value="${esc(b.kode)}" ${b.kode===L.kode?"selected":""}>${esc(b.kode)} · ${esc(b.bagian||"")} · ${esc(b.penempatan||"")}</option>`).join("")}</select></label>`
+     :L.mode==="bagian"?`<label class="f"><span>Bagian</span><select data-lgf="bagian">${bags.map(g=>`<option value="${esc(g)}" ${g===L.bagian?"selected":""}>${esc(g)} (${all.filter(b=>(b.bagian||"(tanpa bagian)")===g).length} kotak)</option>`).join("")}</select></label>`
+     :`<div class="f"><span class="lbl">Kotak</span><div style="padding-top:6px">${nSel?nSel+" kotak dicentang.":"Belum ada."} <button class="linkbtn" data-go="p3k">Pilih di Master kotak</button></div></div>`}
+    <label class="f"><span>Pemeriksaan yang dilaporkan</span><select data-lgf="pm"><option value="akhir">Pemeriksaan terakhir tiap kotak</option>${dates.map(d=>`<option value="${d}" ${L.pm===d?"selected":""}>Pemeriksaan tanggal ${lgFm(d)}</option>`).join("")}</select></label></div>
+    ${L.mode==="bagian"?`<div class="row" style="gap:16px;margin-top:10px;flex-wrap:wrap">${all.filter(b=>(b.bagian||"(tanpa bagian)")===L.bagian).map(b=>{ const p=lgPmOf(b,L.pm); return `<label class="cb"><input type="checkbox" data-lgex="${esc(b.kode)}" ${L.ex.has(b.kode)?"":"checked"}> <span>${esc(b.kode)} · ${esc(b.penempatan||"–")} · ${p?"diperiksa "+lgFm(p.tgl):"<i>belum ada pemeriksaan"+(L.pm!=="akhir"?" pada tanggal ini":"")+"</i>"}</span></label>`; }).join("")}</div>`:""}
+    ${noPm.length?`<p class="hint" style="margin:8px 0 0">Tidak dilaporkan karena ${L.pm==="akhir"?"belum pernah diperiksa":"tidak ada pemeriksaan pada tanggal ini"}: ${esc(noPm.map(x=>x.b.kode).join(", "))}.</p>`:""}</section>
+   <section class="panel"><h2>Format laporan</h2>
+    <div class="row" style="gap:22px;flex-wrap:wrap"><label class="cb"><input type="radio" name="lgv" data-lgf="v" value="2" ${L.v!==1?"checked":""}> <span><b>Opsi 2</b>: barcode dipisah ke kolom Ada / Terpakai / Hilang / Ditarik</span></label><label class="cb"><input type="radio" name="lgv" data-lgf="v" value="1" ${L.v===1?"checked":""}> <span><b>Opsi 1</b>: satu kolom barcode, terpakai bertanda T, hilang bertanda ✕ dan dicoret</span></label></div>
+    <div class="row" style="gap:22px;flex-wrap:wrap;margin-top:10px"><label class="cb"><input type="checkbox" data-lgf="cover" ${L.cover?"checked":""}> <span>Halaman ringkasan (bila lebih dari 1 kotak)</span></label><label class="cb"><input type="checkbox" data-lgf="ket" ${L.ket?"checked":""}> <span>Keterangan item terpakai</span></label><label class="cb"><input type="checkbox" data-lgf="ttd" ${L.ttd?"checked":""}> <span>Kolom tanda tangan</span></label></div>
+    <p class="hint" style="margin:8px 0 0">Setiap kotak dicetak di halaman tersendiri. Teks tanda tangan bisa diubah lewat tombol <b>Ubah tanda tangan</b>.</p></section>
+   <div class="row" style="justify-content:space-between;align-items:center;gap:10px;margin:4px 0 10px"><h2 style="margin:0">Pratinjau (${cs.length} kotak${parts.length>cs.length?" + ringkasan":""})</h2>
+    <div class="row" style="gap:6px"><button class="btn primary" data-act="lgd-out" data-fmt="print" ${cs.length?"":"disabled"}>Cetak</button><span class="dlrow"><span>Unduh</span><button class="btn" data-act="lgd-out" data-fmt="pdf" ${cs.length?"":"disabled"}>PDF</button><button class="btn" data-act="lgd-out" data-fmt="docx" ${cs.length?"":"disabled"}>Word</button><button class="btn" data-act="lgd-out" data-fmt="odt" ${cs.length?"":"disabled"}>ODT</button></span></div></div>
+   ${cs.length?parts.map(x=>`<div class="ppaper p2paper lgpaper">${x.html}</div>`).join(""):`<div class="panel empty">Belum ada kotak dengan hasil pemeriksaan untuk dilaporkan.</div>`}`; }
+async function lgOut(fmtX){ const {cs,parts}=lgParts(); if(!cs.length){ toast("Belum ada kotak untuk dilaporkan."); return; }
+  const L=S.lg, base=("Laporan-Gudang-P3K-"+(cs.length===1?cs[0].b.kode:L.mode==="bagian"?L.bagian:cs.length+"-kotak")+"-"+(L.pm==="akhir"?todayISO():L.pm)+(L.v===1?"-opsi1":"")).replace(/[^\w.-]+/g,"_"); let st=null;
+  try{ if(fmtX==="print"){ const pa=$("#printArea"); pa.innerHTML=parts.map((x,i)=>(i?`<div class="pgbrk"></div>`:"")+x.html).join(""); fitRingkas(pa);
+      document.body.classList.add("printing"); const done=()=>{ document.body.classList.remove("printing"); window.removeEventListener("afterprint",done); }; window.addEventListener("afterprint",done); setTimeout(()=>{ window.print(); setTimeout(done,500); },80); return; }
+    if(fmtX==="pdf"){ const pages=[]; for(let i=0;i<parts.length;i++){ toast(`Menyiapkan PDF: halaman ${i+1} dari ${parts.length}…`); st=xStage(parts[i].html); await new Promise(r=>setTimeout(r,20)); pages.push(...await pdfPages(st,{scale:parts.length>10?2:2.5,fit:1.2})); st.remove(); st=null; }
+      await saveBlob(base+".pdf",buildPdf(pages),"application/pdf"); }
+    else { let model=[]; for(let i=0;i<parts.length;i++){ const m=xModel(null,parts[i].html); st=m.st; modelFit(m); if(i) model.push({t:"pb"}); model=model.concat(m.model); st.remove(); st=null; await new Promise(r=>setTimeout(r,0)); }
+      const imgs=await xImages(model), title="Laporan Hasil Pemeriksaan Kotak P3K";
+      if(fmtX==="docx") await saveBlob(base+".docx",buildDocx(model,imgs,title),"application/vnd.openxmlformats-officedocument.wordprocessingml.document"); else await saveBlob(base+".odt",buildOdtForm(model,imgs,title),"application/vnd.oasis.opendocument.text"); }
+    toast("File disimpan: "+base+"."+(fmtX==="docx"?"docx":fmtX));
+  }catch(e){ console.error(e); toast("File gagal dibuat. "+(e.message||"")); } finally{ if(st) st.remove(); } }
+document.addEventListener("change",ev=>{ const el=ev.target; if(!el.dataset) return; const L=S.lg;
+  if(el.dataset.lgex!=null){ if(el.checked) L.ex.delete(el.dataset.lgex); else L.ex.add(el.dataset.lgex); render(); return; }
+  const k=el.dataset.lgf; if(k==null) return; if(k==="v") L.v=+el.value; else if(k==="cover"||k==="ket"||k==="ttd") L[k]=el.checked; else { L[k]=el.value; if(k==="mode"||k==="bagian") L.ex=new Set(); } render(); });
+document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-act]"); if(!b) return; const a=b.dataset.act;
+  if(a==="lgd-out") lgOut(b.dataset.fmt);
+  else if(a==="lgd-open"){ const L=S.lg; if(b.dataset.kode){ L.mode="kotak"; L.kode=b.dataset.kode; } else if(b.dataset.sel){ L.mode="pilih"; } L.ex=new Set(); L.pm="akhir"; go("lgd"); } });
 // ---- centang kotak dengan Shift + klik untuk memilih rentang
 let P3K_SHIFT=false; S._p3kLast=null;
 document.addEventListener("click",ev=>{ const c=ev.target.closest&&ev.target.closest("[data-p3ksel]"); if(c) P3K_SHIFT=ev.shiftKey; },true);
@@ -6129,7 +6241,7 @@ setTimeout(()=>{ navOrderApply(); navToolsDraw(); },0);
 
 // ---------- Ubah teks tanda tangan dokumen cetak (per dokumen, tersimpan sebagai pengaturan) ----------
 const SIG_SEL="table.hsg td, table.ntsg td, table.p2sg td, table.psign td, table.ptrsg td";
-const SIG_ACTS=/^(tg-dl|tg-print|kx-dl|kx-print|ap-lap|hr-dl|hr-print|prt-dl|prt-go|bulk-go|p2-out|ptr-out|ptrsk-out|ptrckf-out|pg-out|p2o-out|p2k-out|nt-out|bg-tt-go|inv-dl|box-print|pt-print)$/;
+const SIG_ACTS=/^(tg-dl|tg-print|kx-dl|kx-print|ap-lap|hr-dl|hr-print|prt-dl|prt-go|bulk-go|p2-out|ptr-out|ptrsk-out|ptrckf-out|lgd-out|pg-out|p2o-out|p2k-out|nt-out|bg-tt-go|inv-dl|box-print|pt-print)$/;
 function sigKey(act){ return String(S.route||"").split("-")[0]+"|"+String(act||"").replace(/-(print|dl|go|out)$/,""); }
 function sigSet(){ return (STORE["pengaturan/cetak"]&&STORE["pengaturan/cetak"].docs)||{}; }
 function sigSegs(td){ return td.innerHTML.split(/<br\s*\/?>/i); }
