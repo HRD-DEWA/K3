@@ -530,6 +530,9 @@ body.hprole nav.side [data-navg="track"],body.hprole nav.side .navgrp[data-navg=
 .ptrlp{margin:0 0 2mm}.ptrlp b{display:block}.ptrlp div{border-bottom:.6pt solid #000;padding:.5mm 0 1mm;min-height:4mm}
 .ptrsg4{margin-top:5mm;table-layout:fixed;break-inside:avoid}.ptrsg4 td{border:0;text-align:center;vertical-align:top;width:25%}
 .ptrbrk{break-before:page}
+.ptrdoc.pfdoc{width:190mm;font-size:9pt}.pfdoc .ptrkop .t1{font-size:12.5pt}.pfdoc .ptrkop .pr{width:34mm}.pfdoc .ptrkop .pl{width:22mm}.pfdoc + .ptrbrk,.ptrbrk > .pfdoc{margin-top:0}.pfdoc .ptrckt{font-size:8.5pt}.pfdoc .ptrckt th,.pfdoc .ptrckt td{padding:1.2mm 1.2mm}.pfdoc .pfr td{height:6.5mm;vertical-align:middle}.pfdoc .pftr td{height:13mm}
+.pfbox{font-size:13pt;line-height:1}.pfln{letter-spacing:0;white-space:nowrap}.ptrinfo span.pfln,.ptrinfo span.pfbox{display:inline;font-size:inherit;color:#000}
+.pfhint{font-size:8pt;margin:1.5mm 0}.pfinfo td{padding:1.6mm 2mm}.pfsk{margin-top:2mm}.pfsk td{padding:2mm!important;vertical-align:middle!important}.pfrisk{font-size:8pt;white-space:nowrap}
 .ptrkes{font-size:8pt;line-height:1.4;border:.6pt solid #000;padding:1.5mm 2mm}
 .ptrcked{padding:12px 14px}.ckedrow{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}.ckedrow:first-of-type{margin-top:8px}.ckedrow .ckn{padding-top:8px;font-weight:600;color:var(--muted);font-size:13px}.ckedrow textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:40px;font:inherit}.ckedbt{display:flex;gap:4px}
 .ptrsktb{flex-wrap:wrap;align-items:flex-end;gap:8px}.ptrsktb .f{margin:0}
@@ -1019,7 +1022,7 @@ function writeErr(e){
 function readRoute(){
   const h=(location.hash||"").replace(/^#/,"");
   if(["k-","inv-","box-","itm-","cek-","prt-","lap-","hira-","bagi-","p2k3-e-","p2k3-r-","ptr-","ptrv-","p2k3-n-","p2k3-nv-"].some(p=>h.startsWith(p))) return h;
-  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","apar","apar-cek","apar-lap","apar-pic","patroli","ptrsk","ptrck","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
+  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","apar","apar-cek","apar-lap","apar-pic","patroli","ptrsk","ptrck","ptrckf","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
 }
 window.addEventListener("hashchange",()=>{S.route=readRoute(); render(); window.scrollTo(0,0);});
 function go(r){ if(location.hash!=="#"+r) location.hash=r; else {S.route=r; render();} }
@@ -1028,7 +1031,7 @@ function go(r){ if(location.hash!=="#"+r) location.hash=r; else {S.route=r; rend
 function render(){
   document.querySelectorAll("[data-nav]").forEach(a=>{
     const on = a.dataset.nav===S.route || (a.dataset.nav==="karyawan" && S.route.startsWith("k-")) || (a.dataset.nav==="investigasi" && S.route.startsWith("inv-")) || (a.dataset.nav==="p3k" && /^(box|cek|prt)-/.test(S.route)) || (a.dataset.nav==="p3k-item" && S.route.startsWith("itm-"));
-    if(on||(a.dataset.nav==="patroli"&&(/^ptrv?-/.test(S.route)||S.route==="ptrsk"||S.route==="ptrck"))||(a.dataset.nav==="p2k3"&&/^p2k3-[er]-/.test(S.route))||(a.dataset.nav==="p2k3-rapat"&&/^p2k3-nv?-/.test(S.route))||(a.dataset.nav==="bagi"&&S.route.startsWith("bagi-"))||(a.dataset.nav==="lapangan"&&S.route.startsWith("lap-"))||(a.dataset.nav==="hira"&&S.route.startsWith("hira-")&&S.route!=="hira-rekap")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+    if(on||(a.dataset.nav==="patroli"&&(/^ptrv?-/.test(S.route)||S.route==="ptrsk"||S.route==="ptrck"||S.route==="ptrckf"))||(a.dataset.nav==="p2k3"&&/^p2k3-[er]-/.test(S.route))||(a.dataset.nav==="p2k3-rapat"&&/^p2k3-nv?-/.test(S.route))||(a.dataset.nav==="bagi"&&S.route.startsWith("bagi-"))||(a.dataset.nav==="lapangan"&&S.route.startsWith("lap-"))||(a.dataset.nav==="hira"&&S.route.startsWith("hira-")&&S.route!=="hira-rekap")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
   });
   navApply(); document.body.classList.toggle("laproute",S.route.startsWith("lap-")); if(typeof ptAfterRender==="function") queueMicrotask(ptAfterRender); if(typeof liveTick==="function") queueMicrotask(liveTick);
   const m=$("#main");
@@ -1061,6 +1064,7 @@ function render(){
   else if(S.route==="patroli") m.innerHTML=ro+viewPatroli();
   else if(S.route==="ptrsk") m.innerHTML=ro+viewPtrSk();
   else if(S.route==="ptrck") m.innerHTML=ro+viewPtrCk();
+  else if(S.route==="ptrckf") m.innerHTML=ro+viewPtrF();
   else if(S.route==="progk3") m.innerHTML=ro+viewProgK3();
   else if(S.route==="bagikan") m.innerHTML=viewBagikan();
   else if(S.route==="bantu") m.innerHTML=viewBantu();
@@ -1104,7 +1108,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.3 · 02/12/2026 (checklist patroli bisa diubah & ditambah, skor menyesuaikan)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.4 · 03/12/2026 (checklist patroli kertas untuk diunduh/dicetak)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -5137,7 +5141,7 @@ function ptrCkNextId(k){ const cfg=ptrCkCfg(), seq=((STORE["pengaturan/patroli"]
 function viewPtrCk(){ if(!S.loaded) return `<p class="muted">Memuat data…</p>`; if(!S.canWrite) return `<button class="back" data-go="patroli">‹ Patroli / Inspeksi K3</button><div class="panel">Hanya Level II / III yang dapat mengatur checklist.</div>`;
   if(!S.ptrCkEd) ptrCkEdInit(); const E=S.ptrCkEd, cfg=ptrCkCfg();
   return `<button class="back" data-go="patroli">‹ Patroli / Inspeksi K3</button><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h1 style="margin:0">Atur checklist patroli</h1>
-   <div class="row" style="gap:6px"><button class="btn" data-act="ptrck-reset">Kembalikan ke bawaan</button><button class="btn primary" data-act="ptrck-save">Simpan checklist</button></div></div>
+   <div class="row" style="gap:6px"><button class="btn" data-act="ptrckf-open">⬇ Checklist kertas</button><button class="btn" data-act="ptrck-reset">Kembalikan ke bawaan</button><button class="btn primary" data-act="ptrck-save">Simpan checklist</button></div></div>
    <p class="sub">Ubah judul poin dan narasi sub poin, tambah atau hapus sub poin. Berlaku untuk patroli yang sedang berjalan dan berikutnya, untuk semua pengguna setelah sinkron.</p>
    <div class="banner" style="margin:0 0 12px">Skor menyesuaikan otomatis: skor = item <b>Ya</b> ÷ (item <b>Ya</b> + <b>Tidak</b>) × 100, hanya dari sub poin yang diisi pada patroli itu. Sub poin baru belum dihitung pada patroli lama; sub poin yang dihapus tetap tercatat (dan tetap dihitung) pada patroli lama yang sudah mengisinya. Nomor sub poin tidak dipakai ulang agar riwayat tidak tercampur.</div>
    ${E.map((g,gi)=>`<section class="panel ptrcked"><div class="row" style="gap:8px;align-items:center"><b style="min-width:22px">${esc(g.k)}.</b><input type="text" data-ckedg="${gi}" value="${esc(g.l)}" aria-label="Judul poin ${esc(g.k)}" style="flex:1;font-weight:600">${(cfg[g.k]||g.l!==g.l0)?`<span class="chip gray">diubah</span>`:""}</div>
@@ -5252,6 +5256,56 @@ async function ptrSkOut(fmtX){ const html=ptrSkDocHtml(), base=("Skor-Patroli-K3
   }catch(e){ console.error(e); toast("File gagal dibuat. "+(e.message||"")); } finally{ if(st) st.remove(); } }
 document.addEventListener("change",ev=>{ const el=ev.target; if(el.id==="ptrSkDari"){ S.ptr.skDari=el.value||""; render(); } else if(el.id==="ptrSkSd"){ S.ptr.skSd=el.value||""; render(); } else if(el.id==="ptrSkSort"){ S.ptr.skSort=el.value; render(); } });
 document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-act]"); if(!b) return; if(b.dataset.act==="ptrsk-out") ptrSkOut(b.dataset.fmt); else if(b.dataset.act==="ptr-skset"&&S.canWrite) dlgPtrSkSet(); });
+// ---- formulir checklist patroli kosong (paper & pencil)
+S.ptrF=S.ptrF||{area:"",tgl:"",tim:"",temuan:8,lain:3,lt:true};
+function ptrFDocHtml(part){ const F=S.ptrF, c=ptrSkSet(), kp={unit:S.unit==="ALL"?"U2":S.unit,_co:S.unit==="ALL"?"PT. DEWASUTRATEX":""}, G=ptrCkTpl();
+  const box=`<span class="pfbox">☐</span>`, ln=w=>`<span class="pfln">${"_".repeat(Math.max(4,Math.round(w/1.75)))}</span>`, sp=`&nbsp;<br>&nbsp;<br>&nbsp;<br>`, bl=`&nbsp;<br>&nbsp;<br>&nbsp;`;
+  const rows=G.map(g=>`<tr class="g"><td class="c"><b>${esc(g.k)}</b></td><td colspan="5"><b>${esc(g.l)}</b></td></tr>`+g.i.map(([id,l])=>`<tr class="pfr"><td class="c">${esc(id)}</td><td>${esc(l)}</td><td class="c">${box}</td><td class="c">${box}</td><td class="c">${box}</td><td></td></tr>`).join("")).join("")
+   +(F.lain>0?`<tr class="g"><td class="c"><b>10</b></td><td colspan="5"><b>Lain-lain (tulis sendiri bila ada)</b></td></tr>`+Array.from({length:F.lain},(_,i)=>`<tr class="pfr"><td class="c">10.${i+1}</td><td>&nbsp;</td><td class="c">${box}</td><td class="c">${box}</td><td class="c">${box}</td><td></td></tr>`).join(""):"");
+  const tem=F.lt?`<div class="ptrdoc pfdoc">${ptrKop(kp,"Lembar Temuan Patroli K3")}<table class="ptrinfo pfinfo"><tr><td><span>Tanggal</span><b>${F.tgl?fmt(F.tgl):ln(30)}</b></td><td><span>Area yang dipatroli</span><b>${F.area?esc(F.area):ln(50)}</b></td><td style="width:38mm"><span>Halaman</span><b style="white-space:nowrap">${ln(9)} dari ${ln(9)}</b></td></tr></table>
+   <p class="pfhint">Tulis setiap item yang dicentang <b>Tidak</b> dan temuan lain di luar checklist. Tingkat risiko: <b>R</b> = rendah, <b>S</b> = sedang, <b>T</b> = tinggi, <b>E</b> = ekstrem. Lingkari <b>L</b> bila langsung diperbaiki saat patroli.</p>
+   <table class="ptrckt pft"><colgroup><col style="width:8mm"><col style="width:12mm"><col style="width:24mm"><col><col style="width:19mm"><col style="width:34mm"><col style="width:18mm"><col style="width:16mm"></colgroup>
+   <thead><tr><th>No</th><th>No. item</th><th>Lokasi detail</th><th>Uraian temuan / kondisi tidak aman</th><th>Risiko</th><th>Tindakan perbaikan</th><th>PIC</th><th>Target</th></tr></thead><tbody>
+   ${Array.from({length:F.temuan},(_,i)=>`<tr class="pftr"><td class="c">${i+1}</td><td></td><td></td><td>${bl}</td><td class="c pfrisk">R &nbsp;S &nbsp;T &nbsp;E<br>L</td><td>${bl}</td><td></td><td></td></tr>`).join("")}</tbody></table>
+   <table class="ptrsg"><tr><td>Tim patroli,<br>${sp}(${ln(40)})</td><td>Pendamping area / PIC,<br>${sp}(${ln(40)})</td><td></td></tr></table></div>`:"";
+  const ck=`<div class="ptrdoc pfdoc">${ptrKop(kp,"Checklist Patroli / Inspeksi K3")}
+   <table class="ptrinfo pfinfo"><tr><td><span>Tanggal</span><b>${F.tgl?fmt(F.tgl):ln(30)}</b></td><td><span>Jam</span><b style="white-space:nowrap">${ln(14)} s/d ${ln(14)}</b></td><td><span>Unit</span><b>${esc(unitName(S.unit==="ALL"?"U2":S.unit))}</b></td></tr>
+   <tr><td colspan="2"><span>Area / bagian yang dipatroli</span><b>${F.area?esc(F.area):ln(80)}</b></td><td><span>Pendamping area (PIC)</span><b>${ln(45)}</b></td></tr>
+   <tr><td colspan="3"><span>Tim patroli</span><b>${F.tim?esc(F.tim):ln(150)}</b></td></tr></table>
+   <p class="pfhint">Beri tanda <b>✓</b> pada salah satu kolom: <b>Ya</b> = sesuai, <b>Tidak</b> = tidak sesuai (tulis juga di Lembar Temuan), <b>N/A</b> = tidak berlaku di area ini.</p>
+   <table class="ptrckt pfck"><colgroup><col style="width:10mm"><col><col style="width:11mm"><col style="width:11mm"><col style="width:11mm"><col style="width:52mm"></colgroup>
+   <thead><tr><th>No</th><th>Item pemeriksaan</th><th>Ya</th><th>Tidak</th><th>N/A</th><th>Catatan</th></tr></thead><tbody>${rows}</tbody></table>
+   <table class="ptrckt pfsk"><colgroup><col style="width:50%"><col></colgroup><tr><td><b>Rekap:</b> &nbsp;Ya ${ln(11)} &nbsp; Tidak ${ln(11)} &nbsp; N/A ${ln(11)}</td><td><b>Skor</b> = Ya ÷ (Ya + Tidak) × 100 = ${ln(18)}</td></tr><tr><td colspan="2">Skor minimum <b>${c.min}</b>: &nbsp; ${box} Memenuhi &nbsp;&nbsp; ${box} Di bawah minimum</td></tr></table>
+   <table class="ptrsg"><tr><td>Tim patroli,<br>${sp}(${ln(40)})</td><td>Pendamping area / PIC,<br>${sp}(${ln(40)})</td><td>Diinput ke program oleh,<br>${sp}(${ln(40)})<br>Tgl: ${ln(25)}</td></tr></table>
+</div>`;
+  return part==="ck"?ck:part==="tem"?tem:ck+(tem?`<div class="ptrbrk">${tem}</div>`:""); }
+function viewPtrF(){ const F=S.ptrF, n=ptrCkTpl().reduce((s,g)=>s+g.i.length,0);
+  return `<button class="back" data-go="patroli">‹ Patroli / Inspeksi K3</button><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h1 style="margin:0">Formulir checklist patroli (kertas)</h1>
+   <div class="row" style="gap:6px"><button class="btn primary" data-act="ptrckf-out" data-fmt="print">Cetak</button><span class="dlrow"><span>Unduh</span><button class="btn" data-act="ptrckf-out" data-fmt="pdf">PDF</button><button class="btn" data-act="ptrckf-out" data-fmt="docx">Word</button><button class="btn" data-act="ptrckf-out" data-fmt="odt">ODT</button></span></div></div>
+   <p class="sub">Untuk patroli dengan kertas dan pulpen. Isi checklist mengikuti <b>Atur checklist</b> saat ini (${n} sub poin). Hasilnya nanti dimasukkan ke program lewat <b>+ Mulai patroli</b> agar skornya terhitung.</p>
+   <div class="toolbar ptrsktb"><label class="f"><span class="lbl">Area (kosongkan untuk ditulis tangan)</span><input type="text" data-ptrf="area" value="${esc(F.area)}" placeholder="mis. Weaving"></label>
+    <label class="f"><span class="lbl">Tanggal</span><input type="date" data-ptrf="tgl" value="${esc(F.tgl)}"></label>
+    <label class="f"><span class="lbl">Tim patroli</span><input type="text" data-ptrf="tim" value="${esc(F.tim)}" placeholder="boleh kosong"></label>
+    <label class="f"><span class="lbl">Baris "Lain-lain"</span><input type="number" min="0" max="10" data-ptrf="lain" value="${F.lain}" style="width:80px"></label>
+    <label class="f"><span class="lbl">Baris temuan</span><input type="number" min="0" max="30" data-ptrf="temuan" value="${F.temuan}" style="width:80px" ${F.lt?"":"disabled"}></label>
+    <label class="row" style="gap:6px;align-items:center;margin-bottom:8px"><input type="checkbox" data-ptrf="lt" ${F.lt?"checked":""}> Sertakan lembar temuan</label></div>
+   <div class="p2paper ptrpaper">${ptrFDocHtml()}</div>`; }
+async function ptrFOut(fmtX){ const html=ptrFDocHtml(), h1=ptrFDocHtml("ck"), h2=ptrFDocHtml("tem"), F=S.ptrF, base=("Checklist-Patroli-K3"+(F.area?"-"+F.area:"")+(F.tgl?"-"+F.tgl:"")).replace(/[^\w.-]+/g,"_"); let st=null, st2=null;
+  try{ if(fmtX==="print"){ const pa=$("#printArea"); pa.innerHTML=html; const ps=document.createElement("style"); ps.textContent="@page{size:A4 portrait;margin:10mm}"; document.head.appendChild(ps); document.body.classList.add("printing"); const done=()=>{ document.body.classList.remove("printing"); ps.remove(); window.removeEventListener("afterprint",done); }; window.addEventListener("afterprint",done); setTimeout(()=>{ window.print(); setTimeout(done,500); },300); return; }
+    toast("Menyiapkan file "+(fmtX==="docx"?"Word":fmtX.toUpperCase())+"…");
+    if(fmtX==="pdf"){ st=xStage(h1); st.style.width="190mm"; await new Promise(z=>setTimeout(z,300)); let pages=await pdfPages(st,{sel:".ptrdoc"});
+      if(h2){ st.remove(); st=xStage(h2); st.style.width="190mm"; await new Promise(z=>setTimeout(z,300)); pages=pages.concat(await pdfPages(st,{sel:".ptrdoc"})); }
+      await saveBlob(base+".pdf",buildPdf(pages,{}),"application/pdf"); }
+    else { const m=xModel(null,h1,".ptrdoc",190); st=m.st; let model=m.model;
+      if(h2){ st.id="xStage1"; const m2=xModel(null,h2,".ptrdoc",190); st2=m2.st; model=model.concat([{t:"pb"}],m2.model); }
+      await new Promise(z=>setTimeout(z,300)); const imgs=await xImages(model);
+      if(fmtX==="docx") await saveBlob(base+".docx",buildDocx(model,imgs,"Checklist Patroli K3",{}),"application/vnd.openxmlformats-officedocument.wordprocessingml.document"); else await saveBlob(base+".odt",buildOdtForm(model,imgs,"Checklist Patroli K3",{}),"application/vnd.oasis.opendocument.text"); }
+  }catch(e){ console.error(e); toast("File gagal dibuat. "+(e.message||"")); } finally{ if(st) st.remove(); if(st2) st2.remove(); } }
+document.addEventListener("change",ev=>{ const el=ev.target; if(!el.dataset||el.dataset.ptrf==null) return; const k=el.dataset.ptrf, F=S.ptrF;
+  if(k==="lt") F.lt=el.checked; else if(k==="lain"||k==="temuan") F[k]=Math.max(0,Math.min(k==="lain"?10:30,Math.round(+el.value||0))); else F[k]=el.value.trim(); render(); });
+document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-act]"); if(!b) return; const a=b.dataset.act;
+  if(a==="ptrckf-out") ptrFOut(b.dataset.fmt);
+  else if(a==="ptrckf-open"){ const p=b.dataset.p&&STORE["patroli/"+b.dataset.p]; if(p) Object.assign(S.ptrF,{area:p.area||"",tgl:p.tgl||"",tim:(p.examiner||[]).map(x=>x.nama).filter(Boolean).join(", ")}); else Object.assign(S.ptrF,{area:"",tgl:"",tim:""}); go("ptrckf"); } });
 // ---- daftar patroli & temuan terbuka
 function viewPatroli(){ if(!S.loaded) return `<h1>Patroli / Inspeksi K3</h1><p class="muted">Memuat data…</p>`;
   const P=ptrList(), all=P.flatMap(p=>(p.temuan||[]).map(t=>({p,t}))), buka=all.filter(x=>x.t.status!=="selesai"), lewat=buka.filter(x=>x.t.target&&x.t.target<todayISO()).length;
@@ -5263,7 +5317,7 @@ function viewPatroli(){ if(!S.loaded) return `<h1>Patroli / Inspeksi K3</h1><p c
   const rows=(S.ptr.st==="buka"?buka:all).filter(x=>!S.ptr.q||[x.t.area,x.t.lokasi,x.t.sumber,x.t.pic,x.t.kategori].join(" ").toLowerCase().includes(S.ptr.q.toLowerCase())).sort((a,b)=>(a.t.target||"9").localeCompare(b.t.target||"9"));
   const listT=`<div class="toolbar"><select id="ptrSt"><option value="buka" ${S.ptr.st==="buka"?"selected":""}>Belum selesai (${buka.length})</option><option value="semua" ${S.ptr.st==="semua"?"selected":""}>Semua temuan (${all.length})</option></select><input type="search" id="ptrQ" placeholder="Cari area, lokasi, sumber bahaya, PIC" value="${esc(S.ptr.q)}"></div>
    <div class="ptrlist">${rows.map(({p,t})=>ptrTemuanCard(p,t,true)).join("")||`<div class="panel empty">Tidak ada temuan.</div>`}</div>`;
-  return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Patroli / Inspeksi K3</h1>${S.canWrite?`<span class="row" style="gap:6px"><button class="btn" data-act="ptrck-open">✎ Atur checklist</button><button class="btn primary" data-act="ptr-new">+ Mulai patroli</button></span>`:""}</div>
+  return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Patroli / Inspeksi K3</h1>${S.canWrite?`<span class="row" style="gap:6px"><button class="btn" data-act="ptrckf-open">⬇ Checklist kertas</button><button class="btn" data-act="ptrck-open">✎ Atur checklist</button><button class="btn primary" data-act="ptr-new">+ Mulai patroli</button></span>`:`<button class="btn" data-act="ptrckf-open">⬇ Checklist kertas</button>`}</div>
    <p class="sub">Periksa area berdasarkan checklist K3, catat temuan bahaya dengan foto kondisi awal dan setelah perbaikan, lalu susun laporan tertulisnya. Bisa juga untuk pendampingan karyawan diperbantukan.</p>
    <div class="tiles"><button class="tile" data-ptrtab="patroli"><span class="num">${P.length}</span>Patroli tercatat</button><button class="tile ${buka.length?"warn":""}" data-ptrtab="temuan"><span class="num">${buka.length}</span>Temuan belum selesai</button><button class="tile ${lewat?"bad":""}" data-ptrtab="temuan"><span class="num">${lewat}</span>Lewat target perbaikan</button></div>
    <div class="lkchips" style="margin:0 0 12px">${[["patroli","Daftar patroli"],["temuan","Daftar temuan"],["skor","Skor & tren"]].map(([k,l])=>`<button class="lkchip" data-ptrtab="${k}" aria-pressed="${tab===k}">${l}</button>`).join("")}</div>
@@ -5303,7 +5357,7 @@ function ptrCkView(P){ const id=P._id, groups=ptrCkGroups(P), items=ptrCkItems(P
      ${v.v==="tidak"?`<div class="cktm">${tm?`<span class="chip ${ptrLv(tm.tingkat)[2]}">Risiko ${ptrLv(tm.tingkat)[1]}</span><span class="chip ${ptrSt(tm.status)[2]}">${ptrSt(tm.status)[1]}</span>${w?`<button type="button" class="btn small" data-act="ptr-tm" data-p="${esc(id)}" data-id="${esc(tm.id)}">Lihat / ubah temuan</button>`:""}`:w?`<button type="button" class="btn small primary" data-act="ptr-cktm" data-p="${esc(id)}" data-ck="${esc(cid)}">📷 Catat temuan</button><span class="muted" style="font-size:12px">Item “Tidak” wajib dicatat sebagai temuan</span>`:`<span class="muted" style="font-size:12px">Belum dicatat sebagai temuan</span>`}</div>`:""}
      ${g.k===PTR_CK_LAIN.k&&w?`<button type="button" class="linkbtn ckdel" data-act="ptr-ckdel" data-p="${esc(id)}" data-ck="${esc(cid)}" title="Hapus item" aria-label="Hapus item">✕</button>`:""}</div>`; };
   return `<div class="panel ptrckhd"><div class="row" style="justify-content:space-between;gap:8px"><b>${st.isi} dari ${st.n} item diperiksa</b><span class="row" style="gap:4px">${ptrSkChip(P)}<span class="chip green">Ya ${st.ya}</span><span class="chip red">Tidak ${st.tdk}</span><span class="chip gray">N/A ${st.na}</span></span></div>
-    <div class="ptrbar"><i style="width:${st.n?Math.round(st.isi/st.n*100):0}%"></i></div>${w?`<button type="button" class="linkbtn" data-act="ptrck-open" style="float:right;margin-top:6px">✎ Atur checklist</button>`:""}<p class="hint" style="margin:6px 0 0">Tekan <b>Ya</b> bila sesuai, <b>Tidak</b> bila tidak sesuai (langsung dicatat sebagai temuan dengan foto), <b>N/A</b> bila tidak berlaku di area ini.</p></div>
+    <div class="ptrbar"><i style="width:${st.n?Math.round(st.isi/st.n*100):0}%"></i></div><span style="float:right;margin-top:6px;display:flex;gap:12px"><button type="button" class="linkbtn" data-act="ptrckf-open" data-p="${esc(P._id||"")}">⬇ Formulir kertas</button>${w?`<button type="button" class="linkbtn" data-act="ptrck-open">✎ Atur checklist</button>`:""}</span><p class="hint" style="margin:6px 0 0">Tekan <b>Ya</b> bila sesuai, <b>Tidak</b> bila tidak sesuai (langsung dicatat sebagai temuan dengan foto), <b>N/A</b> bila tidak berlaku di area ini.</p></div>
    ${groups.map(g=>{ const gs=ptrCkStat(P,g.i.map(([x])=>({id:x}))); return `<details class="ptrckg" data-ckg="${esc(g.k)}" data-p="${esc(id)}" ${open.has(g.k)?"open":""}><summary><b>${esc(g.k)}. ${esc(g.l)}</b><span class="row" style="gap:4px">${gs.tdk?`<span class="chip red">${gs.tdk} tidak</span>`:""}<span class="chip ${gs.n&&gs.isi===gs.n?"green":"gray"}">${gs.isi}/${gs.n}</span></span></summary>
      ${g.i.map(it=>row(g,it)).join("")||`<p class="muted" style="margin:0;padding:8px 12px">Belum ada item tambahan.</p>`}
      ${w?`<div class="ptrckft">${g.k===PTR_CK_LAIN.k?`<input type="text" id="ptrCkNew" placeholder="Item pemeriksaan lain, misal: Tangga / platform kerja aman"><button type="button" class="btn small" data-act="ptr-ckadd" data-p="${esc(id)}">+ Tambah item</button>`:gs.isi<gs.n?`<button type="button" class="btn small" data-act="ptr-ckall" data-p="${esc(id)}" data-g="${esc(g.k)}">Item yang belum diisi = Ya</button>`:""}</div>`:""}</details>`; }).join("")}`; }
@@ -6075,7 +6129,7 @@ setTimeout(()=>{ navOrderApply(); navToolsDraw(); },0);
 
 // ---------- Ubah teks tanda tangan dokumen cetak (per dokumen, tersimpan sebagai pengaturan) ----------
 const SIG_SEL="table.hsg td, table.ntsg td, table.p2sg td, table.psign td, table.ptrsg td";
-const SIG_ACTS=/^(tg-dl|tg-print|kx-dl|kx-print|ap-lap|hr-dl|hr-print|prt-dl|prt-go|bulk-go|p2-out|ptr-out|ptrsk-out|pg-out|p2o-out|p2k-out|nt-out|bg-tt-go|inv-dl|box-print|pt-print)$/;
+const SIG_ACTS=/^(tg-dl|tg-print|kx-dl|kx-print|ap-lap|hr-dl|hr-print|prt-dl|prt-go|bulk-go|p2-out|ptr-out|ptrsk-out|ptrckf-out|pg-out|p2o-out|p2k-out|nt-out|bg-tt-go|inv-dl|box-print|pt-print)$/;
 function sigKey(act){ return String(S.route||"").split("-")[0]+"|"+String(act||"").replace(/-(print|dl|go|out)$/,""); }
 function sigSet(){ return (STORE["pengaturan/cetak"]&&STORE["pengaturan/cetak"].docs)||{}; }
 function sigSegs(td){ return td.innerHTML.split(/<br\s*\/?>/i); }
