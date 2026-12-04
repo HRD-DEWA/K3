@@ -1112,7 +1112,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.5 · 03/12/2026 (laporan hasil pemeriksaan kotak P3K untuk gudang)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.6 · 04/12/2026 (perbaikan laporan gudang: pemeriksaan di tanggal yang sama digabung)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -4208,22 +4208,24 @@ function modelFit(m){ const d=m.st.querySelector(".pdoc"); if(!d) return; const 
 S.lg=S.lg||{mode:"kotak",kode:"",bagian:"",ex:new Set(),pm:"akhir",v:2,ttd:true,cover:true,ket:true};
 function lgPmOf(b,pm){ const L=(b.pemeriksaan||[]).map((p,i)=>({p,i})).filter(o=>o.p&&o.p.tgl); if(!L.length) return null;
   const C=pm&&pm!=="akhir"?L.filter(o=>o.p.tgl===pm):L; if(!C.length) return null; return C.sort((a,c)=>a.p.tgl.localeCompare(c.p.tgl)||a.i-c.i)[C.length-1].p; }
-function lgCalc(b,p){ const pm=b.pemeriksaan||[], idx=pm.indexOf(p), T=p.tgl||"", ids=new Map(pm.map((q,i)=>[q.id,i]));
-  const mine=x=>x.pid&&ids.has(x.pid)?x.pid===p.id:(x.tgl||"")===T&&(!x.pid||x.pid===p.id);
-  const later=x=>x.pid&&ids.has(x.pid)?ids.get(x.pid)>idx:(x.tgl||"")>T;
+function lgCalc(b,p){ const pm=b.pemeriksaan||[], T=p.tgl||"", ids=new Map(pm.map((q,i)=>[q.id,i]));
+  // semua pemeriksaan pada tanggal yang sama digabung (mis. hasil dari HP + pemeriksaan ulang di komputer)
+  const G=pm.filter(q=>q&&q.tgl===T), gIds=new Set(G.map(q=>q.id).filter(Boolean)), idx=Math.max(...G.map(q=>pm.indexOf(q)));
+  const mine=x=>x.pid&&ids.has(x.pid)?gIds.has(x.pid):(x.tgl||"")===T;
+  const later=x=>x.pid&&ids.has(x.pid)?(!gIds.has(x.pid)&&ids.get(x.pid)>idx):(x.tgl||"")>T;
   const cur=new Map((b.isi||[]).filter(x=>!(x.masuk&&x.masuk>T)).map(x=>[x.bc,x]));
   (b.isiLog||[]).slice().reverse().forEach(l=>{ if(String(l.tgl||"").slice(0,10)<=T) return; (l.tambah||[]).forEach(t=>cur.delete(t.bc||t)); (l.hapus||[]).forEach(t=>{ const bc=t.bc||t; if(!cur.has(bc)) cur.set(bc,{bc,kode:t.kode||guessKode(bc),exp:""}); }); });
   const kel=(b.keluar||[]).filter(x=>x&&x.bc);
   kel.filter(later).forEach(x=>{ if(!cur.has(x.bc)) cur.set(x.bc,{bc:x.bc,kode:x.kode,exp:x.exp||""}); });
   const out=kel.filter(mine), outBc=new Set(out.map(x=>x.bc));
-  (p.keluar||[]).forEach(k=>{ if(k&&k.bc&&!outBc.has(k.bc)&&KELUAR[k.kat]){ const z=cur.get(k.bc)||{}; out.push({bc:k.bc,kode:z.kode||guessKode(k.bc),exp:z.exp||"",kat:k.kat}); outBc.add(k.bc); } });
+  G.flatMap(q=>q.keluar||[]).forEach(k=>{ if(k&&k.bc&&!outBc.has(k.bc)&&KELUAR[k.kat]){ const z=cur.get(k.bc)||{}; out.push({bc:k.bc,kode:z.kode||guessKode(k.bc),exp:z.exp||"",kat:k.kat}); outBc.add(k.bc); } });
   const ada=[...cur.values()].filter(x=>!outBc.has(x.bc));
   const kodes=p3kItems().map(i=>i.kode), extra=[...new Set(ada.concat(out).map(x=>x.kode||""))].filter(k=>!kodes.includes(k));
   const srt=(a,c)=>String(a.bc).localeCompare(String(c.bc),"id",{numeric:true});
   const rows=kodes.concat(extra).map(k=>{ const it=itemOf(k), A=ada.filter(x=>(x.kode||"")===k).sort(srt), O=out.filter(x=>(x.kode||"")===k).sort(srt);
     return {k,n:it.nama,std:kodes.includes(k)?(+it.std||0):0,ada:A,tp:O.filter(x=>x.kat==="terpakai"),hl:O.filter(x=>x.kat==="hilang"),tr:O.filter(x=>x.kat==="exp")}; }).filter(r=>r.std||r.ada.length||r.tp.length||r.hl.length||r.tr.length);
   const tot=k=>rows.reduce((s,r)=>s+r[k].length,0), std=rows.reduce((s,r)=>s+r.std,0), prev=pm.filter(q=>q!==p&&q.tgl&&q.tgl<T).map(q=>q.tgl).sort().pop()||"";
-  return {b,p,rows,std,ada:tot("ada"),tp:tot("tp"),hl:tot("hl"),tr:tot("tr"),sebelum:tot("ada")+out.length,prev}; }
+  return {b,p,G,rows,std,ada:tot("ada"),tp:tot("tp"),hl:tot("hl"),tr:tot("tr"),sebelum:tot("ada")+out.length,prev}; }
 function lgBoxes(){ const L=S.lg, all=[...S.kotak.values()]; let list=[];
   if(L.mode==="kotak") list=all.filter(b=>b.kode===L.kode);
   else if(L.mode==="bagian") list=all.filter(b=>(b.bagian||"(tanpa bagian)")===L.bagian&&!L.ex.has(b.kode));
@@ -4231,9 +4233,9 @@ function lgBoxes(){ const L=S.lg, all=[...S.kotak.values()]; let list=[];
   return list.sort((a,c)=>(a.urut??1e9)-(c.urut??1e9)||a.kode.localeCompare(c.kode)); }
 function lgList(){ return lgBoxes().map(b=>({b,p:lgPmOf(b,S.lg.pm)})); }
 const lgFm=d=>d?fmt(d):"", lgFs=d=>d?d.slice(8,10)+"/"+d.slice(5,7):"", lgFy=d=>d?d.slice(5,7)+"/"+d.slice(0,4):"";
-function lgDoc(c,o){ const {b,p,rows}=c;
+function lgDoc(c,o){ const {b,rows}=c, G=c.G&&c.G.length?c.G:[c.p], p=Object.assign({},c.p,{pemeriksa:[...new Set(G.map(q=>(q.pemeriksa||"").trim()).filter(Boolean))].join(", ")||c.p.pemeriksa,pemNrp:G.length>1?"":c.p.pemNrp,catatan:[...new Set(G.map(q=>(q.catatan||"").trim()).filter(Boolean))].join(" · "),temuanList:G.flatMap(q=>q.temuanList||[])});
   const head=`<div class="phd"><div><div class="pt">LAPORAN HASIL PEMERIKSAAN KOTAK P3K</div><div>${esc(unitCo())} · Departemen HRD / K3</div></div><div class="pr prk">Kode kotak<br><b>${esc(b.kode)}</b></div></div>
-   <table class="pinfo"><tr><td>Bagian</td><td>${esc(b.bagianKode||"")}${b.bagianKode?" · ":""}${esc(b.bagian||"–")}</td><td>Tanggal pemeriksaan</td><td><b>${lgFm(p.tgl)}</b></td></tr>
+   <table class="pinfo"><tr><td>Bagian</td><td>${esc(b.bagianKode||"")}${b.bagianKode?" · ":""}${esc(b.bagian||"–")}</td><td>Tanggal pemeriksaan</td><td><b>${lgFm(p.tgl)}</b>${G.length>1?` <small>(gabungan ${G.length} pemeriksaan pada tanggal ini)</small>`:""}</td></tr>
     <tr><td>Penempatan</td><td>${esc(b.penempatan||"–")}</td><td>Personil pemeriksa</td><td>${esc(p.pemeriksa||"")}${p.pemNrp?" · NRP "+esc(p.pemNrp):""}</td></tr>
     <tr><td>PIC kotak P3K</td><td>${esc(p.pic||b.picNama||"")}${(p.pic?p.picNrp:b.picNrp)?" · NRP "+esc(p.pic?p.picNrp:b.picNrp):""}</td><td>Hasil pemeriksaan</td><td>Ada <b>${c.ada}</b> dari standar ${c.std} · terpakai ${c.tp} · hilang ${c.hl} · ditarik ${c.tr}${c.prev?" · pemeriksaan sebelumnya "+lgFm(c.prev):""}</td></tr></table>`;
   const real=r=>`<b>${r.ada.length}</b>${r.ada.length<r.std?`<br><small>kurang ${r.std-r.ada.length}</small>`:""}`, n0=v=>v?`<b>${v}</b>`:"";
