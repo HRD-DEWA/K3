@@ -1117,7 +1117,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.7 · 05/12/2026 (impor HRIS karyawan diperbantukan; Track proses: kode, surat & catatan per tanggal)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.8 · 05/12/2026 (angka Master karyawan per unit / gabungan)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -3089,7 +3089,8 @@ function msRows(){ const f=S.ms, q=f.q.trim().toLowerCase();
    .sort((a,b)=>(a.nama||"").localeCompare(b.nama||"")); }
 function viewMaster(){
   if(!S.loaded) return `<h1>Master karyawan</h1><p class="muted">Memuat data…</p>`;
-  const f=S.ms, all=[...S.list.values()], aktif=all.filter(k=>k.aktif!==false), rows=msRows(), shown=rows.slice(0,f.lim);
+  const f=S.ms, all=[...S.list.values()].filter(k=>S.unit==="ALL"||unitOf(k)===S.unit), aktif=all.filter(k=>k.aktif!==false), rows=msRows(), shown=rows.slice(0,f.lim);
+  const nBantu=S.unit==="ALL"?0:[...S.list.values()].filter(k=>unitOf(k)!==S.unit&&bantuAktif(k,S.unit)).length;
   const kontrak=aktif.filter(k=>k.status==="Kontrak").length, habis=aktif.filter(k=>{ const s=msKontrakSisa(k); return s!=null&&s<=30; }).length, kurang=aktif.filter(msIncomplete).length;
   const kus=[...new Set(all.map(msKu).filter(Boolean))].sort();
   const opt=(v,l,c)=>`<option value="${esc(v)}" ${c===v?"selected":""}>${esc(l)}</option>`;
@@ -3099,7 +3100,7 @@ function viewMaster(){
      <td>${esc(k.status||"Tetap")}${k.status==="Kontrak"&&k.kontrakAkhir?`<div class="muted num" style="font-size:12.5px">s/d ${fmt(k.kontrakAkhir)}</div>`:""}</td><td class="num">${k.tglMasuk?fmt(k.tglMasuk):"–"}</td><td>${st}</td></tr>`; }).join("");
   return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Master karyawan</h1>
     <div class="row">${S.canWrite?`<button class="btn primary" data-act="ms-add">Tambah karyawan</button><button class="btn" data-act="ms-import">Impor / update dari HRIS</button><input type="file" id="msImport" accept=".xlsx,.ods,.csv,.txt" hidden>`:""}<button class="btn" data-act="ms-csv">Ekspor CSV</button></div></div>
-   <p class="sub">Satu data karyawan untuk semua fitur: Kartu APD, kecelakaan & investigasi, Kotak P3K, dan Track proses.</p>
+   <p class="sub">Satu data karyawan untuk semua fitur: Kartu APD, kecelakaan & investigasi, Kotak P3K, dan Track proses. Angka di bawah: <b>${esc(S.unit==="ALL"?"gabungan semua unit":unitName(S.unit))}</b>${nBantu?` · tidak termasuk <button class="linkbtn" data-go="bantu">${nBantu} karyawan diperbantukan dari unit lain</button>`:""}.</p>
    <div class="tiles"><button class="tile" data-msf="all"><span class="num">${aktif.length.toLocaleString("id-ID")}</span>Karyawan aktif</button>
     <button class="tile" data-msf="kontrak"><span class="num">${kontrak.toLocaleString("id-ID")}</span>Karyawan kontrak</button>
     <button class="tile ${habis?"warn":""}" data-msf="habis"><span class="num">${habis}</span>Kontrak berakhir ≤ 30 hari</button>
