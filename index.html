@@ -713,6 +713,11 @@ table.hmx td{color:#1a1a1a}
 /* track proses */
 .tpform{padding:16px 18px}
 .tpgrid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.tpbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.tpsrow{display:grid;grid-template-columns:22px 1.6fr 145px 145px 1.4fr auto;gap:10px;align-items:end;padding-top:8px;border-top:1px dashed var(--line)}.tpsrow.one{grid-template-columns:22px 1.3fr 1.6fr auto}.tpsno{font-weight:700;color:var(--muted);padding-bottom:9px}
+.tphtab{width:100%;border-collapse:collapse}.tphtab th,.tphtab td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.tphtab th{font-size:12.5px;color:var(--muted);font-weight:600}.tphtab select,.tphtab input{width:100%;min-width:110px}
+.tphl{font-size:12px;line-height:1.45;margin-top:3px}.tphl .muted{font-size:11.5px}
+@media (max-width:760px){.tpsrow,.tpsrow.one{grid-template-columns:1fr 1fr}.tpsrow .tpsno{display:none}.tpsrow > label:nth-of-type(1),.tpsrow > label:last-of-type{grid-column:1/-1}}
 .tpmain{display:flex;flex-direction:column;gap:12px;min-width:0}
 .tpr1{display:grid;grid-template-columns:180px 1fr 70px 130px;gap:12px}
 .tpr2{display:grid;grid-template-columns:170px 170px 1fr;gap:12px;align-items:end}
@@ -1112,7 +1117,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.6 · 04/12/2026 (perbaikan laporan gudang: pemeriksaan di tanggal yang sama digabung)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.7 · 05/12/2026 (impor HRIS karyawan diperbantukan; Track proses: kode, surat & catatan per tanggal)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -2834,19 +2839,67 @@ function tpPersonBox(){ const t=S.tp, nrp=(t.nrp||"").trim(); if(!nrp) return `<
    <ul class="tphist">${h.map(r=>`<li><span class="num">${fmt(r.tgl).slice(0,5)}${r.tgl.slice(0,4)!==todayISO().slice(0,4)?"/"+r.tgl.slice(2,4):""}</span><span>${esc(r.alasan||"–")}${r.tglAbsen?` <span class="muted">(${tpAbsen(r)})</span>`:""}</span><span>${tpKodeChips(r)}</span></li>`).join("")}</ul>
    <button class="linkbtn" data-act="tp-person" data-nrp="${esc(nrp)}">Lihat semua riwayat</button>`:`<p class="tpstat muted">Belum pernah diproses.</p>`}</div>`; }
 function addDays(iso,n){ const d=new Date(iso+"T00:00:00"); d.setDate(d.getDate()+n); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
-function tpKodeSelect(i,cur){ const ks=tpKodes(), known=!cur||ks.some(([k])=>k===cur);
+function tpKodeSelect(i,cur,attr){ const ks=tpKodes(), known=!cur||ks.some(([k])=>k===cur);
   const grp=[["Izin & surat",/^P/],["Sakit",/^S\d/],["Khusus",/^(H\d|M|T)$/],["Jam kerja",/^J/]], used=new Set();
   const o=([k,l])=>{ used.add(k); return `<option value="${esc(k)}" ${k===cur?"selected":""}>${esc(k)}${l?" – "+esc(l):""}</option>`; };
   let html=grp.map(([n,re])=>{ const g=ks.filter(([k])=>re.test(k)); return g.length?`<optgroup label="${n}">${g.map(o).join("")}</optgroup>`:""; }).join("");
   const rest=ks.filter(([k])=>!used.has(k)); if(rest.length) html+=`<optgroup label="Lainnya">${rest.map(o).join("")}</optgroup>`;
-  return `<select data-tpkode="${i}" aria-label="${i?"Kode tambahan":"Kode"}"><option value="">${i?"– tidak ada –":"– pilih kode –"}</option>${known?"":`<option value="${esc(cur)}" selected>${esc(cur)}</option>`}${html}</select>`; }
+  return `<select ${attr||`data-tpkode="${i}"`} aria-label="${i?"Kode tambahan":"Kode"}"><option value="">${i?"– tidak ada –":"– pilih kode –"}</option>${known?"":`<option value="${esc(cur)}" selected>${esc(cur)}</option>`}${html}</select>`; }
+// ---- V12.7: rincian per tanggal absen (kode, surat, catatan per tanggal) + daftar surat dengan catatan surat
+function tpRange(a,b){ if(!a) return []; const out=[a]; if(!b||b<=a) return out; let d=a; while(out.length<62){ d=addDays(d,1); if(d>b) break; out.push(d); } return out; }
+function tpDM(d){ return d?d.slice(8,10)+"/"+d.slice(5,7):""; }
+const TP_HARI=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+function tpSuratFor(t,d){ const s=(t.suratL||[]).find(s=>s.dari&&d>=s.dari&&d<=(s.sampai||s.dari)); return s?s.id:""; }
+function tpSync(t){ const ds=tpRange(t.tglAbsen,t.tglAbsen2); if(!ds.length) return;
+  if(!t.suratL) t.suratL=String(t.surat||"").trim()?[{id:"s1",jenis:String(t.surat).trim(),dari:ds[0],sampai:ds[ds.length-1],cat:""}]:[];
+  const old=new Map((t.hari||[]).map(h=>[h.tgl,h])), base=(t.hari&&t.hari[0])||{kode:(t.kode||[]).slice(0,2)};
+  t.hari=ds.map(d=>old.get(d)||{tgl:d,kode:[...(base.kode||[])],surat:tpSuratFor(t,d),cat:""}); }
+function tpSuratText(r){ const multi=!!(r.tglAbsen2&&r.tglAbsen2!==r.tglAbsen);
+  return (r.suratL||[]).map(s=>(s.jenis||"Surat")+(multi&&s.dari?" ("+tpDM(s.dari)+(s.sampai&&s.sampai!==s.dari?"–"+tpDM(s.sampai):"")+")":"")+(s.cat?" – "+s.cat:"")).join("; "); }
+function tpHariLines(r){ const H=r.hari||[]; if(!H.length) return ""; if(H.length===1) return H[0].cat?`<div class="tphl">${esc(H[0].cat)}</div>`:"";
+  const L=r.suratL||[], sn=id=>{ const i=L.findIndex(x=>x.id===id); return i<0?"tanpa surat":L.length>1?"surat "+(i+1):"surat"; }, G=[];
+  H.forEach(h=>{ const k=(h.kode||[]).join("+"), g=G[G.length-1]; if(g&&!h.cat&&!g.cat&&g.k===k&&g.s===h.surat&&addDays(g.b,1)===h.tgl) g.b=h.tgl; else G.push({a:h.tgl,b:h.tgl,k,s:h.surat,cat:h.cat}); });
+  return `<div class="tphl">${G.map(g=>`<div><span class="num">${g.a===g.b?tpDM(g.a):g.a.slice(8,10)+"–"+tpDM(g.b)}</span> <b>${esc(g.k||"–")}</b> <span class="muted">· ${sn(g.s)}${g.cat?" · "+esc(g.cat):""}</span></div>`).join("")}</div>`; }
+function tpSuratCell(r){ if(!(r.suratL&&r.suratL.length)) return esc(r.surat||""); const multi=!!(r.tglAbsen2&&r.tglAbsen2!==r.tglAbsen);
+  return r.suratL.map((s,i)=>`<div>${r.suratL.length>1?(i+1)+". ":""}<b>${esc(s.jenis||"Surat")}</b>${multi&&s.dari?` <span class="muted num">(${tpDM(s.dari)}${s.sampai&&s.sampai!==s.dari?"–"+tpDM(s.sampai):""})</span>`:""}${s.cat?`<div class="muted" style="font-size:12.5px">${esc(s.cat)}</div>`:""}</div>`).join(""); }
+function tpHariCsv(r){ const sj=id=>{ const s=(r.suratL||[]).find(x=>x.id===id); return s?s.jenis:""; }; return (r.hari||[]).map(h=>fmt(h.tgl)+" "+((h.kode||[]).join("+")||"-")+(h.surat?" ["+sj(h.surat)+"]":"")+(h.cat?" – "+h.cat:"")).join("; "); }
+function tpDetailHtml(){ const t=S.tp, v=f=>esc(t[f]||""), dl=`<datalist id="tpSuratDL">${(tpList(),S._tpSurat).map(s=>`<option value="${esc(s)}">`).join("")}</datalist>`;
+  if(!t.tglAbsen) return `<div class="tpr5"><label class="f"><span>Kode</span>${tpKodeSelect(0,(t.kode||[])[0]||"")}</label>
+      <label class="f"><span>Kode tambahan <span class="muted" style="font-weight:400">(opsional)</span></span>${tpKodeSelect(1,(t.kode||[])[1]||"")}</label>
+      ${(t.kode||[]).length>2?`<span class="hint" style="align-self:end;padding-bottom:9px">Kode lain tetap tersimpan: ${esc(t.kode.slice(2).join(", "))}</span>`:""}</div>
+     <div class="tpr3"><label class="f"><span>Surat / bukti yang diserahkan</span><input type="text" data-tpf="surat" value="${v("surat")}" list="tpSuratDL" placeholder="Misal: surat dokter Klinik Dr Mirda, surat RT, surat kematian">${dl}</label>
+      <label class="f"><span>Catatan <span class="muted" style="font-weight:400">(opsional)</span></span><input type="text" data-tpf="catatan" value="${v("catatan")}"></label></div>`;
+  tpSync(t); const H=t.hari, L=t.suratL, multi=H.length>1, d0=H[0].tgl, d1=H[H.length-1].tgl;
+  const sOpt=cur=>`<option value="">– tanpa surat –</option>${L.map((s,i)=>`<option value="${esc(s.id)}" ${s.id===cur?"selected":""}>${i+1}. ${esc(s.jenis||"(jenis belum diisi)")}</option>`).join("")}`;
+  return `<div class="tpbox"><div class="row" style="justify-content:space-between;gap:8px"><b>Surat / bukti yang diserahkan</b><button type="button" class="btn small" data-act="tp-sadd">+ Tambah surat</button></div>
+    ${L.length?L.map((s,i)=>`<div class="tpsrow${multi?"":" one"}"><span class="tpsno">${i+1}</span><label class="f"><span>Jenis surat</span><input type="text" data-tps="${i}|jenis" value="${esc(s.jenis||"")}" list="tpSuratDL" placeholder="Misal: surat dokter, surat RT"></label>
+      ${multi?`<label class="f"><span>Berlaku dari</span><input type="date" data-tps="${i}|dari" value="${esc(s.dari||"")}" min="${d0}" max="${d1}"></label><label class="f"><span>Sampai</span><input type="date" data-tps="${i}|sampai" value="${esc(s.sampai||"")}" min="${d0}" max="${d1}"></label>`:""}
+      <label class="f"><span>Catatan surat <span class="muted" style="font-weight:400">(opsional)</span></span><input type="text" data-tps="${i}|cat" value="${esc(s.cat||"")}" placeholder="Keterangan lanjutan, mis. kontrol ulang 10/12, surat asli menyusul"></label>
+      <button type="button" class="btn small danger" data-act="tp-sdel" data-i="${i}" aria-label="Hapus surat ${i+1}" title="Hapus surat">✕</button></div>`).join(""):`<p class="hint" style="margin:6px 0 0">Belum ada surat. Klik <b>+ Tambah surat</b> bila karyawan menyerahkan surat${multi?". Satu surat bisa berlaku untuk beberapa tanggal, misalnya surat dokter 3 hari":""}.</p>`}${dl}</div>
+   <div class="tpbox"><div class="row" style="justify-content:space-between;gap:8px"><b>Rincian per tanggal <span class="muted" style="font-weight:400">(${H.length} hari)</span></b>${multi?`<button type="button" class="linkbtn" data-act="tp-hsame">Samakan kode semua tanggal dengan tanggal pertama</button>`:""}</div>
+    <div class="tablewrap"><table class="tphtab"><thead><tr><th>Tanggal</th><th>Kode</th><th>Kode tambahan</th><th>Surat</th><th>Catatan tanggal ini</th></tr></thead><tbody>
+    ${H.map((h,i)=>{ const dt=new Date(h.tgl+"T00:00:00"); return `<tr><td class="num" style="white-space:nowrap"><b>${tpDM(h.tgl)}</b> <span class="muted">${TP_HARI[dt.getDay()]}</span></td><td>${tpKodeSelect(0,(h.kode||[])[0]||"",`data-tph="${i}|k0"`)}</td><td>${tpKodeSelect(1,(h.kode||[])[1]||"",`data-tph="${i}|k1"`)}</td><td><select data-tph="${i}|surat" aria-label="Surat ${tpDM(h.tgl)}">${sOpt(h.surat)}</select></td><td><input type="text" data-tph="${i}|cat" value="${esc(h.cat||"")}" aria-label="Catatan ${tpDM(h.tgl)}" placeholder="opsional"></td></tr>`; }).join("")}</tbody></table></div></div>
+   <label class="f"><span>Catatan umum <span class="muted" style="font-weight:400">(opsional)</span></span><input type="text" data-tpf="catatan" value="${v("catatan")}"></label>`; }
+function tpSuratAssign(t,s){ const e=s.sampai&&s.sampai>=s.dari?s.sampai:s.dari; (t.hari||[]).forEach(h=>{ const inR=s.dari&&h.tgl>=s.dari&&h.tgl<=e; if(inR) h.surat=s.id; else if(h.surat===s.id) h.surat=""; }); }
+document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest("[data-act]"); if(!b) return; const a=b.dataset.act, t=S.tp; if(!/^tp-(sadd|sdel|hsame)$/.test(a)) return; tpSync(t);
+  if(a==="tp-sadd"){ const free=t.hari.filter(h=>!h.surat), pool=free.length?free:t.hari, n=(t.suratL||[]).reduce((m,s)=>Math.max(m,+String(s.id).slice(1)||0),0)+1;
+    const s={id:"s"+n,jenis:"",dari:free.length?pool[0].tgl:"",sampai:free.length?pool[pool.length-1].tgl:"",cat:""}; t.suratL.push(s); free.forEach(h=>h.surat=s.id); render(); const i=document.querySelector(`[data-tps="${t.suratL.length-1}|jenis"]`); if(i) i.focus(); }
+  else if(a==="tp-sdel"){ const s=t.suratL[+b.dataset.i]; if(!s) return; t.suratL.splice(+b.dataset.i,1); t.hari.forEach(h=>{ if(h.surat===s.id) h.surat=""; }); render(); }
+  else if(a==="tp-hsame"){ const k=[...(t.hari[0].kode||[])]; t.hari.forEach(h=>h.kode=[...k]); render(); } });
+document.addEventListener("input",ev=>{ const el=ev.target; if(!el.dataset) return; const t=S.tp;
+  if(el.dataset.tps&&el.type==="text"){ const [i,f]=el.dataset.tps.split("|"); const s=(t.suratL||[])[+i]; if(s) s[f]=el.value; return; }
+  if(el.dataset.tph&&el.type==="text"){ const [i,f]=el.dataset.tph.split("|"); const h=(t.hari||[])[+i]; if(h) h[f]=el.value; return; } });
+document.addEventListener("change",ev=>{ const el=ev.target; if(!el.dataset) return; const t=S.tp;
+  if(el.dataset.tps&&el.type==="date"){ const [i,f]=el.dataset.tps.split("|"); const s=(t.suratL||[])[+i]; if(!s) return; s[f]=el.value; if(f==="dari"&&s.sampai&&s.sampai<s.dari) s.sampai=s.dari; tpSuratAssign(t,s); render(); return; }
+  if(el.dataset.tph&&el.tagName==="SELECT"){ const [i,f]=el.dataset.tph.split("|"); const h=(t.hari||[])[+i]; if(!h) return; if(f==="surat") h.surat=el.value; else { const k=[...(h.kode||[])]; k[f==="k0"?0:1]=el.value; h.kode=k.filter(Boolean).filter((x,j,a)=>a.indexOf(x)===j); } return; }
+  if(el.dataset.tpf==="tglAbsen"||el.dataset.tpf==="tglAbsen2"){ setTimeout(()=>{ tpSync(S.tp); render(); },0); } });
 function viewTrack(){
   if(!S.loaded) return `<h1>Track proses</h1><p class="muted">Memuat data…</p>`;
   const t=S.tp, day=S.tpDay||todayISO(), rows=tpList().filter(r=>r.tgl===day).sort((a,b)=>((a.jam||"99")+(a.dibuat||a.id)).localeCompare((b.jam||"99")+(b.dibuat||b.id)));
   const belum=tpList().filter(r=>!r.hris).length, ed=!!t.id;
   const v=f=>esc(t[f]||"");
   const body=rows.map((r,i)=>`<tr class="${S.tp.id===r.id?"tpedit":""}"><td class="num">${i+1}</td><td class="num">${esc(r.jam||"–")}</td><td class="num"><button class="linkbtn tpn" data-act="tp-person" data-nrp="${esc(r.nrp)}">${esc(r.nrp||"–")}</button></td><td>${esc(r.ku||"")}</td><td class="c">${esc(grupShort(tpGrup(r))||"–")}</td>
-    <td>${r.nrp?`<button type="button" class="linkbtn tpname" data-pfnrp="${esc(r.nrp)}" title="Buka profil & riwayat">${esc(r.nama)}</button>`:`<b>${esc(r.nama)}</b>`}${r.nrp?pndMark(r.nrp):""}</td><td class="num">${tpAbsen(r)||"–"}</td><td>${esc(r.alasan)}${r.catatan?`<div class="muted" style="font-size:12.5px">${esc(r.catatan)}</div>`:""}</td><td>${tpKodeChips(r)}</td><td>${spChip(r)}</td><td>${esc(r.surat)}</td>
+    <td>${r.nrp?`<button type="button" class="linkbtn tpname" data-pfnrp="${esc(r.nrp)}" title="Buka profil & riwayat">${esc(r.nama)}</button>`:`<b>${esc(r.nama)}</b>`}${r.nrp?pndMark(r.nrp):""}</td><td class="num">${tpAbsen(r)||"–"}</td><td>${esc(r.alasan)}${r.catatan?`<div class="muted" style="font-size:12.5px">${esc(r.catatan)}</div>`:""}</td><td>${tpKodeChips(r)}${tpHariLines(r)}</td><td>${spChip(r)}</td><td>${tpSuratCell(r)}</td>
     <td class="c"><input type="checkbox" data-tphris="${esc(r.id)}" ${r.hris?"checked":""} aria-label="Sudah diinput ke HRIS: ${esc(r.nama)}" ${S.canWrite?"":"disabled"}></td>
     <td class="num">${S.canWrite?`<button class="btn small" data-act="tp-edit" data-id="${esc(r.id)}">Ubah</button> <button class="btn small danger" data-act="tp-del" data-id="${esc(r.id)}" aria-label="Hapus">Hapus</button>`:""}</td></tr>`).join("");
   return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Track proses</h1><div class="row"><button class="btn" data-act="tp-go-riwayat">Riwayat & rekap</button></div></div>
@@ -2862,11 +2915,7 @@ function viewTrack(){
      <div class="tpr2"><label class="f"><span>Tanggal absen</span><input type="date" data-tpf="tglAbsen" value="${v("tglAbsen")}"></label>
       <label class="f"><span>Sampai tanggal</span><input type="date" data-tpf="tglAbsen2" value="${v("tglAbsen2")}" min="${v("tglAbsen")}"></label>
       <div class="tpquick">${[0,-1,-2].map(n=>{ const d=addDays(todayISO(),n); return `<button type="button" class="btn small" data-tpabs="${d}">${n===0?"Hari ini":n===-1?"Kemarin":fmt(d).slice(0,5)}</button>`; }).join("")}<button type="button" class="linkbtn" data-tpabs="">kosongkan</button></div></div>
-     <div class="tpr5"><label class="f"><span>Kode</span>${tpKodeSelect(0,(t.kode||[])[0]||"")}</label>
-      <label class="f"><span>Kode tambahan <span class="muted" style="font-weight:400">(opsional)</span></span>${tpKodeSelect(1,(t.kode||[])[1]||"")}</label>
-      ${(t.kode||[]).length>2?`<span class="hint" style="align-self:end;padding-bottom:9px">Kode lain tetap tersimpan: ${esc(t.kode.slice(2).join(", "))}</span>`:""}</div>
-     <div class="tpr3"><label class="f"><span>Surat / bukti yang diserahkan</span><input type="text" data-tpf="surat" value="${v("surat")}" list="tpSuratDL" placeholder="Misal: surat dokter Klinik Dr Mirda, surat RT, surat kematian"><datalist id="tpSuratDL">${(tpList(),S._tpSurat).map(s=>`<option value="${esc(s)}">`).join("")}</datalist></label>
-      <label class="f"><span>Catatan <span class="muted" style="font-weight:400">(opsional)</span></span><input type="text" data-tpf="catatan" value="${v("catatan")}"></label></div>
+     ${tpDetailHtml()}
      <div class="tpr6"><label class="f"><span>Surat peringatan (SP)</span><select data-tpf="sp"><option value="">Tidak ada SP</option>${TP_SP.map(([k,l])=>`<option value="${k}" ${t.sp===k?"selected":""}>${k} – ${l}</option>`).join("")}</select></label>
       <label class="f"><span>No. / keterangan SP <span class="muted" style="font-weight:400">(opsional)</span></span><input type="text" data-tpf="spKet" value="${v("spKet")}" placeholder="Misal: No. SP, pelanggaran, masa berlaku"></label></div>
      <div class="tpr4"><label class="f"><span>Tanggal proses</span><input type="date" data-tpf="tgl" value="${v("tgl")}"></label>
@@ -2891,7 +2940,7 @@ function viewTrackRiwayat(){
   const f=tpFilter(), rows=tpFiltered(), all=tpList(), belum=all.filter(r=>!r.hris).length, q=f.q.trim(), p=/^\d{5,}$/.test(q)?tpPerson(q):null;
   const shown=rows.slice(0,S.tpLim);
   const body=shown.map(r=>`<tr><td class="num">${fmt(r.tgl)}<div class="muted">${esc(r.jam||"")}</div></td><td class="num"><button class="linkbtn tpn" data-act="tp-person" data-nrp="${esc(r.nrp)}">${esc(r.nrp||"–")}</button></td><td>${esc(r.ku||"")}</td><td class="c">${esc(grupShort(tpGrup(r))||"–")}</td><td>${r.nrp?`<button type="button" class="linkbtn tpname" data-pfnrp="${esc(r.nrp)}" title="Buka profil & riwayat">${esc(r.nama)}</button>`:`<b>${esc(r.nama)}</b>`}${r.nrp?pndMark(r.nrp):""}</td>
-    <td class="num">${tpAbsen(r)||"–"}</td><td>${esc(r.alasan)}${r.catatan?`<div class="muted" style="font-size:12.5px">${esc(r.catatan)}</div>`:""}</td><td>${tpKodeChips(r)}</td><td>${spChip(r)}${r.spKet?`<div class="muted" style="font-size:12.5px">${esc(r.spKet)}</div>`:""}</td><td>${esc(r.surat)}</td>
+    <td class="num">${tpAbsen(r)||"–"}</td><td>${esc(r.alasan)}${r.catatan?`<div class="muted" style="font-size:12.5px">${esc(r.catatan)}</div>`:""}</td><td>${tpKodeChips(r)}${tpHariLines(r)}</td><td>${spChip(r)}${r.spKet?`<div class="muted" style="font-size:12.5px">${esc(r.spKet)}</div>`:""}</td><td>${tpSuratCell(r)}</td>
     <td class="c"><input type="checkbox" data-tphris="${esc(r.id)}" ${r.hris?"checked":""} aria-label="Sudah diinput ke HRIS: ${esc(r.nama)}" ${S.canWrite?"":"disabled"}></td><td>${S.canWrite?`<button class="btn small" data-act="tp-edit" data-id="${esc(r.id)}">Ubah</button>`:""}</td></tr>`).join("");
   const kc={}; rows.forEach(r=>(r.kode||[]).forEach(k=>kc[k]=(kc[k]||0)+1));
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${cur===v?"selected":""}>${esc(l)}</option>`;
@@ -2934,16 +2983,21 @@ async function tpSave(){
   if(t.tglAbsen2&&!t.tglAbsen){ t.tglAbsen=t.tglAbsen2; t.tglAbsen2=""; }
   if(t.tglAbsen2&&t.tglAbsen2<t.tglAbsen){ toast("Tanggal sampai lebih awal dari tanggal absen."); return; }
   if(t.tglAbsen2===t.tglAbsen) t.tglAbsen2="";
+  let hari=null, suratL=null;
+  if(t.tglAbsen){ tpSync(t); suratL=(t.suratL||[]).map(x=>({id:x.id,jenis:String(x.jenis||"").trim(),dari:x.dari||"",sampai:x.sampai||"",cat:String(x.cat||"").trim()})).filter(x=>x.jenis||x.cat); const sid=new Set(suratL.map(x=>x.id));
+    hari=t.hari.map(h=>({tgl:h.tgl,kode:(h.kode||[]).filter(Boolean).filter((k,i,a)=>a.indexOf(k)===i),surat:sid.has(h.surat)?h.surat:"",cat:String(h.cat||"").trim()}));
+    t.kode=[...new Set(hari.flatMap(h=>h.kode))]; t.surat=tpSuratText({suratL,tglAbsen:t.tglAbsen,tglAbsen2:t.tglAbsen2});
+    if(!t.alasan&&!t.kode.length&&!t.sp){ toast("Isi alasan, kode per tanggal, atau SP."); return; } }
   if(!t.tgl) t.tgl=todayISO(); if(!t.jam) t.jam=nowHM();
   const old=t.id?S.track.get(t.id):null, id=t.id||uidGen("tp"), now=new Date().toISOString();
   const rec={nrp:t.nrp,ku:t.ku,grup:String(t.grup||"").trim(),nama:t.nama,bagian:t.bagian||"",tglAbsen:t.tglAbsen||"",tglAbsen2:t.tglAbsen2||"",alasan:t.alasan,kode:[...t.kode],sp:t.sp||"",spKet:t.sp?t.spKet:"",surat:t.surat,catatan:t.catatan,tgl:t.tgl,jam:t.jam,hris:!!t.hris,
-    petugas:old?(old.petugas||""):(S.uid||""),dibuat:old?(old.dibuat||now):now,diubah:now}; if(old&&old.impor) rec.impor=true;
+    petugas:old?(old.petugas||""):(S.uid||""),dibuat:old?(old.dibuat||now):now,diubah:now}; if(old&&old.impor) rec.impor=true; if(hari){ rec.hari=hari; rec.suratL=suratL; }
   try{ await S.db.doc("track/"+id).set(rec); }catch(e){ writeErr(e); return; }
   toast((old?"Perubahan disimpan: ":"Tersimpan: ")+rec.nama+" · "+rec.jam); S.tp=tpBlank(); S.tpDay=rec.tgl; if(S.route!=="track") go("track"); else render();
   setTimeout(()=>{ const n=document.querySelector('[data-pick="tp-nrp"]'); if(n) n.focus(); },30);
 }
-function tpCsv(){ const rows=tpFiltered().slice().reverse(); const out=[["No","NRP","KU","Grup","Nama","Bagian","Alasan","Tgl. absen","Sampai tgl.","Kode","Keterangan kode","SP","Keterangan SP","Surat / bukti yang diserahkan","Catatan","Tanggal proses","Jam proses","Sudah input HRIS","Petugas"]];
-  rows.forEach((r,i)=>out.push([i+1,r.nrp,r.ku,tpGrup(r),r.nama,r.bagian||"",r.alasan,r.tglAbsen?fmt(r.tglAbsen):"",r.tglAbsen2?fmt(r.tglAbsen2):"",(r.kode||[]).join(", "),(r.kode||[]).map(k=>tpLabel(k)?k+" ("+tpLabel(k)+")":k).join(", "),r.sp||"",r.spKet||"",r.surat,r.catatan,fmt(r.tgl),r.jam,r.hris?"Ya":"Belum",r.petugas||""]));
+function tpCsv(){ const rows=tpFiltered().slice().reverse(); const out=[["No","NRP","KU","Grup","Nama","Bagian","Alasan","Tgl. absen","Sampai tgl.","Kode","Keterangan kode","Rincian per tanggal","SP","Keterangan SP","Surat / bukti yang diserahkan","Catatan","Tanggal proses","Jam proses","Sudah input HRIS","Petugas"]];
+  rows.forEach((r,i)=>out.push([i+1,r.nrp,r.ku,tpGrup(r),r.nama,r.bagian||"",r.alasan,r.tglAbsen?fmt(r.tglAbsen):"",r.tglAbsen2?fmt(r.tglAbsen2):"",(r.kode||[]).join(", "),(r.kode||[]).map(k=>tpLabel(k)?k+" ("+tpLabel(k)+")":k).join(", "),tpHariCsv(r),r.sp||"",r.spKet||"",r.surat,r.catatan,fmt(r.tgl),r.jam,r.hris?"Ya":"Belum",r.petugas||""]));
   const f=tpFilter(); exportCsv("track-proses-"+(f.dari||"awal")+"_sd_"+(f.sampai||todayISO())+".csv",out); }
 function tpImport(p){
   const d=(p&&p.data)||{}, keys=Object.keys(d).filter(k=>/^track\/[^/]+$/.test(k)); if(!keys.length){ toast("File ini tidak berisi data track proses."); return; }
@@ -2962,7 +3016,7 @@ function dlgTpKode(){
 }
 document.addEventListener("click",ev=>{
   const tn=ev.target.closest("[data-tpnrp]"); if(tn){ const p=tpPerson(tn.dataset.tpnrp); if(p) tpPick(p); return; }
-  const ab=ev.target.closest("[data-tpabs]"); if(ab){ S.tp.tglAbsen=ab.dataset.tpabs; if(!ab.dataset.tpabs||S.tp.tglAbsen2<S.tp.tglAbsen) S.tp.tglAbsen2=""; const a=document.querySelector('[data-tpf="tglAbsen"]'), b=document.querySelector('[data-tpf="tglAbsen2"]'); if(a) a.value=S.tp.tglAbsen; if(b){ b.value=S.tp.tglAbsen2; b.min=S.tp.tglAbsen; } return; }
+  const ab=ev.target.closest("[data-tpabs]"); if(ab){ S.tp.tglAbsen=ab.dataset.tpabs; if(!ab.dataset.tpabs||S.tp.tglAbsen2<S.tp.tglAbsen) S.tp.tglAbsen2=""; tpSync(S.tp); render(); return; }
   const dy=ev.target.closest("[data-tpday]"); if(dy){ S.tpDay=dy.dataset.tpday; render(); return; }
   const t=ev.target.closest("[data-act]"); if(!t||!t.dataset.act.startsWith("tp-")) return;
   switch(t.dataset.act){
@@ -3173,33 +3227,51 @@ function msRowVal(row,map){ const g=k=>map[k]!=null?String(row[map[k]]??"").trim
 async function msReadFile(file){ const buf=await file.arrayBuffer(), n=file.name.toLowerCase();
   if(n.endsWith(".xlsx")) return readXlsx(buf); if(n.endsWith(".ods")) return readOds(buf); if(n.endsWith(".xls")) throw new Error("Format .xls lama belum didukung. Simpan ulang sebagai .xlsx atau CSV.");
   return readCsv(new TextDecoder().decode(buf)); }
-async function msImportFile(file){
+async function msImportFile(file,mode){
   let sheets; try{ sheets=(await msReadFile(file)).filter(s=>s.rows.some(r=>r.length)); }catch(e){ toast(e.message||"File tidak dapat dibaca."); return; }
-  if(!sheets.length){ toast("File tidak berisi data."); return; } S.msImp={file:file.name,sheets,si:0}; const g=msGuess(sheets[0].rows); Object.assign(S.msImp,g,{keluar:false}); dlgMsImport(); }
-function msPlan(){ const I=S.msImp, rows=I.sheets[I.si].rows.slice(I.hi+1), byN=new Map(), byK=new Map(); S.list.forEach(k=>{ if(k.nrp) byN.set(k.nrp,k); if(k.nik) byK.set(k.nik,k); });
-  const dm=deptMap(), plan={baru:[],ubah:[],sama:0,lewat:0,seen:new Set()};
+  if(!sheets.length){ toast("File tidak berisi data."); return; } S.msImp={file:file.name,sheets,si:0,mode:mode||"",b:{mulai:todayISO(),sampai:"",ket:"",bcol:null}}; const g=msGuess(sheets[0].rows); Object.assign(S.msImp,g,{keluar:false}); dlgMsImport(); }
+function msBantuPool(){ const lain=S.unit==="U1"?"U2":"U1"; return Object.keys(STORE).filter(x=>/^karyawan\/[^/]+$/.test(x)).map(x=>Object.assign({_id:x.slice(9)},STORE[x])).filter(k=>k&&unitOf(k)===lain); }
+function msPlan(){ const I=S.msImp, bm=I.mode==="bantu", rows=I.sheets[I.si].rows.slice(I.hi+1), byN=new Map(), byK=new Map(); (bm?msBantuPool():[...S.list.values()].filter(k=>S.unit==="ALL"||unitOf(k)===S.unit)).forEach(k=>{ if(k.nrp) byN.set(k.nrp,k); if(k.nik) byK.set(k.nik,k); });
+  const dm=deptMap(), plan={baru:[],ubah:[],sama:0,lewat:0,seen:new Set(),konflik:[]}, sini=new Set();
+  if(bm) Object.keys(STORE).forEach(x=>{ if(!/^karyawan\/[^/]+$/.test(x)) return; const k=STORE[x]; if(k&&unitOf(k)===S.unit&&k.nrp) sini.add(k.nrp); });
   rows.forEach(r=>{ if(!r.some(x=>String(x||"").trim())) return; const v=msRowVal(r,I.map); if(!v.nama&&!v.nrp){ plan.lewat++; return; }
+    if(bm){ v._bbag=I.b.bcol!=null?String(r[I.b.bcol]??"").trim():""; if(v.nrp&&sini.has(v.nrp)&&!byN.has(v.nrp)){ plan.konflik.push(v); return; } }
     const k=(v.nrp&&byN.get(v.nrp))||(v.nik&&v.nik.length>=10&&byK.get(v.nik))||null;
     if(k){ plan.seen.add(k._id); const ch={}; Object.keys(v).forEach(f=>{ if(f[0]==="_") return; if(v[f]!==""&&v[f]!==(k[f]??"")) ch[f]=v[f]; });
       if(!k.shift&&v._sh&&!("shift" in v)) ch.shift=v._sh; if(!k.bagian&&!v.bagian&&v._dept&&dm[v._dept]) ch.bagian=dm[v._dept];
       if(k.aktif===false) ch.aktif=true;
-      if(Object.keys(ch).length) plan.ubah.push({k,ch}); else plan.sama++; }
+      const bOn=bm&&!bantuAktif(k,S.unit), bBag=bm&&v._bbag&&bantuAktif(k,S.unit)&&v._bbag!==((k.bantu||{}).bagian||"");
+      if(Object.keys(ch).length||bOn||bBag) plan.ubah.push({k,ch,bOn,bBag:bBag?v._bbag:"",bbag:v._bbag||""}); else plan.sama++; }
     else { if(!v.nama){ plan.lewat++; return; } const n=Object.fromEntries(Object.entries(v).filter(([f,x])=>f[0]!=="_"&&x!==""));
-      if(!n.shift&&v._sh) n.shift=v._sh; if(!n.bagian&&v._dept&&dm[v._dept]) n.bagian=dm[v._dept]; if(!n.status) n.status="Tetap"; plan.baru.push(n); } });
-  plan.hilang=I.map.nrp!=null?[...S.list.values()].filter(k=>k.aktif!==false&&!plan.seen.has(k._id)):[]; return plan; }
+      if(!n.shift&&v._sh) n.shift=v._sh; if(!n.bagian&&v._dept&&dm[v._dept]) n.bagian=dm[v._dept]; if(!n.status) n.status="Tetap"; if(bm) n._bbag=v._bbag||""; plan.baru.push(n); } });
+  plan.hilang=I.map.nrp==null?[]:bm?msBantuPool().filter(k=>bantuAktif(k,S.unit)&&!plan.seen.has(k._id)):[...S.list.values()].filter(k=>k.aktif!==false&&(S.unit==="ALL"||unitOf(k)===S.unit)&&!plan.seen.has(k._id)); return plan; }
+async function msBantuApply(p,I,now){ const lain=S.unit==="U1"?"U2":"U1", oleh=(typeof akMyName==="function"?akMyName():S.uid)||"", B=I.b;
+  const mk=(bag,old)=>Object.assign({},{unit:S.unit,dari:lain,mulai:B.mulai||todayISO(),sampai:B.sampai||"",bagian:bag||"",ket:B.ket||"Impor HRIS ("+I.file+")",aktif:true,oleh,dicatat:now,diubah:now});
+  const mut=(d,bag)=>(d.mutasi=d.mutasi||[]).push({jenis:"bantu",tgl:B.mulai||todayISO(),dari:lain,ke:S.unit,ket:"Diperbantukan"+(bag?" ke bagian "+bag:"")+" (impor HRIS)",oleh});
+  p.baru.forEach(n0=>{ const n=Object.assign({},n0), bag=n._bbag||""; delete n._bbag; const id=uidGen("k"), row=matRow(n.bagian);
+    const d=STORE["karyawan/"+id]=Object.assign({nama:"",nik:"",nrp:""},n,{unit:lain,aktif:true,wajib:row?wajibFromKeys(row):{},riwayat:[],pengembalian:null,dibuat:now,diubah:now,sumber:"impor HRIS (diperbantukan)"}); d.bantu=mk(bag); mut(d,bag); });
+  p.ubah.forEach(({k,ch,bOn,bBag,bbag})=>{ const d=STORE["karyawan/"+k._id]; if(!d) return; ["kodeBagian","shift","bagian"].forEach(fl=>{ if(ch[fl]!==undefined&&String(ch[fl]||"")!==String(d[fl]||"")&&d[fl]) (d.mutasi=d.mutasi||[]).push({jenis:"grup",field:fl,tgl:todayISO(),dari:d[fl]||"",ke:ch[fl]||"",ket:"impor HRIS",oleh:S.uid||""}); });
+    if(ch.bagian&&ch.bagian!==d.bagian){ const row=matRow(ch.bagian); if(row) d.wajib=wajibFromKeys(row,d.wajib); } Object.assign(d,ch); if(ch.aktif){ d.tglKeluar=""; d.ketKeluar=""; }
+    if(bOn){ if(d.bantu) (d.bantuLog=d.bantuLog||[]).push(clone(d.bantu)); d.bantu=mk(bbag||d.bagian||""); mut(d,d.bantu.bagian); } else if(bBag&&d.bantu){ d.bantu.bagian=bBag; d.bantu.diubah=now; }
+    d.diubah=now; });
+  if(I.keluar) p.hilang.forEach(k=>{ const d=STORE["karyawan/"+k._id]; if(!d||!d.bantu) return; d.bantu.aktif=false; d.bantu.selesai=todayISO(); (d.mutasi=d.mutasi||[]).push({jenis:"bantu",tgl:todayISO(),dari:S.unit,ke:lain,ket:"Selesai diperbantukan (tidak ada di file "+I.file+")",oleh}); d.diubah=now; });
+  await persist(); notify(); S.msImp=null; toast(`Impor selesai: ${p.baru.length} baru, ${p.ubah.length} diperbarui${I.keluar&&p.hilang.length?`, ${p.hilang.length} selesai diperbantukan`:""}.`); go("bantu"); }
 function dlgMsImport(){ { const d=$("#dlg"); if(d.open) d.close(); } const I=S.msImp, sh=I.sheets[I.si], head=sh.rows[I.hi]||[], ncol=Math.max(head.length,...sh.rows.slice(I.hi+1,I.hi+20).map(r=>r.length));
   const sample=c=>{ const x=sh.rows.slice(I.hi+1).map(r=>String(r[c]??"").trim()).find(Boolean); return x?" – contoh: "+x.slice(0,24):""; };
   const colOpt=k=>`<select data-msmap="${k}"><option value="">– tidak diimpor –</option>${Array.from({length:ncol},(_,c)=>`<option value="${c}" ${I.map[k]===c?"selected":""}>${esc(String(head[c]||"Kolom "+(c+1)).slice(0,30))}${esc(sample(c))}</option>`).join("")}</select>`;
-  const pl=msPlan(), nUbah=pl.ubah.filter(u=>!(Object.keys(u.ch).length===1&&u.ch.aktif)).length;
-  openDlg(`<header><h2>Impor / update data karyawan</h2><p class="hint" style="margin:4px 0 0">${esc(I.file)} · ${sh.rows.length-I.hi-1} baris data</p></header>
+  const pl=msPlan(), nUbah=pl.ubah.filter(u=>!(Object.keys(u.ch).length===1&&u.ch.aktif)).length, bm=I.mode==="bantu", lain=S.unit==="U1"?"U2":"U1";
+  openDlg(`<header><h2>${bm?"Impor / update karyawan diperbantukan":"Impor / update data karyawan"}</h2>${bm?`<p class="hint" style="margin:4px 0 0">Karyawan ${esc(unitName(lain))} yang diperbantukan di ${esc(unitName(S.unit))}</p>`:""}<p class="hint" style="margin:4px 0 0">${esc(I.file)} · ${sh.rows.length-I.hi-1} baris data</p></header>
    <div class="body">${I.sheets.length>1?`<label class="f" style="margin-bottom:12px"><span>Sheet</span><select data-mssheet>${I.sheets.map((s,i)=>`<option value="${i}" ${i===I.si?"selected":""}>${esc(s.name)} (${s.rows.length} baris)</option>`).join("")}</select></label>`:""}
     <label class="f" style="margin-bottom:12px"><span>Baris judul kolom</span><select data-mshead>${Array.from({length:Math.min(15,sh.rows.length)},(_,i)=>`<option value="${i}" ${i===I.hi?"selected":""}>Baris ${i+1}: ${esc((sh.rows[i]||[]).filter(Boolean).slice(0,5).join(" · ").slice(0,70))}</option>`).join("")}</select></label>
     <p style="margin:0 0 8px;font-weight:600">Cocokkan kolom file dengan data karyawan</p>
-    <div class="msmap">${MS_FIELDS.map(([k,l])=>`<label class="f"><span>${l}</span>${colOpt(k)}</label>`).join("")}</div>
-    <div class="msplan"><span><b>${pl.baru.length.toLocaleString("id-ID")}</b>karyawan baru</span><span><b>${nUbah.toLocaleString("id-ID")}</b>data diperbarui</span><span><b>${pl.sama.toLocaleString("id-ID")}</b>tidak berubah</span>${pl.lewat?`<span><b>${pl.lewat}</b>baris dilewati (tanpa nama & NRP)</span>`:""}</div>
-    ${pl.hilang.length?`<label class="cb" style="margin-top:10px"><input type="checkbox" data-mskeluar ${I.keluar?"checked":""}> <span>Tandai <b>${pl.hilang.length.toLocaleString("id-ID")}</b> karyawan aktif yang tidak ada di file ini sebagai <b>sudah keluar</b></span></label>`:""}
-    <p class="hint" style="margin:10px 0 0">Karyawan dicocokkan berdasarkan NRP, lalu NIK. Kolom yang kosong di file tidak menghapus data yang sudah ada. Riwayat APD dan data lainnya tidak berubah.</p></div>${foot("Impor data")}`,
+    <div class="msmap">${MS_FIELDS.map(([k,l])=>`<label class="f"><span>${bm&&k==="bagian"?"Bagian di unit asal":l}</span>${colOpt(k)}</label>`).join("")}${bm?`<label class="f"><span>Bagian di ${esc(unitName(S.unit))} (opsional)</span><select data-msbcol><option value="">– tidak ada di file –</option>${Array.from({length:ncol},(_,c)=>`<option value="${c}" ${I.b.bcol===c?"selected":""}>${esc(String(head[c]||"Kolom "+(c+1)).slice(0,30))}${esc(sample(c))}</option>`).join("")}</select></label>`:""}</div>
+    ${bm?`<p style="margin:12px 0 8px;font-weight:600">Data diperbantukan untuk karyawan yang baru ditambahkan / diaktifkan</p><div class="grid2"><label class="f"><span>Mulai diperbantukan</span><input type="date" data-msb="mulai" value="${esc(I.b.mulai)}"></label><label class="f"><span>Sampai (opsional)</span><input type="date" data-msb="sampai" value="${esc(I.b.sampai)}"></label><label class="f full"><span>Keterangan (opsional)</span><input type="text" data-msb="ket" value="${esc(I.b.ket)}" placeholder="Misal: membantu produksi akhir tahun"></label></div>`:""}
+    <div class="msplan"><span><b>${pl.baru.length.toLocaleString("id-ID")}</b>${bm?"karyawan baru diperbantukan":"karyawan baru"}</span><span><b>${(bm?pl.ubah.length:nUbah).toLocaleString("id-ID")}</b>${bm?"sudah ada di master "+esc(unitName(lain))+", diperbarui":"data diperbarui"}</span><span><b>${pl.sama.toLocaleString("id-ID")}</b>tidak berubah</span>${pl.lewat?`<span><b>${pl.lewat}</b>baris dilewati (tanpa nama & NRP)</span>`:""}${pl.konflik.length?`<span><b>${pl.konflik.length}</b>dilewati: NRP sudah terdaftar di ${esc(unitName(S.unit))}</span>`:""}</div>
+    ${pl.konflik.length?`<p class="hint" style="margin:6px 0 0">Dilewati karena NRP-nya karyawan ${esc(unitName(S.unit))} sendiri: ${esc(pl.konflik.slice(0,8).map(v=>v.nrp+" "+(v.nama||"")).join(", "))}${pl.konflik.length>8?", …":""}.</p>`:""}
+    ${pl.hilang.length?`<label class="cb" style="margin-top:10px"><input type="checkbox" data-mskeluar ${I.keluar?"checked":""}> <span>${bm?`Tandai <b>${pl.hilang.length.toLocaleString("id-ID")}</b> karyawan yang sedang diperbantukan tetapi tidak ada di file ini sebagai <b>selesai diperbantukan</b>`:`Tandai <b>${pl.hilang.length.toLocaleString("id-ID")}</b> karyawan aktif yang tidak ada di file ini sebagai <b>sudah keluar</b>`}</span></label>`:""}
+    <p class="hint" style="margin:10px 0 0">${bm?`Karyawan dicocokkan dengan master ${esc(unitName(lain))} berdasarkan NRP, lalu NIK. Yang belum ada dibuatkan datanya di master ${esc(unitName(lain))} (unit asal), lalu ditandai diperbantukan di ${esc(unitName(S.unit))}. Kolom yang kosong di file tidak menghapus data yang sudah ada.`:"Karyawan dicocokkan berdasarkan NRP, lalu NIK. Kolom yang kosong di file tidak menghapus data yang sudah ada. Riwayat APD dan data lainnya tidak berubah."}</p></div>${foot("Impor data")}`,
    async ()=>{ const p=msPlan(), now=new Date().toISOString(); if(!p.baru.length&&!p.ubah.length&&!(I.keluar&&p.hilang.length)){ toast("Tidak ada perubahan untuk diimpor."); return; }
+     if(bm){ await msBantuApply(p,I,now); return; }
      p.baru.forEach(n=>{ const id=uidGen("k"), row=matRow(n.bagian); STORE["karyawan/"+id]=Object.assign({nama:"",nik:"",nrp:""},n,{aktif:true,wajib:row?wajibFromKeys(row):{},riwayat:[],pengembalian:null,dibuat:now,diubah:now,sumber:"impor HRIS"}); });
      p.ubah.forEach(({k,ch})=>{ const d=STORE["karyawan/"+k._id]; if(!d) return; ["kodeBagian","shift","bagian"].forEach(fl=>{ if(ch[fl]!==undefined&&String(ch[fl]||"")!==String(d[fl]||"")&&d[fl]) (d.mutasi=d.mutasi||[]).push({jenis:"grup",field:fl,tgl:todayISO(),dari:d[fl]||"",ke:ch[fl]||"",ket:"impor HRIS",oleh:S.uid||""}); }); if(ch.bagian&&ch.bagian!==d.bagian){ const row=matRow(ch.bagian); if(row) d.wajib=wajibFromKeys(row,d.wajib); } Object.assign(d,ch); if(ch.aktif){ d.tglKeluar=""; d.ketKeluar=""; } d.diubah=now; });
      if(I.keluar) p.hilang.forEach(k=>{ const d=STORE["karyawan/"+k._id]; if(!d) return; d.aktif=false; d.tglKeluar=todayISO(); d.ketKeluar="Tidak ada di data HRIS ("+I.file+")"; d.diubah=now; });
@@ -3210,6 +3282,9 @@ document.addEventListener("change",ev=>{ const el=ev.target;
   if(el.dataset&&el.dataset.mshead!=null&&S.msImp){ S.msImp.hi=+el.value; S.msImp.map=msGuess(S.msImp.sheets[S.msImp.si].rows,S.msImp.hi).map; dlgMsImport(); return; }
   if(el.dataset&&el.dataset.mssheet!=null&&S.msImp){ S.msImp.si=+el.value; Object.assign(S.msImp,msGuess(S.msImp.sheets[S.msImp.si].rows)); dlgMsImport(); return; }
   if(el.dataset&&el.dataset.mskeluar!=null&&S.msImp){ S.msImp.keluar=el.checked; return; }
+  if(el.dataset&&el.dataset.msbcol!=null&&S.msImp){ S.msImp.b.bcol=el.value===""?null:+el.value; dlgMsImport(); return; }
+  if(el.dataset&&el.dataset.msb&&S.msImp){ S.msImp.b[el.dataset.msb]=el.value.trim(); return; }
+  if(el.id==="bantuImport"&&el.files[0]){ const f=el.files[0]; el.value=""; msImportFile(f,"bantu"); return; }
   if(el.id==="msImport"&&el.files[0]){ const f=el.files[0]; el.value=""; msImportFile(f); return; }
   const m={msBag:"bag",msSt:"st",msKu:"ku",msAktif:"aktif"}[el.id]; if(m){ S.ms[m]=el.value; S.ms.lim=200; render(); }
 });
@@ -6104,7 +6179,7 @@ function viewBantu(){ if(S.unit==="ALL") return `<h1>Karyawan diperbantukan</h1>
     return `<tr><td><button type="button" class="linkbtn tpname" data-pfnrp="${esc(k.nrp||"")}">${esc(k.nama)}</button><div class="muted num" style="font-size:12px">NRP ${esc(k.nrp||"–")}</div></td><td>${esc(k.bagian||"–")}<div class="muted" style="font-size:12px">${esc(unitName(unitOf(k)))}</div></td><td>${esc(b.bagian||"–")}</td><td class="num">${fmt(b.mulai)}${b.sampai?" – "+fmt(b.sampai):" – sekarang"}</td><td>${on?`<span class="chip green">Aktif</span>`:`<span class="chip gray">Selesai${b.selesai?" "+fmt(b.selesai):""}</span>`}${b.ket?`<div class="muted" style="font-size:12px">${esc(b.ket)}</div>`:""}</td>
      <td>${S.canWrite&&dir==="masuk"?`<div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn small" data-bantuedit="${esc(k._id)}">Ubah</button>${on?`<button class="btn small" data-bantustop="${esc(k._id)}">Selesai</button>`:""}<button class="btn small danger" data-bantudel="${esc(k._id)}" aria-label="Hapus">✕</button></div>`:""}</td></tr>`; };
   const head=`<thead><tr><th>Nama / NRP</th><th>Bagian asal</th><th>Bagian di ${esc(unitName(S.unit))}</th><th>Periode</th><th>Status</th><th></th></tr></thead>`;
-  return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Karyawan diperbantukan</h1>${S.canWrite?`<button class="btn primary" data-act="bantu-add">+ Tambah karyawan diperbantukan</button>`:""}</div>
+  return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Karyawan diperbantukan</h1>${S.canWrite?`<div class="row" style="gap:6px"><button class="btn" data-act="bantu-import">Impor / update dari HRIS</button><input type="file" id="bantuImport" accept=".xlsx,.ods,.csv,.txt" hidden><button class="btn primary" data-act="bantu-add">+ Tambah karyawan diperbantukan</button></div>`:""}</div>
    <p class="sub">Karyawan dari ${esc(unitName(lain))} yang diperbantukan di ${esc(unitName(S.unit))}. Master datanya tetap di unit asal, tetapi NRP dan namanya bisa dicari di Track proses dan form lain di unit ini selama status Aktif.</p>
    <section class="panel" style="padding:4px 8px"><h2 style="margin:10px 6px">Diperbantukan ke ${esc(unitName(S.unit))} (${masuk.filter(k=>bantuAktif(k)).length} aktif)</h2><div class="tablewrap"><table>${head}<tbody>${masuk.map(k=>row(k,"masuk")).join("")||`<tr><td colspan="6" class="empty">Belum ada karyawan diperbantukan.</td></tr>`}</tbody></table></div></section>
    ${keluar.length?`<section class="panel" style="padding:4px 8px"><h2 style="margin:10px 6px">Karyawan ${esc(unitName(S.unit))} yang diperbantukan ke unit lain</h2><div class="tablewrap"><table>${head.replace("Bagian di "+esc(unitName(S.unit)),"Bagian tujuan")}<tbody>${keluar.map(k=>row(k,"keluar")).join("")}</tbody></table></div></section>`:""}`; }
@@ -6123,6 +6198,7 @@ function dlgBantu(id){ const lain=S.unit==="U1"?"U2":"U1", x=id?STORE["karyawan/
     L.innerHTML=r.map(k=>`<button type="button" class="pick" data-bantupick="${esc(k._id)}"><span><b>${esc(k.nama)}</b> <span class="muted">${esc(k.jabatan||"")}</span></span><span class="muted">${esc(k.nrp||"")} · ${esc(k.bagian||"")}</span></button>`).join("")||`<div class="muted" style="padding:8px">Tidak ditemukan di ${esc(unitName(lain))}.</div>`; L.hidden=false; }); setTimeout(()=>q.focus(),50); } }
 document.addEventListener("click",ev=>{ const t=ev.target;
   if(t.closest('[data-act="bantu-add"]')){ dlgBantu(null); return; }
+  if(t.closest('[data-act="bantu-import"]')){ const i=$("#bantuImport"); if(i) i.click(); return; }
   const p=t.closest("[data-bantupick]"); if(p){ const k=STORE["karyawan/"+p.dataset.bantupick]; const f=$("#dlg form"); f.id.value=p.dataset.bantupick; $("#bantuSel").innerHTML=`Dipilih: <b>${esc(k.nama)}</b> · NRP ${esc(k.nrp||"")} · ${esc(k.bagian||"")}`; $("#bantuL").hidden=true; $("#bantuQ").value=k.nama; if(f.bagian&&!f.bagian.value) f.bagian.value=k.bagian||""; return; }
   const e=t.closest("[data-bantuedit]"); if(e){ dlgBantu(e.dataset.bantuedit); return; }
   const s=t.closest("[data-bantustop]"); if(s){ const k=STORE["karyawan/"+s.dataset.bantustop]; openDlg(`<header><h2>Selesai diperbantukan?</h2></header><div class="body"><p style="margin:0 0 8px">${esc(k.nama)} kembali ke ${esc(unitName(unitOf(k)))}. NRP-nya tidak lagi muncul di pencarian ${esc(unitName(S.unit))}; riwayat proses selama diperbantukan tetap tersimpan.</p><label class="f"><span>Tanggal selesai</span><input type="date" name="tgl" value="${todayISO()}"></label></div>${foot("Selesai")}`, async f=>{ k.bantu.aktif=false; k.bantu.selesai=f.tgl.value||todayISO(); (k.mutasi=k.mutasi||[]).push({jenis:"bantu",tgl:k.bantu.selesai,dari:k.bantu.unit,ke:unitOf(k),ket:"Selesai diperbantukan",oleh:(typeof akMyName==="function"?akMyName():S.uid)||""}); k.diubah=new Date().toISOString(); await persist(); notify(); render(); }); return; }
@@ -6396,7 +6472,7 @@ function dlgProfil(kOrNrp){ const k=typeof kOrNrp==="string"?kByNrp(kOrNrp):kOrN
     <div class="tpnums"><span><b>${tp.length}</b>total proses</span><span><b>${tpY.length}</b>tahun ${y}</span><span><b>${cntY.M||0}</b>mangkir ${y}</span><span><b>${sp.length}</b>SP tercatat</span></div>
     ${Object.keys(cnt).length?`<p style="margin:8px 0 0;font-size:13px">${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<span class="tpk" title="${esc(tpLabel(c))}">${esc(c)}</span> ${esc(tpLabel(c)||c)}: <b>${n}</b>${cntY[c]?` <span class="muted">(${y}: ${cntY[c]})</span>`:""}`).join(" · ")}</p>`:""}
     ${sp.length?`<div style="margin-top:8px">${sp.slice(0,5).map(r=>`<div style="font-size:13px">${spChip(r)} ${fmt(r.tgl)}${r.spKet?" – "+esc(r.spKet):""}</div>`).join("")}</div>`:""}
-    ${tp.length?`<div class="tablewrap" style="margin-top:8px;max-height:260px;overflow:auto"><table class="pftab"><thead><tr><th>Tanggal</th><th>Absen</th><th>Alasan</th><th>Kode</th><th>SP</th><th>HRIS</th></tr></thead><tbody>${tp.slice(0,60).map(r=>`<tr><td class="num">${fmt(r.tgl)}</td><td class="num">${tpAbsen(r)||"–"}</td><td>${esc(r.alasan||"")}${r.catatan?`<div class="muted" style="font-size:12px">${esc(r.catatan)}</div>`:""}</td><td>${tpKodeChips(r)}</td><td>${spChip(r)}</td><td>${r.hris?"✓":"–"}</td></tr>`).join("")}</tbody></table></div>${tp.length>60?`<p class="hint">Menampilkan 60 dari ${tp.length} proses.</p>`:""}`:`<p class="muted" style="margin:6px 0 0">${STORE["pengaturan/track"]||tpList().length?"Belum ada proses tercatat.":"Data Track proses tidak tersedia di perangkat ini."}</p>`}</section>
+    ${tp.length?`<div class="tablewrap" style="margin-top:8px;max-height:260px;overflow:auto"><table class="pftab"><thead><tr><th>Tanggal</th><th>Absen</th><th>Alasan</th><th>Kode</th><th>SP</th><th>HRIS</th></tr></thead><tbody>${tp.slice(0,60).map(r=>`<tr><td class="num">${fmt(r.tgl)}</td><td class="num">${tpAbsen(r)||"–"}</td><td>${esc(r.alasan||"")}${r.catatan?`<div class="muted" style="font-size:12px">${esc(r.catatan)}</div>`:""}</td><td>${tpKodeChips(r)}${tpHariLines(r)}</td><td>${spChip(r)}</td><td>${r.hris?"✓":"–"}</td></tr>`).join("")}</tbody></table></div>${tp.length>60?`<p class="hint">Menampilkan 60 dari ${tp.length} proses.</p>`:""}`:`<p class="muted" style="margin:6px 0 0">${STORE["pengaturan/track"]||tpList().length?"Belum ada proses tercatat.":"Data Track proses tidak tersedia di perangkat ini."}</p>`}</section>
    ${mutasiHtml(k)}<section class="pfsec"><h3>Lainnya</h3><p style="margin:0;font-size:13.5px">Kartu APD: ${rw.length?`${rw.length} catatan, terakhir ${fmt(lastApd.tgl)} (${esc(lastApd.apd||lastApd.jenis||"")})`:"belum ada catatan"}<br>Kecelakaan kerja: ${inc.length?inc.map(c=>`${fmt(c.tglKej)} ${esc(KAT.filter(([q])=>c.kat&&c.kat[q]).map(z=>z[1]).join("/"))}`).join("; "):"tidak ada"}</p></section>`;
   openDlg(`<header><h2>Profil karyawan</h2></header><div class="body pfbody">${isi}</div><footer class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap"><div class="row" style="gap:6px">${k&&S.canWrite?`<button type="button" class="btn" data-pfedit="${esc(k._id)}">Ubah data karyawan</button><button type="button" class="btn" data-mutunit="${esc(k._id)}">Mutasi unit</button>`:""}${k?`<button type="button" class="btn" data-open="${esc(k._id)}">Kartu APD</button>`:""}${tp.length?`<button type="button" class="btn" data-act="tp-person" data-nrp="${esc(nrp)}">Buka di Track proses</button>`:""}</div><button class="btn primary" value="cancel">Tutup</button></footer>`, async ()=>{}); }
 document.addEventListener("click",ev=>{ const t=ev.target;
