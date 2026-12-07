@@ -541,7 +541,7 @@ body.hprole nav.side [data-navg="track"],body.hprole nav.side .navgrp[data-navg=
 .kleg.red{color:var(--red);font-weight:700}.kleg.cuti{color:var(--amber);font-weight:700}.kalbot{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}.kalbot .panel{margin:0}
 .kdev{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px}.kdjad{border-collapse:collapse;width:100%;font-size:14px}.kdjad th{text-align:left;color:var(--muted);font-weight:600;width:90px;padding:4px 0}.kdjad td{padding:4px 8px 4px 0}
 .lblist{display:flex;flex-direction:column}.lbrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.lbrow .lbt{flex:1;min-width:140px}.lbrow.done .lbt{color:var(--muted);text-decoration:line-through}.lbadd,.lbedit{border:0;padding-top:10px}.lbadd input[name=teks],.lbedit input[name=teks]{flex:1;min-width:180px}.lbadd input[type=time],.lbedit input[type=time]{width:110px}
-.kaltb select{width:auto}.lbrow input,.lbrow select{width:auto;margin:0}.lbrow input[type=checkbox]{width:18px;height:18px}
+.kaltb select{width:auto}.jdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 12px;padding:4px 0}.jdgrow td{background:color-mix(in srgb,var(--line) 18%,transparent)}.jdbag select{min-width:170px}.lbrow input,.lbrow select{width:auto;margin:0}.lbrow input[type=checkbox]{width:18px;height:18px}
 .lbtab{width:100%;border-collapse:collapse;font-size:14px}.lbtab td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}.kalbi{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 14px;font-size:13px;max-height:320px;overflow:auto}
 @media (max-width:900px){.kalbot{grid-template-columns:1fr}}
 @media (max-width:640px){.kc{min-height:64px;padding:4px}.kc .ke,.kc .klb span,.kbul{display:none}.kc .kg{font-size:10px;gap:0 4px}.kc .kg span:nth-child(-n+3){display:none}.kh div{padding:6px 2px;font-size:11px}.kc .klb::before{content:"•";color:var(--focus);font-size:16px;line-height:1}.kc.has .ke{display:none}}
@@ -850,7 +850,10 @@ nav.side .navk3 .navgrp{font-size:14px;padding:7px 10px;opacity:.85}nav.side .na
      <a class="nsub" href="#master" data-nav="master">Daftar karyawan</a>
      <a class="nsub" href="#master-rekap" data-nav="master-rekap">Rekap per bagian</a>
      <a class="nsub" href="#bantu" data-nav="bantu">Karyawan diperbantukan</a>
-     <a class="nsub" href="#kalender" data-nav="kalender">Kalender & logbook</a></div>
+     <a class="nsub" href="#jadwal" data-nav="jadwal">Jadwal kerja bagian & grup</a></div>
+    <button type="button" class="navgrp" data-navg="kal" aria-expanded="false" aria-controls="ng-kal">Kalender & logbook</button>
+    <div class="navsub" id="ng-kal" data-navgs="kal" hidden>
+     <a class="nsub" href="#kalender" data-nav="kalender">Kalender bulanan</a></div>
     <button type="button" class="navgrp" data-navg="track" aria-expanded="false" aria-controls="ng-track">Track proses</button>
     <div class="navsub" id="ng-track" data-navgs="track" hidden>
      <a class="nsub" href="#track" data-nav="track">Input proses</a>
@@ -1048,13 +1051,14 @@ function writeErr(e){
 function readRoute(){
   const h=(location.hash||"").replace(/^#/,"");
   if(["k-","inv-","box-","itm-","cek-","prt-","lap-","hira-","bagi-","p2k3-e-","p2k3-r-","ptr-","ptrv-","p2k3-n-","p2k3-nv-"].some(p=>h.startsWith(p))) return h;
-  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","apar","apar-cek","apar-lap","apar-pic","lgd","patroli","ptrsk","ptrck","ptrckf","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","kalender","pet","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
+  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","apar","apar-cek","apar-lap","apar-pic","lgd","patroli","ptrsk","ptrck","ptrckf","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","kalender","pet","jadwal","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
 }
 window.addEventListener("hashchange",()=>{S.route=readRoute(); render(); window.scrollTo(0,0);});
 function go(r){ if(location.hash!=="#"+r) location.hash=r; else {S.route=r; render();} }
 
 // ---------- render ----------
-function render(){
+function render(){ renderMain(); S._jdPrev=S.route; }
+function renderMain(){
   document.querySelectorAll("[data-nav]").forEach(a=>{
     const on = a.dataset.nav===S.route || (a.dataset.nav==="karyawan" && S.route.startsWith("k-")) || (a.dataset.nav==="investigasi" && S.route.startsWith("inv-")) || (a.dataset.nav==="p3k" && /^(box|cek|prt)-/.test(S.route)) || (a.dataset.nav==="p3k-item" && S.route.startsWith("itm-"));
     if(on||(a.dataset.nav==="patroli"&&(/^ptrv?-/.test(S.route)||S.route==="ptrsk"||S.route==="ptrck"||S.route==="ptrckf"))||(a.dataset.nav==="p2k3"&&/^p2k3-[er]-/.test(S.route))||(a.dataset.nav==="p2k3-rapat"&&/^p2k3-nv?-/.test(S.route))||(a.dataset.nav==="bagi"&&S.route.startsWith("bagi-"))||(a.dataset.nav==="lapangan"&&S.route.startsWith("lap-"))||(a.dataset.nav==="hira"&&S.route.startsWith("hira-")&&S.route!=="hira-rekap")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
@@ -1090,6 +1094,7 @@ function render(){
   else if(S.route==="lgd") m.innerHTML=ro+viewLgd();
   else if(S.route==="kalender") m.innerHTML=ro+viewKalender();
   else if(S.route==="pet") m.innerHTML=ro+viewPetugas();
+  else if(S.route==="jadwal"){ if(S._jdPrev!=="jadwal") S.pet.jd=null; m.innerHTML=ro+viewJadwal(); }
   else if(S.route==="patroli") m.innerHTML=ro+viewPatroli();
   else if(S.route==="ptrsk") m.innerHTML=ro+viewPtrSk();
   else if(S.route==="ptrck") m.innerHTML=ro+viewPtrCk();
@@ -1137,7 +1142,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V12.9 · 05/12/2026 (Kalender & logbook dengan jadwal grup dan hari besar; menu Petugas P3K)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.0 · 07/12/2026 (jadwal kerja per bagian, grup & karyawan; menu Kalender & logbook tersendiri)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -1237,7 +1242,7 @@ function viewKaryawan(route){
   <div class="row">${S.canWrite&&k.aktif!==false?`<button class="btn primary" data-act="add-r">Catat penerimaan APD</button>`:""}<button class="btn" data-act="export-one">Ekspor CSV</button></div></div>
   <div class="cols"><div>
    <section class="panel"><div class="row" style="justify-content:space-between"><h2>Data karyawan</h2>${S.canWrite?`<button class="btn small" data-act="edit-k">Ubah</button>`:""}</div>
-    <dl class="kv">${S.noNik?"":`<dt>NIK</dt><dd class="num">${esc(k.nik||"–")}</dd>`}<dt>NRP</dt><dd class="num">${esc(k.nrp||"–")}</dd><dt>Jabatan</dt><dd>${esc(k.jabatan||"–")}</dd><dt>Shift / group</dt><dd>${esc(k.shift||"–")}</dd><dt>Tgl. masuk kerja</dt><dd class="num">${fmt(k.tglMasuk)}</dd>
+    <dl class="kv">${S.noNik?"":`<dt>NIK</dt><dd class="num">${esc(k.nik||"–")}</dd>`}<dt>NRP</dt><dd class="num">${esc(k.nrp||"–")}</dd><dt>Jabatan</dt><dd>${esc(k.jabatan||"–")}</dd><dt>Shift / group</dt><dd>${esc(k.shift||"–")}</dd><dt>Jadwal kerja</dt><dd>${(()=>{ const o=jdOf(k), t=jdToday(k); return esc(o.txt)+` <span class="muted" style="font-size:12.5px">(${esc(o.src)})</span>`+(t?`<div class="muted" style="font-size:12.5px">Hari ini: ${esc(t)}</div>`:""); })()}</dd><dt>Tgl. masuk kerja</dt><dd class="num">${fmt(k.tglMasuk)}</dd>
     <dt>Status</dt><dd>${esc(k.status||"–")}${k.status==="Kontrak"?" s.d. "+fmt(k.kontrakAkhir):""}</dd></dl>${S.canWrite?`<button class="btn small danger" data-act="del-k" style="margin-top:14px">Hapus data karyawan</button>`:""}</section>
    <section class="panel"><div class="row" style="justify-content:space-between"><h2>APD wajib</h2>${S.canWrite?`<button class="btn small" data-act="edit-w">Ubah</button>`:""}</div><div class="wajib">${wajibHtml}</div>${(()=>{const row=matRow(k.bagian); if(row===null||k.aktif===false) return ""; if(setKey(row)===setKey(wajibKeys(k.wajib))) return `<p class="hint" style="margin:10px 0 0">Sesuai Matriks APD bagian ${esc(k.bagian)}.</p>`;
       return `<p class="hint" style="margin:10px 0 0">Berbeda dari Matriks APD bagian ${esc(k.bagian)}.${S.canWrite?` <button class="linkbtn" data-act="sync-w" style="color:var(--accent)">Samakan dengan matriks</button>`:""}</p>`;})()}
@@ -3116,7 +3121,7 @@ function viewMaster(){
   const opt=(v,l,c)=>`<option value="${esc(v)}" ${c===v?"selected":""}>${esc(l)}</option>`;
   const body=shown.map(k=>{ const s=msKontrakSisa(k);
     const st=k.aktif===false?`<span class="chip gray">Keluar${k.tglKeluar?" "+fmt(k.tglKeluar):""}</span>`:s!=null&&s<0?`<span class="chip red">Kontrak lewat ${-s} hari</span>`:s!=null&&s<=30?`<span class="chip amber">Kontrak habis ${s} hari lagi</span>`:msIncomplete(k)?`<span class="chip amber">Data belum lengkap</span>`:`<span class="chip green">Aktif</span>`;
-    return `<tr class="click" data-msopen="${esc(k._id)}" tabindex="0"><td class="num"><b>${esc(k.nrp||"–")}</b></td><td><b>${esc(k.nama)}</b>${k.jk?` <span class="muted">${esc(k.jk)}</span>`:""}${pndMark(k.nrp)}${S.unit==="ALL"?unitChip(k):""}</td><td class="num">${esc(k.kodeBagian||"–")}</td><td>${esc(k.bagian||"–")}</td><td>${esc(k.jabatan||"–")}</td><td>${esc(k.shift||"–")}</td><td>${esc(msKu(k)||"–")}</td>
+    return `<tr class="click" data-msopen="${esc(k._id)}" tabindex="0"><td class="num"><b>${esc(k.nrp||"–")}</b></td><td><b>${esc(k.nama)}</b>${k.jk?` <span class="muted">${esc(k.jk)}</span>`:""}${pndMark(k.nrp)}${S.unit==="ALL"?unitChip(k):""}</td><td class="num">${esc(k.kodeBagian||"–")}</td><td>${esc(k.bagian||"–")}</td><td>${esc(k.jabatan||"–")}</td><td>${esc(k.shift||"–")}${(()=>{ const o=jdOf(k); return o.g?`<div class="muted" style="font-size:12px;white-space:nowrap">${o.ns?"masuk "+esc(o.jam):esc(o.pola.nama)}${k.jadwal?" · khusus":""}</div>`:""; })()}</td><td>${esc(msKu(k)||"–")}</td>
      <td>${esc(k.status||"Tetap")}${k.status==="Kontrak"&&k.kontrakAkhir?`<div class="muted num" style="font-size:12.5px">s/d ${fmt(k.kontrakAkhir)}</div>`:""}</td><td class="num">${k.tglMasuk?fmt(k.tglMasuk):"–"}</td><td>${st}</td></tr>`; }).join("");
   return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Master karyawan</h1>
     <div class="row">${S.canWrite?`<button class="btn primary" data-act="ms-add">Tambah karyawan</button><button class="btn" data-act="ms-import">Impor / update dari HRIS</button><input type="file" id="msImport" accept=".xlsx,.ods,.csv,.txt" hidden>`:""}<button class="btn" data-act="ms-csv">Ekspor CSV</button></div></div>
@@ -3163,6 +3168,7 @@ function dlgMaster(k){
     <label class="f"><span>Jabatan</span><input type="text" name="jabatan" value="${esc(k.jabatan||"")}"></label>
     <label class="f"><span>Shift / group</span><input type="text" name="shift" value="${esc(k.shift||"")}"></label>
     <label class="f"><span>KU</span><input type="text" name="ku" value="${esc(k.ku||"")}" maxlength="4" placeholder="Dari kode bagian"></label>
+    <label class="f span2"><span>Jadwal kerja / jam masuk</span><select name="jadwal"><option value="">Ikuti jadwal bagian & grup${isNew?"":" — "+esc(jdOf(Object.assign({},k,{jadwal:""})).txt)}</option><optgroup label="Shift (grup A–G)">${jdGet().pola.map(x=>`<option value="p:${esc(x.id)}" ${k.jadwal==="p:"+x.id?"selected":""}>${esc(jdPolaTxt(x))}</option>`).join("")}</optgroup><optgroup label="Non-shift">${jdGet().ns.jam.map(j=>`<option value="n:${esc(j)}" ${k.jadwal==="n:"+j?"selected":""}>Non-shift masuk ${esc(j)}</option>`).join("")}</optgroup></select></label>
     <label class="f"><span>Tanggal masuk kerja</span><input type="date" name="tglMasuk" value="${esc(k.tglMasuk||"")}"></label>
     <label class="f"><span>Status karyawan</span><select name="status">${o("Tetap","Tetap",k.status||"Tetap")}${o("Kontrak","Kontrak",k.status)}</select></label>
     <label class="f"><span>Kontrak berakhir</span><input type="date" name="kontrakAkhir" value="${esc(k.kontrakAkhir||"")}"></label>
@@ -3171,7 +3177,7 @@ function dlgMaster(k){
     <label class="f"><span>Tanggal keluar</span><input type="date" name="tglKeluar" value="${esc(k.tglKeluar||"")}"></label>
     <label class="f full"><span>Keterangan keluar</span><input type="text" name="ketKeluar" value="${esc(k.ketKeluar||"")}" placeholder="Misal: resign, habis kontrak, PHK"></label>
    </div><p class="hint" style="margin:10px 0 0">Kode bagian otomatis mengisi KU, shift, dan nama bagian bila kolomnya masih kosong.${keluar||isNew?"":" Pengembalian APD karyawan yang keluar tetap dicatat dari Kartu APD."}</p>${!isNew&&S.canWrite?`<p style="margin:10px 0 0"><button type="button" class="linkbtn" data-msdel="${esc(k._id)}" style="color:var(--red)">Hapus karyawan ini dari Master</button></p>`:""}</div>${foot(isNew?"Tambah karyawan":"Simpan perubahan")}`, async f=>{
-    const v=Object.fromEntries(new FormData(f)); ["nama","nik","nrp","kodeBagian","bagian","jabatan","shift","ku","hp","ketKeluar"].forEach(x=>v[x]=String(v[x]||"").trim()); if(S.noNik) delete v.nik;
+    const v=Object.fromEntries(new FormData(f)); ["nama","nik","nrp","kodeBagian","bagian","jabatan","shift","ku","hp","ketKeluar","jadwal"].forEach(x=>v[x]=String(v[x]||"").trim()); if(S.noNik) delete v.nik;
     v.nrp=msNrp(v.nrp); v.kodeBagian=v.kodeBagian.toUpperCase();
     const kb=kbParse(v.kodeBagian); if(kb){ if(!v.ku) v.ku=kb.ku; if(!v.shift) v.shift=kbShift(kb.sh); if(!v.bagian&&deptMap()[kb.dept]) v.bagian=deptMap()[kb.dept]; }
     if(v.status!=="Kontrak") v.kontrakAkhir="";
@@ -6323,7 +6329,7 @@ const JD_SLOT=[["P1","Pagi 1"],["P2","Pagi 2"],["S1","Siang 1"],["S2","Siang 2"]
 const JD_HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"], JD_BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const JD_DEF={dur:7.5,pola:[{id:"wv",nama:"Weaving",P:"05:30",S:"14:00",M:"22:00"},{id:"pr",nama:"Processing",P:"06:30",S:"15:00",M:"23:00"}],ns:{hari:[1,2,3,4,5,6],jam:["08:00","08:30","09:00","10:00"]},
   rot:[["G","A","B","C","D","E","F"],["F","G","A","B","C","D","E"],["E","F","G","A","B","C","D"],["D","E","F","G","A","B","C"],["C","D","E","F","G","A","B"],["B","C","D","E","F","G","A"],["A","B","C","D","E","F","G"]]};
-function jdGet(){ const s=STORE["pengaturan/jadwal"]||{}; return {dur:s.dur!=null?+s.dur:JD_DEF.dur,pola:(s.pola&&s.pola.length?s.pola:JD_DEF.pola),ns:Object.assign({},JD_DEF.ns,s.ns||{}),rot:(s.rot&&s.rot.length===7?s.rot:JD_DEF.rot)}; }
+function jdGet(){ const s=STORE["pengaturan/jadwal"]||{}; return {dur:s.dur!=null?+s.dur:JD_DEF.dur,pola:(s.pola&&s.pola.length?s.pola:JD_DEF.pola),ns:Object.assign({},JD_DEF.ns,s.ns||{}),rot:(s.rot&&s.rot.length===7?s.rot:JD_DEF.rot),bag:s.bag||{}}; }
 function jdDow(iso){ return new Date(iso+"T00:00:00").getDay(); }
 function jdDay(iso){ const r=jdGet().rot[jdDow(iso)]||[]; return {P:[r[0],r[1]],S:[r[2],r[3]],M:[r[4],r[5]],L:r[6]}; }
 function jdMin(t){ const m=String(t||"").match(/^(\d{1,2}):(\d{2})$/); return m?(+m[1])*60+(+m[2]):null; }
@@ -6379,7 +6385,8 @@ function viewKalender(){ if(!S.loaded) return `<p class="muted">Memuat data…</
   return `<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="margin:0">Kalender & logbook</h1>
     <div class="row kaltb" style="gap:6px;flex-wrap:wrap"><button class="btn" data-act="kal-nav" data-d="-1" aria-label="Bulan sebelumnya">‹</button>
      <select id="kalBln" aria-label="Bulan">${JD_BLN.map((b,i)=>`<option value="${i+1}" ${i+1===mo?"selected":""}>${b}</option>`).join("")}</select><select id="kalThn" aria-label="Tahun">${yrs.map(v=>`<option ${v===y?"selected":""}>${v}</option>`).join("")}</select>
-     <button class="btn" data-act="kal-nav" data-d="1" aria-label="Bulan berikutnya">›</button><button class="btn" data-act="kal-today">Hari ini</button></div></div>
+     <button class="btn" data-act="kal-nav" data-d="1" aria-label="Bulan berikutnya">›</button><button class="btn" data-act="kal-today">Hari ini</button>${S.canWrite?`<button class="btn primary" data-act="kal-lb">+ Tulis logbook</button>`:""}</div></div>
+   <p class="hint" style="margin:6px 0 0">Klik tanggal untuk melihat jadwal grup dan menulis logbook di tanggal itu.</p>
    <div class="row" style="gap:18px;margin:10px 0;flex-wrap:wrap;align-items:center"><label class="cb"><input type="checkbox" id="kalGrup" ${K.grup?"checked":""}> <span>Tampilkan jadwal grup</span></label><label class="cb"><input type="checkbox" id="kalPer" ${K.per?"checked":""}> <span>Tampilkan hari besar (bukan libur)</span></label>
     <span class="hint" style="margin-left:auto">P = Pagi, S = Siang, M = Malam, L = Libur grup · <span class="kleg red">merah</span> libur nasional/Minggu · <span class="kleg cuti">kuning</span> cuti bersama</span></div>
    <div class="kal"><div class="kh">${JD_HARI.map((h,i)=>`<div class="${i===0?"red":""}">${h}</div>`).join("")}</div><div class="kgrid">${cells.map(cell).join("")}</div></div>
@@ -6412,6 +6419,7 @@ document.addEventListener("click",async ev=>{ const t=ev.target; if(!t.closest) 
   const b=t.closest("[data-act]"); if(!b) return; const a=b.dataset.act;
   if(a==="kal-nav"){ const [yy,mm]=S.kal.ym.split("-").map(Number), d=new Date(yy,mm-1+(+b.dataset.d),1); S.kal.ym=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); render(); }
   else if(a==="kal-today"){ S.kal.sel=todayISO(); S.kal.ym=S.kal.sel.slice(0,7); render(); }
+  else if(a==="kal-lb"){ if(!S.kal.sel||!S.kal.sel.startsWith(S.kal.ym)){ S.kal.sel=todayISO().startsWith(S.kal.ym)?todayISO():S.kal.ym+"-01"; render(); } const i=document.querySelector('#lbAdd input[name=teks]'); if(i){ i.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>i.focus({preventScroll:true}),250); } }
   else if(a==="lb-edit"){ S.kal.edit=b.dataset.id; render(); }
   else if(a==="lb-cancel"){ S.kal.edit=null; render(); }
   else if(a==="lb-del"&&S.canWrite){ const x=STORE["logbook/"+b.dataset.id]; if(!x||!confirm("Hapus catatan logbook ini?\n\n"+x.teks)) return; await S.db.doc("logbook/"+b.dataset.id).delete(); toast("Catatan dihapus."); }
@@ -6429,6 +6437,46 @@ document.addEventListener("submit",async ev=>{ const f=ev.target; if(S.route!=="
   else if(f.id==="kalAdd"){ ev.preventDefault(); const nama=f.nama.value.trim(), tgl=f.tgl.value; if(!nama||!tgl) return; const sd=f.sd.value&&f.sd.value>tgl?f.sd.value:"";
     await kalSaveCfg(c=>{ c.ev.push({id:uidGen("ev"),tgl,sd,nama,jenis:f.jenis.value}); }); S.kal.sel=tgl; S.kal.ym=tgl.slice(0,7); toast("Ditambahkan ke kalender."); render(); } });
 
+// ---------- V13.0: jadwal kerja per bagian & grup, dan per karyawan ----------
+function jdPolaTxt(p){ return p?`${p.nama} (${p.P} / ${p.S} / ${p.M})`:""; }
+function jdHariTxt(h){ const n=["Min","Sen","Sel","Rab","Kam","Jum","Sab"], s=[...h].sort((a,b)=>((a+6)%7)-((b+6)%7)); return s.length===6&&!s.includes(0)?"Sen–Sab":s.map(i=>n[i]).join(", "); }
+function jdOf(k){ const J=jdGet(), g=grupLetter(k), bs=((J.bag||{})[k.bagian||""])||{}, gs=(bs.g||{})[g]||"", pf=id=>J.pola.find(x=>x.id===id)||null;
+  let src="bawaan", val="";
+  if(k.jadwal){ src="khusus karyawan"; val=k.jadwal; } else if(gs){ src="bagian & grup"; val=(g==="N"?"n:":"p:")+gs; } else if(g!=="N"&&bs.pola){ src="bagian"; val="p:"+bs.pola; } else if(g==="N"&&bs.jam){ src="bagian"; val="n:"+bs.jam; }
+  let pola=null, jam="";
+  if(val.startsWith("n:")) jam=val.slice(2); else if(val.startsWith("p:")) pola=pf(val.slice(2));
+  const ns=g==="N"||(!!jam&&!pola);
+  if(ns&&!jam) jam=J.ns.jam[0]; if(!ns&&!pola) pola=J.pola[0];
+  const txt=!g?"Grup belum diketahui":ns?`Non-shift · masuk ${jam} (${jdHariTxt(J.ns.hari)})`:`Grup ${g} · ${jdPolaTxt(pola)}`;
+  return {g,ns,pola,jam,src,txt}; }
+function jdToday(k,iso){ iso=iso||todayISO(); const J=jdGet(), o=jdOf(k), dur=Math.round(J.dur*60), lib=kalOf(iso).some(e=>e.jenis==="libur");
+  if(!o.g) return ""; if(o.ns){ if(!J.ns.hari.includes(jdDow(iso))||lib) return "Libur"; const s=jdMin(o.jam); return s==null?"Masuk":`Masuk ${jdHm(s)}–${jdHm(s+dur)}`; }
+  const d=jdDay(iso); if(d.L===o.g) return "Libur grup"; for(const [sh,l] of [["P","Pagi"],["S","Siang"],["M","Malam"]]) if(d[sh].includes(o.g)){ const s=jdMin(o.pola[sh]); return s==null?l:`${l} ${jdHm(s)}–${jdHm(s+dur)}`; } return ""; }
+function jdOptions(cur,ns,ikut){ const J=S.pet.jd||jdGet(); return `<option value="">${esc(ikut)}</option>`+(ns?J.ns.jam.map(j=>`<option value="${esc(j)}" ${cur===j?"selected":""}>Masuk ${esc(j)}</option>`).join(""):J.pola.map(p=>`<option value="${esc(p.id)}" ${cur===p.id?"selected":""}>${esc(jdPolaTxt(p))}</option>`).join("")); }
+S.jdUi=S.jdUi||{q:"",open:new Set()};
+function viewJadwal(){ if(!S.loaded) return `<p class="muted">Memuat data…</p>`; const J=S.pet.jd||(S.pet.jd=clone(jdGet())); J.bag=J.bag||{}; const w=S.canWrite?"":"disabled", U=S.jdUi, q=U.q.trim().toLowerCase();
+  const ks=[...S.list.values()].filter(k=>k.aktif!==false&&(S.unit==="ALL"||unitOf(k)===S.unit)), by=new Map();
+  ks.forEach(k=>{ const b=k.bagian||"(tanpa bagian)"; if(!by.has(b)) by.set(b,{A:0,B:0,C:0,D:0,E:0,F:0,G:0,N:0,"?":0,n:0}); const o=by.get(b); o[grupLetter(k)||"?"]++; o.n++; });
+  Object.keys(J.bag).forEach(b=>{ if(!by.has(b)) by.set(b,{A:0,B:0,C:0,D:0,E:0,F:0,G:0,N:0,"?":0,n:0}); });
+  const bags=[...by.keys()].filter(b=>!q||b.toLowerCase().includes(q)).sort((a,b)=>a.localeCompare(b,"id")), khusus=ks.filter(k=>k.jadwal);
+  const GR=["A","B","C","D","E","F","G","N"];
+  return `<div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h1 style="margin:0">Jadwal kerja bagian & grup</h1>${S.canWrite?`<div class="row" style="gap:6px"><button class="btn" data-act="jd-reset">Kembalikan bawaan</button><button class="btn primary" data-act="jd-save">Simpan jadwal</button></div>`:""}</div>
+   <p class="sub">Jam masuk karyawan diatur per bagian, bisa dibedakan per grup, dan bisa diubah per karyawan di Master karyawan. Karyawan otomatis mengikuti jadwal bagian/grupnya kecuali yang diatur khusus. Dipakai juga di Kalender dan Petugas P3K.</p>
+   ${petJadwalView()}
+   <section class="panel" style="padding:0;overflow:auto"><div class="row" style="justify-content:space-between;gap:10px;padding:12px 14px 4px;flex-wrap:wrap"><h2 style="margin:0">Jadwal per bagian</h2><input type="search" id="jdQ" value="${esc(U.q)}" placeholder="Cari bagian" style="max-width:260px" aria-label="Cari bagian"></div>
+    <table class="ptrsktbl jdbag"><thead><tr><th>Bagian</th><th>Karyawan per grup</th><th>Pola jam shift (grup A–G)</th><th>Jam masuk non-shift</th><th></th></tr></thead><tbody>
+    ${bags.map(b=>{ const o=by.get(b), s=J.bag[b]||{}, gs=s.g||{}, nG=Object.values(gs).filter(Boolean).length, op=U.open.has(b);
+      return `<tr><td><b>${esc(b)}</b><div class="muted" style="font-size:12px">${o.n} karyawan</div></td><td style="font-size:12.5px">${GR.filter(g=>o[g]).map(g=>`${g==="N"?"NS":g} ${o[g]}`).join(" · ")||"–"}${o["?"]?` · <span class="muted">? ${o["?"]}</span>`:""}</td>
+       <td><select data-jdb="${esc(b)}|pola" ${w}>${jdOptions(s.pola||"",false,"Bawaan ("+J.pola[0].nama+")")}</select></td><td><select data-jdb="${esc(b)}|jam" ${w}>${jdOptions(s.jam||"",true,"Bawaan ("+J.ns.jam[0]+")")}</select></td>
+       <td style="white-space:nowrap"><button class="btn small" data-act="jd-bopen" data-b="${esc(b)}" aria-expanded="${op}">${op?"Tutup":"Per grup"}${nG?` (${nG})`:""}</button></td></tr>
+       ${op?`<tr class="jdgrow"><td colspan="5"><div class="jdg">${GR.map(g=>`<label class="f"><span>${g==="N"?"Non-shift":"Grup "+g} <span class="muted" style="font-weight:400">(${o[g]} org)</span></span><select data-jdg="${esc(b)}|${g}" ${w}>${jdOptions(gs[g]||"",g==="N","Ikut bagian")}</select></label>`).join("")}</div></td></tr>`:""}`; }).join("")||`<tr><td colspan="5" class="empty">Tidak ada bagian.</td></tr>`}</tbody></table></section>
+   <section class="panel"><h2>Karyawan dengan jadwal khusus <span class="muted" style="font-weight:400">(${khusus.length})</span></h2>
+    ${khusus.length?`<div class="tablewrap"><table class="ptrsktbl"><tbody>${khusus.slice(0,200).map(k=>`<tr class="click" data-msopen="${esc(k._id)}" tabindex="0"><td class="num">${esc(k.nrp||"")}</td><td><b>${esc(k.nama)}</b></td><td>${esc(k.bagian||"")}</td><td>${esc(jdOf(k).txt)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted" style="margin:0">Belum ada. Jadwal khusus diatur lewat data karyawan di Master karyawan, kolom <b>Jadwal kerja / jam masuk</b>.</p>`}</section>`; }
+document.addEventListener("change",ev=>{ const el=ev.target; if(!el.dataset) return; const J=S.pet.jd; if(!J) return; J.bag=J.bag||{};
+  if(el.dataset.jdb){ const i=el.dataset.jdb.lastIndexOf("|"), b=el.dataset.jdb.slice(0,i), f=el.dataset.jdb.slice(i+1); J.bag[b]=Object.assign({},J.bag[b]||{},{[f]:el.value}); }
+  else if(el.dataset.jdg){ const i=el.dataset.jdg.lastIndexOf("|"), b=el.dataset.jdg.slice(0,i), g=el.dataset.jdg.slice(i+1); const s=J.bag[b]=Object.assign({},J.bag[b]||{}); s.g=Object.assign({},s.g||{},{[g]:el.value}); } });
+document.addEventListener("input",ev=>{ if(ev.target.id==="jdQ"){ S.jdUi.q=ev.target.value; clearTimeout(S._jdq); S._jdq=setTimeout(()=>{ render(); const i=$("#jdQ"); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } },250); } });
+document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act="jd-bopen"]'); if(!b) return; const k=b.dataset.b; if(S.jdUi.open.has(k)) S.jdUi.open.delete(k); else S.jdUi.open.add(k); render(); });
 // ---------- Petugas P3K ----------
 S.pet=S.pet||{tab:"cukup",tgl:todayISO(),jd:null};
 function petCfg(){ const s=STORE["pengaturan/p3kpet"]||{}; return {bahaya:s.bahaya||"tinggi",rasio:s.rasio?+s.rasio:(s.bahaya==="rendah"?150:100)}; }
@@ -6438,34 +6486,35 @@ function petNeed(w){ const c=petCfg(); return w>0?Math.max(1,Math.ceil(w/c.rasio
 function petShiftOn(iso,shift){ const J=jdGet(), g=jdDay(iso), dow=jdDow(iso), lib=kalOf(iso).some(e=>e.jenis==="libur"), P=petList(), W=petPekerja();
   const grp=g[shift]||[], petS=P.filter(p=>grp.includes(p.grup)), nsOn=shift==="P"&&J.ns.hari.includes(dow)&&!lib, petN=nsOn?P.filter(p=>p.grup==="N"):[];
   const w=grp.reduce((s,x)=>s+(W[x]||0),0)+(nsOn?W.N:0); return {grp,pet:petS.concat(petN),w,need:petNeed(w),nsOn}; }
-function petWin(p,iso){ const J=jdGet(), dur=Math.round(J.dur*60), out=[]; if(p.grup==="N"){ const dow=jdDow(iso), lib=kalOf(iso).some(e=>e.jenis==="libur"), s=jdMin(p.jamNon||J.ns.jam[0]); if(J.ns.hari.includes(dow)&&!lib&&s!=null) out.push([s,s+dur]); return out; }
-  const pola=J.pola.find(x=>x.id===p.pola)||J.pola[0], add=(d,off)=>{ const g=jdDay(d); ["P","S","M"].forEach(sh=>{ if(g[sh].includes(p.grup)){ const s=jdMin(pola[sh]); if(s!=null) out.push([s+off,s+off+dur]); } }); };
+function petSched(p){ const J=jdGet(), k=p.nrp?kByNrp(p.nrp):null, o=k?jdOf(k):null; return {pola:(p.pola&&J.pola.find(x=>x.id===p.pola))||(o&&o.pola)||J.pola[0],jam:p.jamNon||(o&&o.jam)||J.ns.jam[0]}; }
+function petWin(p,iso){ const J=jdGet(), dur=Math.round(J.dur*60), out=[], sc=petSched(p); if(p.grup==="N"){ const dow=jdDow(iso), lib=kalOf(iso).some(e=>e.jenis==="libur"), s=jdMin(sc.jam); if(J.ns.hari.includes(dow)&&!lib&&s!=null) out.push([s,s+dur]); return out; }
+  const pola=sc.pola, add=(d,off)=>{ const g=jdDay(d); ["P","S","M"].forEach(sh=>{ if(g[sh].includes(p.grup)){ const s=jdMin(pola[sh]); if(s!=null) out.push([s+off,s+off+dur]); } }); };
   add(iso,0); add(addDays(iso,-1),-1440); return out.map(([a,b])=>[Math.max(0,a),Math.min(1440,b)]).filter(([a,b])=>b>a); }
 function viewPetugas(){ if(!S.loaded) return `<p class="muted">Memuat data…</p>`; const tab=S.pet.tab;
   return `<div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h1 style="margin:0">Petugas P3K</h1>${S.canWrite&&tab==="data"?`<button class="btn primary" data-act="pet-add">+ Tambah petugas</button>`:""}</div>
    <p class="sub">Daftar petugas P3K, jam kerja per grup, dan kecukupan petugas di setiap shift (Permenakertrans No. PER.15/MEN/VIII/2008).</p>
-   <div class="lkchips" style="margin-bottom:12px">${[["cukup","Kecukupan per shift"],["data","Daftar petugas ("+petList().length+")"],["jadwal","Jam kerja & jadwal grup"]].map(([k,l])=>`<button class="lkchip" data-pettab="${k}" aria-pressed="${tab===k}">${l}</button>`).join("")}</div>
-   ${tab==="data"?petDataView():tab==="jadwal"?petJadwalView():petCukupView()}`; }
+   <div class="lkchips" style="margin-bottom:12px;align-items:center">${[["cukup","Kecukupan per shift"],["data","Daftar petugas ("+petList().length+")"]].map(([k,l])=>`<button class="lkchip" data-pettab="${k}" aria-pressed="${tab===k}">${l}</button>`).join("")}<button class="linkbtn" data-go="jadwal" style="margin-left:8px">Jam kerja & jadwal grup ›</button></div>
+   ${tab==="data"?petDataView():petCukupView()}`; }
 function petDataView(){ const P=petList(), J=jdGet(); if(!P.length) return `<div class="panel empty">Belum ada petugas P3K.${S.canWrite?` Klik <b>+ Tambah petugas</b>.`:""}</div>`;
-  const jam=p=>p.grup==="N"?`Non-shift · masuk ${esc(p.jamNon||J.ns.jam[0])}`:`Grup ${esc(p.grup||"?")} · pola ${esc((J.pola.find(x=>x.id===p.pola)||J.pola[0]).nama)}`;
+  const jam=p=>{ const sc=petSched(p), ik=p.grup==="N"?!p.jamNon:!p.pola; return (p.grup==="N"?`Non-shift · masuk ${esc(sc.jam)}`:`Grup ${esc(p.grup||"?")} · ${esc(sc.pola.nama)} ${esc(sc.pola.P)}/${esc(sc.pola.S)}/${esc(sc.pola.M)}`)+(ik?`<div class="muted" style="font-size:12px">ikut jadwal Master karyawan</div>`:""); };
   const exp=p=>{ if(!p.berlaku) return ""; const s=Math.round((new Date(p.berlaku)-new Date(todayISO()))/864e5); return s<0?`<span class="chip red">Lewat ${fmt(p.berlaku)}</span>`:s<=60?`<span class="chip amber">s/d ${fmt(p.berlaku)}</span>`:`<span class="muted">s/d ${fmt(p.berlaku)}</span>`; };
   return `<section class="panel" style="padding:0;overflow:auto"><table class="ptrsktbl"><thead><tr><th>#</th><th>Nama</th><th>Bagian</th><th>Grup / jam kerja</th><th>Area tugas</th><th>Sertifikat / lisensi</th><th>No. HP</th><th></th></tr></thead><tbody>
    ${P.map((p,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(p.nama||"")}</b><div class="muted" style="font-size:12.5px">NRP ${esc(p.nrp||"–")}</div></td><td>${esc(p.bagian||"–")}</td><td>${jam(p)}</td><td>${esc(p.area||"–")}</td><td>${esc(p.lisensi||"–")} ${exp(p)}</td><td>${esc(p.hp||"–")}</td>
     <td style="white-space:nowrap">${S.canWrite?`<button class="btn small" data-act="pet-edit" data-id="${esc(p.id)}">Ubah</button> <button class="btn small danger" data-act="pet-del" data-id="${esc(p.id)}" aria-label="Hapus">✕</button>`:""}</td></tr>${p.ket?`<tr><td></td><td colspan="7" class="muted" style="font-size:12.5px;padding-top:0">${esc(p.ket)}</td></tr>`:""}`).join("")}</tbody></table></section>`; }
-function dlgPetP3k(id){ const p=id?Object.assign({},STORE["petugas/"+id]):{jenis:"P3K",grup:"",pola:jdGet().pola[0].id}, J=jdGet(), ks=[...S.list.values()].filter(k=>k.aktif!==false);
+function dlgPetP3k(id){ const p=id?Object.assign({},STORE["petugas/"+id]):{jenis:"P3K",grup:"",pola:"",jamNon:""}, J=jdGet(), ks=[...S.list.values()].filter(k=>k.aktif!==false);
   openDlg(`<header><h2>${id?"Ubah":"Tambah"} petugas P3K</h2></header><div class="body"><div class="grid2">
     <label class="f"><span>NRP</span><input name="nrp" list="petNrpDL" value="${esc(p.nrp||"")}" placeholder="Ketik NRP atau nama"><datalist id="petNrpDL">${ks.slice(0,3000).map(k=>`<option value="${esc(k.nrp||"")}">${esc(k.nama||"")}</option>`).join("")}</datalist></label>
     <label class="f"><span>Nama</span><input name="nama" required value="${esc(p.nama||"")}"></label>
     <label class="f"><span>Bagian</span><input name="bagian" value="${esc(p.bagian||"")}"></label>
     <label class="f"><span>Grup</span><select name="grup">${["A","B","C","D","E","F","G"].map(g=>`<option value="${g}" ${p.grup===g?"selected":""}>Grup ${g}</option>`).join("")}<option value="N" ${p.grup==="N"?"selected":""}>Non-shift</option></select></label>
-    <label class="f"><span>Pola jam shift <span class="muted" style="font-weight:400">(untuk grup A–G)</span></span><select name="pola">${J.pola.map(x=>`<option value="${esc(x.id)}" ${p.pola===x.id?"selected":""}>${esc(x.nama)} (${esc(x.P)} / ${esc(x.S)} / ${esc(x.M)})</option>`).join("")}</select></label>
-    <label class="f"><span>Jam masuk <span class="muted" style="font-weight:400">(untuk non-shift)</span></span><select name="jamNon">${J.ns.jam.map(j=>`<option ${p.jamNon===j?"selected":""}>${esc(j)}</option>`).join("")}</select></label>
+    <label class="f"><span>Pola jam shift <span class="muted" style="font-weight:400">(untuk grup A–G)</span></span><select name="pola"><option value="">Ikuti jadwal di Master karyawan</option>${J.pola.map(x=>`<option value="${esc(x.id)}" ${p.pola===x.id?"selected":""}>${esc(x.nama)} (${esc(x.P)} / ${esc(x.S)} / ${esc(x.M)})</option>`).join("")}</select></label>
+    <label class="f"><span>Jam masuk <span class="muted" style="font-weight:400">(untuk non-shift)</span></span><select name="jamNon"><option value="">Ikuti jadwal di Master karyawan</option>${J.ns.jam.map(j=>`<option ${p.jamNon===j?"selected":""}>${esc(j)}</option>`).join("")}</select></label>
     <label class="f"><span>Area / lokasi tugas</span><input name="area" value="${esc(p.area||"")}" placeholder="Misal: Gedung II lantai 1, Weaving"></label>
     <label class="f"><span>No. HP</span><input name="hp" value="${esc(p.hp||"")}"></label>
     <label class="f"><span>No. sertifikat / lisensi P3K</span><input name="lisensi" value="${esc(p.lisensi||"")}"></label>
     <label class="f"><span>Berlaku sampai</span><input type="date" name="berlaku" value="${esc(p.berlaku||"")}"></label>
     <label class="f full"><span>Keterangan</span><input name="ket" value="${esc(p.ket||"")}"></label></div>
-    <p class="hint">Bila NRP dipilih dari master karyawan, nama, bagian, dan grup terisi otomatis.</p></div>${foot("Simpan")}`,
+    <p class="hint">Bila NRP dipilih dari master karyawan, nama, bagian, dan grup terisi otomatis. Jam kerja mengikuti jadwal karyawan di Master karyawan, kecuali dipilih lain di sini.</p></div>${foot("Simpan")}`,
    async f=>{ const now=new Date().toISOString(), nid=id||uidGen("pt"), old=id?STORE["petugas/"+id]:null;
      const d=Object.assign({},old||{},{jenis:"P3K",nrp:f.nrp.value.trim(),nama:f.nama.value.trim(),bagian:f.bagian.value.trim(),grup:f.grup.value,pola:f.pola.value,jamNon:f.jamNon.value,area:f.area.value.trim(),hp:f.hp.value.trim(),lisensi:f.lisensi.value.trim(),berlaku:f.berlaku.value,ket:f.ket.value.trim(),diubah:now});
      if(!old){ d.dibuat=now; d.unit=S.unit==="ALL"?"U2":S.unit; } await S.db.doc("petugas/"+nid).set(d); toast("Petugas disimpan."); });
@@ -6500,17 +6549,17 @@ function petJadwalView(){ const J=S.pet.jd||(S.pet.jd=clone(jdGet())), w=S.canWr
     <label class="f" style="max-width:420px;margin-top:8px"><span>Pilihan jam masuk (pisahkan dengan koma)</span><input type="text" data-jd="nsjam" value="${esc(J.ns.jam.join(", "))}" ${w}></label></section>
    <section class="panel" style="padding:0;overflow:auto"><h2 style="margin:12px 14px 4px">Jadwal perputaran grup</h2><table class="ptrsktbl jdrot"><thead><tr><th>Hari</th>${JD_SLOT.map(([,l])=>`<th>${l}</th>`).join("")}</tr></thead><tbody>
     ${J.rot.map((r,d)=>`<tr><td><b>${JD_HARI[d]}</b></td>${JD_SLOT.map((_,c)=>`<td><select data-jdr="${d}|${c}" ${w}>${"ABCDEFG".split("").map(g=>`<option ${r[c]===g?"selected":""}>${g}</option>`).join("")}</select></td>`).join("")}</tr>`).join("")}</tbody></table>
-    <p class="hint" style="margin:8px 14px 12px">Jadwal ini juga dipakai di menu Kalender.</p></section>
-   ${S.canWrite?`<div class="row" style="gap:6px;justify-content:flex-end"><button class="btn" data-act="jd-reset">Kembalikan bawaan</button><button class="btn primary" data-act="jd-save">Simpan jam kerja & jadwal</button></div>`:""}`; }
+    <p class="hint" style="margin:8px 14px 12px">Jadwal perputaran ini juga dipakai di Kalender dan Petugas P3K.</p></section>`; }
 document.addEventListener("click",async ev=>{ const t=ev.target; if(!t.closest) return; const tb=t.closest("[data-pettab]"); if(tb){ S.pet.tab=tb.dataset.pettab; if(S.pet.tab==="jadwal") S.pet.jd=null; render(); return; }
   const b=t.closest("[data-act]"); if(!b) return; const a=b.dataset.act;
   if(a==="pet-add"&&S.canWrite) dlgPetP3k(null); else if(a==="pet-edit"&&S.canWrite) dlgPetP3k(b.dataset.id);
   else if(a==="pet-del"&&S.canWrite){ const p=STORE["petugas/"+b.dataset.id]; if(!p||!confirm("Hapus petugas "+(p.nama||"")+"?")) return; await S.db.doc("petugas/"+b.dataset.id).delete(); toast("Petugas dihapus."); }
   else if(a==="jd-padd"){ const J=S.pet.jd; J.pola.push({id:uidGen("pl"),nama:"Pola baru",P:"07:00",S:"15:00",M:"23:00"}); render(); }
   else if(a==="jd-pdel"){ S.pet.jd.pola.splice(+b.dataset.i,1); render(); }
-  else if(a==="jd-reset"){ if(!confirm("Kembalikan jam kerja dan jadwal grup ke bawaan? Perubahan baru tersimpan setelah menekan Simpan.")) return; S.pet.jd=clone(JD_DEF); render(); }
+  else if(a==="jd-reset"){ if(!confirm("Kembalikan jam kerja dan jadwal grup ke bawaan? Perubahan baru tersimpan setelah menekan Simpan.")) return; S.pet.jd=Object.assign(clone(JD_DEF),{bag:(S.pet.jd&&S.pet.jd.bag)||{}}); render(); }
   else if(a==="jd-save"&&S.canWrite){ const J=S.pet.jd; if(J.pola.some(p=>!p.nama.trim()||[p.P,p.S,p.M].some(x=>jdMin(x)==null))){ toast("Lengkapi nama dan jam setiap pola."); return; } if(!J.ns.jam.length){ toast("Isi minimal satu jam masuk non-shift."); return; }
-    STORE["pengaturan/jadwal"]=Object.assign(clone(J),{diubah:new Date().toISOString()}); await persist(); notify(); toast("Jam kerja & jadwal grup disimpan."); } });
+    const bag={}; Object.entries(J.bag||{}).forEach(([b,x])=>{ const g={}; Object.entries((x&&x.g)||{}).forEach(([k,v])=>{ if(v) g[k]=v; }); const o={}; if(x.pola) o.pola=x.pola; if(x.jam) o.jam=x.jam; if(Object.keys(g).length) o.g=g; if(Object.keys(o).length) bag[b]=o; }); J.bag=bag;
+    STORE["pengaturan/jadwal"]=Object.assign(clone(J),{diubah:new Date().toISOString()}); await persist(); notify(); toast("Jadwal kerja disimpan. Karyawan di bagian/grup terkait otomatis mengikuti."); } });
 document.addEventListener("input",ev=>{ const el=ev.target, J=S.pet.jd; if(!J||!el.dataset) return;
   if(el.dataset.jdp){ const [i,f]=el.dataset.jdp.split("|"); J.pola[+i][f]=el.value; } else if(el.dataset.jd==="dur") J.dur=+el.value||J.dur; else if(el.dataset.jd==="nsjam") J.ns.jam=el.value.split(/[,;\s]+/).map(x=>x.trim()).filter(x=>jdMin(x)!=null); });
 document.addEventListener("change",async ev=>{ const el=ev.target; if(!el.dataset) return; const J=S.pet.jd;
@@ -6520,9 +6569,9 @@ document.addEventListener("change",async ev=>{ const el=ev.target; if(!el.datase
   if((el.id==="petBahaya"||el.id==="petRasio")&&S.canWrite){ const c=Object.assign({},STORE["pengaturan/p3kpet"]||{}); if(el.id==="petBahaya"){ c.bahaya=el.value; c.rasio=el.value==="rendah"?150:100; } else c.rasio=Math.max(10,Math.min(500,Math.round(+el.value||100))); c.diubah=new Date().toISOString(); STORE["pengaturan/p3kpet"]=c; await persist(); notify(); render(); } });
 
 // ---------- urutan menu yang bisa diatur & dikunci (per perangkat) ----------
-const NAV_DEF=["ms","track","k3","pic","akses","data"], NAV_K3=["p2k3","pg","hira","apd","ptr","kk","p3k","apar","peta","pet"];
+const NAV_DEF=["ms","kal","track","k3","pic","akses","data"], NAV_K3=["p2k3","pg","hira","apd","ptr","kk","p3k","apar","peta","pet"];
 function navOrderGetK3(){ try{ const o=JSON.parse(localStorage.getItem("k3.navOrderK3")||"null"); if(Array.isArray(o)) return o.filter(k=>NAV_K3.includes(k)).concat(NAV_K3.filter(k=>!o.includes(k))); }catch(e){} return NAV_K3.slice(); }
-function navOrderGet(){ try{ const o=JSON.parse(localStorage.getItem("k3.navOrder")||"null"); if(Array.isArray(o)) return o.filter(k=>NAV_DEF.includes(k)).concat(NAV_DEF.filter(k=>!o.includes(k))); }catch(e){} return NAV_DEF.slice(); }
+function navOrderGet(){ try{ const o=JSON.parse(localStorage.getItem("k3.navOrder")||"null"); if(Array.isArray(o)){ const r=o.filter(k=>NAV_DEF.includes(k)); NAV_DEF.forEach((k,i)=>{ if(r.includes(k)) return; const pv=NAV_DEF.slice(0,i).reverse().find(x=>r.includes(x)); r.splice(pv?r.indexOf(pv)+1:0,0,k); }); return r; } }catch(e){} return NAV_DEF.slice(); }
 function navOrderApply(){ const nav=document.querySelector("nav.side"), foot=nav&&nav.querySelector(".foot"); if(!nav||!foot) return; const tools=nav.querySelector(".navtools");
   navOrderGet().forEach(k=>{ const b=nav.querySelector(`.navgrp[data-navg="${k}"]`), d=nav.querySelector(`.navsub[data-navgs="${k}"]`); if(b){ nav.insertBefore(b,tools||foot); if(d) nav.insertBefore(d,tools||foot); } });
   const kc=document.getElementById("ng-k3"); if(kc) navOrderGetK3().forEach(k=>{ const b=kc.querySelector(`.navgrp[data-navg="${k}"]`), d=kc.querySelector(`.navsub[data-navgs="${k}"]`); if(b){ kc.appendChild(b); if(d) kc.appendChild(d); } }); }
@@ -6687,7 +6736,7 @@ function dlgProfil(kOrNrp){ const k=typeof kOrNrp==="string"?kByNrp(kOrNrp):kOrN
   const rw=k&&Array.isArray(k.riwayat)?k.riwayat:[], lastApd=rw.slice().sort((a,b)=>(b.tgl||"").localeCompare(a.tgl||""))[0];
   const kon=k&&k.status==="Kontrak"&&k.kontrakAkhir?` · kontrak s/d ${fmt(k.kontrakAkhir)}`:"";
   const isi=`<div class="pfhead"><div><div class="pfname">${esc(nama)}</div><div class="muted">NRP ${esc(nrp)}${k&&k.kodeBagian?" · "+esc(k.kodeBagian):""}</div></div>${k&&k.aktif===false?`<span class="chip gray">Keluar${k.tglKeluar?" "+fmt(k.tglKeluar):""}</span>`:`<span class="chip green">Aktif</span>`}</div>
-   <dl class="kv pfkv"><dt>Bagian</dt><dd>${esc((k&&k.bagian)||(p&&p.bagian)||"–")}</dd><dt>Jabatan</dt><dd>${esc((k&&k.jabatan)||"–")}</dd><dt>Grup</dt><dd>${esc(grupShort((k&&grupOf(k))||(p&&p.grup)||"")||"–")}</dd><dt>Status</dt><dd>${esc((k&&k.status)||"Tetap")}${kon}</dd>${k&&k.tglMasuk?`<dt>Masuk kerja</dt><dd>${fmt(k.tglMasuk)}</dd>`:""}${k&&k.hp?`<dt>No. HP</dt><dd>${esc(k.hp)}</dd>`:""}</dl>
+   <dl class="kv pfkv"><dt>Bagian</dt><dd>${esc((k&&k.bagian)||(p&&p.bagian)||"–")}</dd><dt>Jabatan</dt><dd>${esc((k&&k.jabatan)||"–")}</dd><dt>Grup</dt><dd>${esc(grupShort((k&&grupOf(k))||(p&&p.grup)||"")||"–")}</dd>${k?(()=>{ const o=jdOf(k), t=jdToday(k); return o.g?`<dt>Jadwal kerja</dt><dd>${esc(o.ns?"Non-shift · masuk "+o.jam:o.pola.nama+" ("+o.pola.P+" / "+o.pola.S+" / "+o.pola.M+")")}${k.jadwal?" · khusus":""}${t?`<div class="muted" style="font-size:12.5px">Hari ini: ${esc(t)}</div>`:""}</dd>`:""; })():""}<dt>Status</dt><dd>${esc((k&&k.status)||"Tetap")}${kon}</dd>${k&&k.tglMasuk?`<dt>Masuk kerja</dt><dd>${fmt(k.tglMasuk)}</dd>`:""}${k&&k.hp?`<dt>No. HP</dt><dd>${esc(k.hp)}</dd>`:""}</dl>
    <section class="pfsec"><div class="row" style="justify-content:space-between"><h3>Penanda</h3>${S.canWrite?`<button type="button" class="btn small" data-pndadd="${esc(nrp)}">+ Tambah penanda</button>`:""}</div>
     ${items.length?items.map(x=>{ const on=x.aktif!==false&&(!x.sampai||x.sampai>=t); return `<div class="pfpnd ${on?"on":""}"><div><b>${on?"⚑ ":""}${esc(x.teks)}</b>${on?"":` <span class="chip gray">${x.aktif===false?"nonaktif":"berakhir"}</span>`}${x.ket?`<div style="font-size:13px">${esc(x.ket)}</div>`:""}<div class="muted" style="font-size:12px">${esc(x.oleh||"")}${x.dibuat?" · "+fmt(x.dibuat.slice(0,10)):""}${x.sampai?" · s/d "+fmt(x.sampai):""}</div></div>${S.canWrite?`<div class="row" style="gap:4px;flex-wrap:nowrap"><button type="button" class="btn small" data-pndedit="${esc(nrp)}|${esc(x.id)}">Ubah</button><button type="button" class="btn small danger" data-pnddel="${esc(nrp)}|${esc(x.id)}" aria-label="Hapus">✕</button></div>`:""}</div>`; }).join(""):`<p class="muted" style="margin:4px 0 0">Belum ada penanda.</p>`}</section>
    <section class="pfsec"><h3>Absensi & proses (Track proses)</h3>
