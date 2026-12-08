@@ -911,7 +911,8 @@ nav.side .navk3 .navgrp{font-size:14px;padding:7px 10px;opacity:.85}nav.side .na
      <a class="nsub" href="#apar-pic" data-nav="apar-pic">PIC APAR</a></div>
      <button type="button" class="navgrp" data-navg="peta" aria-expanded="false" aria-controls="ng-peta">Peta K3</button>
     <div class="navsub" id="ng-peta" data-navgs="peta" hidden>
-     <a class="nsub" href="#peta" data-nav="peta">Layout sarana K3</a></div>
+     <a class="nsub" href="#peta" data-nav="peta">Layout sarana K3</a>
+     <a class="nsub" href="#peta3d" data-nav="peta3d">Layout 3D</a></div>
      <button type="button" class="navgrp" data-navg="pet" aria-expanded="false" aria-controls="ng-pet">Petugas P3K</button>
     <div class="navsub" id="ng-pet" data-navgs="pet" hidden>
      <a class="nsub" href="#pet" data-nav="pet">Petugas & kecukupan</a></div>
@@ -1055,7 +1056,7 @@ function writeErr(e){
 function readRoute(){
   const h=(location.hash||"").replace(/^#/,"");
   if(["k-","inv-","box-","itm-","cek-","prt-","lap-","hira-","bagi-","p2k3-e-","p2k3-r-","ptr-","ptrv-","p2k3-n-","p2k3-nv-"].some(p=>h.startsWith(p))) return h;
-  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","apar","apar-cek","apar-lap","apar-pic","lgd","patroli","ptrsk","ptrck","ptrckf","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","kalender","pet","jadwal","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
+  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","peta3d","apar","apar-cek","apar-lap","apar-pic","lgd","patroli","ptrsk","ptrck","ptrckf","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","kalender","pet","jadwal","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
 }
 window.addEventListener("hashchange",()=>{S.route=readRoute(); render(); window.scrollTo(0,0);});
 function go(r){ if(location.hash!=="#"+r) location.hash=r; else {S.route=r; render();} }
@@ -1063,6 +1064,7 @@ function go(r){ if(location.hash!=="#"+r) location.hash=r; else {S.route=r; rend
 // ---------- render ----------
 function render(){ renderMain(); S._jdPrev=S.route; }
 function renderMain(){
+  if(S.route!=="peta3d"&&window.K3D) K3D.dispose();
   document.querySelectorAll("[data-nav]").forEach(a=>{
     const on = a.dataset.nav===S.route || (a.dataset.nav==="karyawan" && S.route.startsWith("k-")) || (a.dataset.nav==="investigasi" && S.route.startsWith("inv-")) || (a.dataset.nav==="p3k" && /^(box|cek|prt)-/.test(S.route)) || (a.dataset.nav==="p3k-item" && S.route.startsWith("itm-"));
     if(on||(a.dataset.nav==="patroli"&&(/^ptrv?-/.test(S.route)||S.route==="ptrsk"||S.route==="ptrck"||S.route==="ptrckf"))||(a.dataset.nav==="p2k3"&&/^p2k3-[er]-/.test(S.route))||(a.dataset.nav==="p2k3-rapat"&&/^p2k3-nv?-/.test(S.route))||(a.dataset.nav==="bagi"&&S.route.startsWith("bagi-"))||(a.dataset.nav==="lapangan"&&S.route.startsWith("lap-"))||(a.dataset.nav==="hira"&&S.route.startsWith("hira-")&&S.route!=="hira-rekap")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
@@ -1095,6 +1097,7 @@ function renderMain(){
   else if(S.route==="p3k-riwayat") m.innerHTML=ro+viewP3kRiwayat();
   else if(S.route==="bagi") m.innerHTML=ro+viewBagiHome();
   else if(S.route==="peta") m.innerHTML=ro+viewPeta();
+  else if(S.route==="peta3d") p3dRoute(m,ro);
   else if(S.route==="lgd") m.innerHTML=ro+viewLgd();
   else if(S.route==="kalender") m.innerHTML=ro+viewKalender();
   else if(S.route==="pet") m.innerHTML=ro+viewPetugas();
@@ -1146,7 +1149,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.1 · 07/12/2026 (Patroli Persiapan Audit Higg FSLM – Health & Safety)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.2 · 08/12/2026 (Layout 3D)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -4645,6 +4648,21 @@ function ptWarn(mk){ const t=mk.type; const ap=ptApar(mk); if(ap){ const pk=apPa
   return null; }
 function ptVisible(m){ const q=S.pt.q.trim().toLowerCase(); return (m.markers||[]).filter(k=>!S.pt.hide.has(k.type)&&(!q||[k.nama,k.kode,k.area,k.spes,k.kotak,k.apar,ptType(k.type).nama,(ptApar(k)||{}).penempatan].join(" ").toLowerCase().includes(q))); }
 function ptTitle(k){ const t=ptType(k.type), ap=ptApar(k); if(!k.nama&&ap) return "APAR "+apLabel(ap); return k.nama||(k.type==="p3k"&&k.kotak?"Kotak P3K "+k.kotak:t.nama+(k.kode?" "+k.kode:"")); }
+// ---- Layout 3D: modul terpisah (folder 3d/), dimuat hanya saat menu dibuka
+function p3dLoad(){ if(window.K3D) return Promise.resolve(); if(S._p3dLoading) return S._p3dLoading;
+  const add=src=>new Promise((res,rej)=>{ const el=document.createElement("script"); el.src=src; el.onload=res; el.onerror=()=>rej(new Error(src)); document.head.appendChild(el); });
+  S._p3dLoading=(window.THREE?Promise.resolve():add("3d/three.min.js")).then(()=>window.THREE&&THREE.OrbitControls?0:add("3d/OrbitControls.js")).then(()=>add("3d/layout3d.js?v=1")).catch(e=>{ S._p3dLoading=null; throw e; });
+  return S._p3dLoading; }
+// jembatan terbatas untuk modul 3D (aplikasi utama berada di dalam fungsi tertutup)
+function p3dBridge(){ if(window.K3APP) return; const def=(o,k,f)=>Object.defineProperty(o,k,{get:f,enumerable:true});
+  const b={ptTypes,ptWarn,ptTitle,ptApar,apLast,fmt,toast,go,dlgPtMarker,writeErr,render}; def(b,"S",()=>S); window.K3APP=Object.freeze(b); }
+function p3dRoute(m,ro){
+  p3dBridge();
+  if(S.unit==="U1"){ if(window.K3D) K3D.dispose(); m.innerHTML=`<h1>Layout 3D</h1><div class="panel">Layout 3D saat ini tersedia untuk Dewasutratex 2. Ganti unit ke Dewasutratex 2 atau Gabungan untuk membukanya.</div>`; return; }
+  if(location.protocol==="file:"){ m.innerHTML=`<h1>Layout 3D</h1><div class="panel">Layout 3D hanya bisa dibuka dari alamat aplikasi online (github.io), bukan dari file di komputer.</div>`; return; }
+  if(window.K3D&&K3D.active()&&$("#p3dRoot")){ K3D.update(); return; }
+  m.innerHTML=ro+`<div id="p3dRoot"><h1>Layout 3D</h1><p class="muted">Memuat modul 3D…</p></div>`;
+  p3dLoad().then(()=>{ const r=$("#p3dRoot"); if(r&&S.route==="peta3d") K3D.mount(r); }).catch(()=>{ const r=$("#p3dRoot"); if(r) r.innerHTML=`<h1>Layout 3D</h1><div class="panel">Modul 3D belum bisa dimuat. Pastikan folder <b>3d</b> sudah di-upload ke repo, dan perangkat tersambung internet saat pertama kali membuka menu ini.</div>`; }); }
 function viewPeta(){
   if(!S.loaded) return `<h1>Peta & layout K3</h1><p class="muted">Memuat data…</p>`;
   const m=ptCur(), ms=ptMaps(), P=S.pt;
@@ -7061,7 +7079,7 @@ document.addEventListener("click",ev=>{ const t=ev.target, pane=document.querySe
 // Disinkronkan: karyawan & kartu APD, pembagian APD, kotak P3K, APAR, peta, HIRADC, kecelakaan & investigasi, beserta pengaturannya.
 // Tetap lokal: track proses. Field "nik" tidak pernah dikirim ke server (NIK hanya ada di komputer kantor).
 const FB_CFG={apiKey:"AIzaSyDO6zLuw8sMEWTExa1UuEFxeGvBSx6Pn8o",authDomain:"k3-dewasutratex.firebaseapp.com",projectId:"k3-dewasutratex",storageBucket:"k3-dewasutratex.firebasestorage.app",messagingSenderId:"864608893325",appId:"1:864608893325:web:f12a06b2a9d4506ce9e5c4"};
-const FB_VER="10.12.2", SYNC_COLS=["respon","track","penanda","wlkp","karyawan","pembagian","kotak","apar","peta","hira","kecelakaan","p2k3","p2k3keg","patroli","progk3","p2k3rapat","logbook","petugas"], SYNC_SET=["p3k","hira","peta","aparpic","apd","masaPakai","matriks","p2k3","p2k3org","track","cetak","patroli","jadwal","kalender","p3kpet"], SY_VER=2, BLOB_MIN=40000, CHUNK=700000;
+const FB_VER="10.12.2", SYNC_COLS=["respon","track","penanda","wlkp","karyawan","pembagian","kotak","apar","peta","hira","kecelakaan","p2k3","p2k3keg","patroli","progk3","p2k3rapat","logbook","petugas"], SYNC_SET=["p3k","hira","peta","peta3d","aparpic","apd","masaPakai","matriks","p2k3","p2k3org","track","cetak","patroli","jadwal","kalender","p3kpet"], SY_VER=2, BLOB_MIN=40000, CHUNK=700000;
 const SY_OWNER="adrisatriaputra3@gmail.com";
 const SY={me:null,users:new Map(),acc:null,ready:{},admins:null,fb:null,auth:null,db:null,user:null,meta:{base:{},seen:{},joined:"",blobs:{}},loaded:false,unsub:[],live:{},busy:0,inflight:{},err:"",lastOk:"",timer:null,dev:""};
 function syTrackOK(){ return !!(SY.user&&SY.meta.joined==="up"&&syLevel()==="super"); }
@@ -7402,10 +7420,11 @@ S.route=readRoute(); render();
   });
   localDb.collection("p2k3").onSnapshot(snap=>{ const m=new Map(); snap.docs.forEach(d=>m.set(d.id,Object.assign({},d.data(),{_id:d.id}))); S.p2=m; if(S.loaded&&(S.route==="p2k3"||S.route.startsWith("p2k3-r-"))) render(); });
   localDb.doc("pengaturan/p2k3").onSnapshot(s=>{ S.p2Set=(s.exists&&s.data())||null; });
-  localDb.collection("apar").onSnapshot(snap=>{ const m=new Map(); snap.docs.forEach(d=>m.set(d.id,Object.assign({},d.data(),{_id:d.id}))); S.apar=m; if(S.loaded&&(S.route.startsWith("apar")||S.route==="peta")) render(); });
+  localDb.collection("apar").onSnapshot(snap=>{ const m=new Map(); snap.docs.forEach(d=>m.set(d.id,Object.assign({},d.data(),{_id:d.id}))); S.apar=m; if(S.loaded&&(S.route.startsWith("apar")||S.route==="peta"||S.route==="peta3d")) render(); });
   localDb.doc("pengaturan/aparpic").onSnapshot(s=>{ S.apPic=(s.exists&&s.data())||null; if(S.loaded&&S.route.startsWith("apar")) render(); });
-  localDb.collection("peta").onSnapshot(snap=>{ const m=new Map(); snap.docs.forEach(d=>m.set(d.id,Object.assign({},d.data(),{_id:d.id}))); S.peta=m; if(S.loaded&&S.route==="peta") render(); });
-  localDb.doc("pengaturan/peta").onSnapshot(s=>{ S.ptSet=(s.exists&&s.data())||null; if(S.loaded&&S.route==="peta") render(); });
+  localDb.collection("peta").onSnapshot(snap=>{ const m=new Map(); snap.docs.forEach(d=>m.set(d.id,Object.assign({},d.data(),{_id:d.id}))); S.peta=m; if(S.loaded&&(S.route==="peta"||S.route==="peta3d")) render(); });
+  localDb.doc("pengaturan/peta").onSnapshot(s=>{ S.ptSet=(s.exists&&s.data())||null; if(S.loaded&&(S.route==="peta"||S.route==="peta3d")) render(); });
+  localDb.doc("pengaturan/peta3d").onSnapshot(s=>{ S.p3d=(s.exists&&s.data())||null; if(S.loaded&&S.route==="peta3d") render(); });
   localDb.collection("pembagian").onSnapshot(snap=>{ const m=new Map(); snap.docs.forEach(d=>m.set(d.id,Object.assign({},d.data(),{_id:d.id}))); S.bagiLog=m; if(S.loaded&&S.route.startsWith("bagi")) render(); });
   localDb.doc("pengaturan/hira").onSnapshot(s=>{ S.hiraSet=(s.exists&&s.data())||null; if(S.loaded&&S.route.startsWith("hira")) render(); });
   localDb.collection("hira").onSnapshot(snap=>{ const m=new Map(); snap.docs.forEach(d=>m.set(d.id,Object.assign({},d.data(),{_id:d.id}))); S.hira=m; if(S.loaded) render(); });
