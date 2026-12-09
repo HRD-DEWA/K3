@@ -526,8 +526,8 @@ body.hprole nav.side [data-navg="track"],body.hprole nav.side .navgrp[data-navg=
 .ptrsec{font-weight:700;font-size:9pt;margin:3.5mm 0 1.5mm}.ptrsec span{font-weight:400}
 .ptr2c{table-layout:fixed}.ptr2c>tbody>tr>td{border:0;padding:0 1.5mm 0 0;vertical-align:top}.ptr2c>tbody>tr>td+td{padding:0 0 0 1.5mm}
 .ptrckt{table-layout:fixed}.ptrckt{font-size:7pt}.ptrckt th,.ptrckt td{border:.6pt solid #000;padding:.4mm .8mm;vertical-align:top;text-align:left;overflow-wrap:anywhere}
-.ptrckt th{background:#d9d9d9;text-align:center;vertical-align:middle}.ptrckt td.c{text-align:center}.hkctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.hkchk{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
-.hkpaper{background:#fff;color:#000;padding:8mm;margin:0 0 12px;border:1px solid var(--line);border-radius:6px;overflow-x:auto}.hkpaper .hkpg{width:259.4mm}
+.ptrckt th{background:#d9d9d9;text-align:center;vertical-align:middle}.ptrckt td.c{text-align:center}.hkctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.hkseg{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}.hkseg .btn{min-height:40px}.hkchk{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
+.hkpaper,.hkpaper *{color:#000}.hkpaper{background:#fff;padding:8mm;margin:0 0 12px;border:1px solid var(--line);border-radius:6px;overflow-x:auto}.hkpaper .hkpg{width:259.4mm}
 .hkpg{font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff;font-size:8pt;line-height:1.2;width:100%;break-after:page;page-break-after:always}.hkpg:last-child{break-after:auto;page-break-after:auto}
 .hkhd{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:1mm}.hkhd td{border:0;padding:.3mm 0;vertical-align:bottom}.hkhd td.c{text-align:center}.hkm{font-size:7.5pt}
 .hkt{width:100%;border-collapse:collapse;table-layout:fixed}.hkt th{border:.8pt solid #000;background:#d9d9d9;font-weight:400;font-size:8.5pt;padding:.8mm;text-align:center}
@@ -1159,7 +1159,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.4 · 09/12/2026 (form habis kontrak, jadwal di Track proses)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.5 · 09/12/2026 (form habis kontrak, jadwal di Track proses)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -1825,7 +1825,7 @@ function hkPages(){ const H=S.hk, ym=hkYm(), units=S.unit==="ALL"?["U1","U2"]:[S
     grp.forEach(G=>{ const tt=hkTglTxt(G,y); let no=0; for(let i=0;i<G.length;i+=H.rows){ const R=G.slice(i,i+H.rows).map(k=>({k,no:++no})); out.push({u,j,ym:y,tt,rows:R,bag:H.pisah?(G[0].bagian||"–"):""}); } }); }); });
   return out; }
 function hkPageHtml(pg,i,n){ const W=[7,15,42,16,38,18,60,13,28,22];
-  const tr=({k,no})=>`<tr class="kh" data-h="13.2"><td class="c">${no}</td><td class="c">${esc(k.nrp||"")}</td><td class="c">${esc(k.nama||"")}</td><td class="c">${esc(k.kodeBagian||"")}</td><td class="c">${esc(k.bagian||"")}</td><td class="c">${k.kontrakAkhir?esc(k.kontrakAkhir.split("-").reverse().join("-")):""}</td><td class="al"><div>Alamat :</div><div>&nbsp;</div><div>Email :</div><div>No. HP :</div></td><td></td><td class="al"><div class="hkas">Alasan :</div></td><td></td></tr>`;
+  const tr=({k,no})=>`<tr class="xkh" data-h="13.2"><td class="c">${no}</td><td class="c">${esc(k.nrp||"")}</td><td class="c">${esc(k.nama||"")}</td><td class="c">${esc(k.kodeBagian||"")}</td><td class="c">${esc(k.bagian||"")}</td><td class="c">${k.kontrakAkhir?esc(k.kontrakAkhir.split("-").reverse().join("-")):""}</td><td class="al"><div>Alamat :</div><div>&nbsp;</div><div>Email :</div><div>No. HP :</div></td><td></td><td class="al"><div class="hkas">Alasan :</div></td><td></td></tr>`;
   return `<div class="hkpg"><table class="hkhd"><tr><td colspan="3">${hkCo(pg.u)}</td></tr><tr><td>Data KARYAWAN KONTRAK${pg.j==="b"?" <span class=\"hkm\">(kode M · 3 bulan sebelum habis)</span>":""}${pg.bag?` <span class="hkm">· ${esc(pg.bag)}</span>`:""}</td><td class="c"><b>${pg.tt}</b></td><td>*jika tidak ada perubahan, tulis 'IDEM'</td></tr></table>
    <table class="hkt"><colgroup>${W.map(w=>`<col style="width:${w}mm">`).join("")}</colgroup><thead><tr><th>No</th><th>Nrp</th><th>Nama</th><th>KD. Bagian</th><th>Nama Bagian</th><th>Tgl.Akhir</th><th>Alamat (Rumah, Email, No. HP)</th><th>Lanjut</th><th>Tdk Lanjut</th><th>TTD</th></tr></thead><tbody>${pg.rows.map(tr).join("")}</tbody></table>
    <p class="hknote">Beri tanda √ pada kolom <b>Lanjut</b> atau <b>Tdk Lanjut</b>. Bila tidak lanjut, tuliskan alasannya.</p><div class="hkft">Halaman ${i+1}${n>1?" dari "+n:""}</div></div>`; }
@@ -1839,7 +1839,7 @@ function viewHk(){ if(!S.loaded) return `<h1>Habis kontrak</h1><p class="muted">
    <div class="panel"><div class="hkctl">
     <label class="f"><span>Bulan habis kontrak</span><input type="month" id="hkYm" value="${ym}"></label>
     <label class="f"><span>Bagian</span>${sel("hkBag",H.bag,[["","Semua bagian"]].concat(bags.map(b=>[b,b])))}</label>
-    <label class="f"><span>Urutan</span>${sel("hkUrut",H.urut,[["bagian","Bagian, lalu NRP"],["nrp","NRP"],["nama","Nama"],["tgl","Tanggal akhir"]])}</label>
+    <div class="f"><span>Urutkan</span><div class="hkseg" role="group" aria-label="Urutkan">${[["bagian","Per bagian"],["nrp","Per NRP"],["nama","Nama"]].map(([v,t])=>`<button type="button" class="btn small${H.urut===v?" primary":""}" data-hkurut="${v}" aria-pressed="${H.urut===v}">${t}</button>`).join("")}</div></div>
     <label class="f"><span>Baris per halaman</span><input type="number" id="hkRows" min="5" max="14" value="${H.rows}"></label></div>
     <div class="hkchk"><label class="cb"><input type="checkbox" data-hkc="a" ${H.a?"checked":""}> <span>Lembar habis bulan ${esc(hkBlnTxt(ym))} <b>(${cnt(l.a)} orang)</b></span></label>
      <label class="cb"><input type="checkbox" data-hkc="b" ${H.b?"checked":""}> <span>Lembar kode M yang habis ${esc(hkBlnTxt(l.ymB))} (3 bulan sebelumnya) <b>(${cnt(l.b)} orang)</b></span></label>
@@ -1857,7 +1857,7 @@ async function hkOut(fx){ const pages=hkPages(); if(!pages.length) return; const
     if(fx==="docx") await saveBlob(base+".docx",buildDocx(model,imgs,t,{landscape:true,letter:true}),"application/vnd.openxmlformats-officedocument.wordprocessingml.document");
     else await saveBlob(base+".odt",buildOdtForm(model,imgs,t,{landscape:true,letter:true}),"application/vnd.oasis.opendocument.text");
   }catch(e){ console.error(e); toast("File gagal dibuat. "+(e.message||"")); } }
-document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act="hk-out"],[data-act="hk-go"]'); if(!b) return; if(b.dataset.act==="hk-go"){ S.hk.ym=b.dataset.ym||""; go("hk"); } else hkOut(b.dataset.fmt); });
+document.addEventListener("click",ev=>{ const u=ev.target.closest&&ev.target.closest("[data-hkurut]"); if(u){ S.hk.urut=u.dataset.hkurut; render(); return; } const b=ev.target.closest&&ev.target.closest('[data-act="hk-out"],[data-act="hk-go"]'); if(!b) return; if(b.dataset.act==="hk-go"){ S.hk.ym=b.dataset.ym||""; go("hk"); } else hkOut(b.dataset.fmt); });
 document.addEventListener("change",ev=>{ const el=ev.target; if(S.route!=="hk") return; const H=S.hk;
   if(el.id==="hkYm"){ H.ym=el.value||""; render(); } else if(el.id==="hkBag"){ H.bag=el.value; render(); } else if(el.id==="hkUrut"){ H.urut=el.value; render(); }
   else if(el.id==="hkRows"){ H.rows=Math.min(14,Math.max(5,+el.value||11)); render(); } else if(el.dataset&&el.dataset.hkc){ H[el.dataset.hkc]=el.checked; render(); } });
@@ -2749,7 +2749,7 @@ function xCell(td){ const cs=getComputedStyle(td), r=td.getBoundingClientRect();
   const bgc=cs.backgroundColor, m=bgc&&bgc.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/), bg=m&&(m[4]==null||+m[4]>0.5)&&!(+m[1]>250&&+m[2]>250&&+m[3]>250)?[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,"0")).join(""):"";
   return {span:td.colSpan||1,rspan:td.rowSpan||1,bg,blocks:xBlocks(td),align:cs.textAlign==="center"?"center":cs.textAlign==="right"||cs.textAlign==="end"?"right":"left",valign:cs.verticalAlign==="top"?"top":"center",
     border:parseFloat(cs.borderTopWidth)>0||parseFloat(cs.borderLeftWidth)>0,bottom:parseFloat(cs.borderBottomWidth)||0,head:td.tagName==="TH",w:r.width/MMPX,h:r.height/MMPX}; }
-function xTable(t){ const rows=[...t.rows].map(tr=>({head:tr.parentElement.tagName==="THEAD",h:tr.dataset.h?+tr.dataset.h:tr.getBoundingClientRect().height/MMPX,kh:tr.classList.contains("kh"),cells:[...tr.cells].map(xCell)}));
+function xTable(t){ const rows=[...t.rows].map(tr=>({head:tr.parentElement.tagName==="THEAD",h:tr.dataset.h?+tr.dataset.h:tr.getBoundingClientRect().height/MMPX,kh:tr.classList.contains("xkh"),cells:[...tr.cells].map(xCell)}));
   const full=rows.filter(r=>r.cells.every(c=>c.span===1)).sort((a,b)=>b.cells.length-a.cells.length)[0]||rows[0];
   const cols=full?full.cells.map(c=>c.w):[190];
   return {t:"table",cols,rows,border:rows.some(r=>r.cells.some(c=>c.border))}; }
