@@ -526,7 +526,7 @@ body.hprole nav.side [data-navg="track"],body.hprole nav.side .navgrp[data-navg=
 .ptrsec{font-weight:700;font-size:9pt;margin:3.5mm 0 1.5mm}.ptrsec span{font-weight:400}
 .ptr2c{table-layout:fixed}.ptr2c>tbody>tr>td{border:0;padding:0 1.5mm 0 0;vertical-align:top}.ptr2c>tbody>tr>td+td{padding:0 0 0 1.5mm}
 .ptrckt{table-layout:fixed}.ptrckt{font-size:7pt}.ptrckt th,.ptrckt td{border:.6pt solid #000;padding:.4mm .8mm;vertical-align:top;text-align:left;overflow-wrap:anywhere}
-.ptrckt th{background:#d9d9d9;text-align:center;vertical-align:middle}.ptrckt td.c{text-align:center}.ptrckt tr.g td{background:#eeeeee}.ptrckt tr{break-inside:avoid}
+.ptrckt th{background:#d9d9d9;text-align:center;vertical-align:middle}.ptrckt td.c{text-align:center}.ptrckt tr.g td{background:#eeeeee}.ptrlpk{margin-top:2mm}.ptrlpk th{background:#d9d9d9}.ptrckt tr{break-inside:avoid}
 .ptrlp{margin:0 0 2mm}.ptrlp b{display:block}.ptrlp div{border-bottom:.6pt solid #000;padding:.5mm 0 1mm;min-height:4mm}
 .ptrsg4{margin-top:5mm;table-layout:fixed;break-inside:avoid}.ptrsg4 td{border:0;text-align:center;vertical-align:top;width:25%}
 .ptrbrk{break-before:page}
@@ -1149,7 +1149,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.2 · 08/12/2026 (Layout 3D)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.3 · 09/12/2026 (lampiran patroli 1 halaman)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -5789,16 +5789,29 @@ function ptrLampHtml(p){ if(!ptrHasLamp(p)) return ""; const org=typeof p2Org===
   const ck=(g)=>[`<tr class="g"><td colspan="6"><b>${g.higg?"":esc(g.k)+". "}${esc(g.l)}</b></td></tr>`].concat(g.i.map(([cid,l])=>{ const v=ptrCkVal(P,cid), ti=v.tm?T.findIndex(t=>t.id===v.tm):-1; return `<tr><td class="c">${esc(cid)}</td><td>${esc(l)}</td><td class="c">${v.v==="ya"?"√":""}</td><td class="c">${v.v==="tidak"?"√":""}</td><td class="c">${v.v==="na"?"√":""}</td><td>${esc(v.ket||"")}${ti>=0?`${v.ket?"; ":""}Temuan no. ${ti+1}`:""}</td></tr>`; })).join("");
   const tbl=gs=>`<table class="ptrckt"><colgroup><col style="width:8mm"><col><col style="width:7mm"><col style="width:8mm"><col style="width:8mm"><col style="width:26mm"></colgroup><thead><tr><th>No</th><th>Item yang diperiksa</th><th>Ya</th><th>Tdk</th><th>N/A</th><th>Keterangan</th></tr></thead><tbody>${gs.map(ck).join("")}</tbody></table>`;
   const gl=groups.filter(g=>g.i.length), half=Math.ceil(gl.reduce((a,g)=>a+g.i.length+1,0)/2); let acc=0, cut=gl.length; for(let i=0;i<gl.length;i++){ acc+=gl[i].i.length+1; if(acc>=half){ cut=i+1; break; } }
+  const sk=ptrSkor(p), rekap=(sk!=null?[["Skor kepatuhan checklist",sk+(sk<ptrSkSet().min?"*":"")],["Skor minimum",ptrSkSet().min]]:[]).concat([["Item checklist diperiksa",r.ck.isi],["Item sesuai (Ya)",r.ck.ya],["Item tidak sesuai",r.ck.tdk],["Temuan risiko tinggi / ekstrem",r.t],["Temuan risiko sedang",r.s],["Temuan risiko rendah",r.r],["Langsung diperbaiki saat patroli",r.langsung]]);
+  // laporan tertulis ringkas di kolom kanan checklist (1 halaman) — hanya untuk checklist rutin
+  const kompak=r.ck.isi&&!groups.some(g=>g.higg);
+  const tlTxt0={semua:"Sudah diperbaiki semua",sebagian:"Sebagian"+(L.tlNo?", yang belum: "+L.tlNo:""),belum:"Belum ada patroli sebelumnya"}[L.tl]||"-";
+  const LPS=[["ringkasan","1. Ringkasan kondisi area"],["penting","2. Temuan paling penting dan alasannya"],["tindakan","3. Tindakan yang sudah dilakukan saat patroli"],["usulan","4. Usulan perbaikan / tindak lanjut"],["_tl","5. Tindak lanjut temuan patroli sebelumnya"],["kendala","6. Hal yang dipelajari / kendala selama patroli"]];
+  const lpTxt=k=>k==="_tl"?tlTxt0:(String(L[k]||"").trim()||"-");
+  if(kompak){ const rows=g=>1+g.i.reduce((a,it)=>a+Math.max(1,Math.ceil(String(it[1]||"").length/52)),0);
+    const rep=2+Math.ceil(rekap.length/2)+LPS.reduce((a,[k])=>a+1+lpTxt(k).split("\n").reduce((b,ln)=>b+Math.max(1,Math.ceil(ln.length/88)),0),0);
+    let best=null; for(let c=1;c<gl.length;c++){ const Lr=gl.slice(0,c).reduce((a,g)=>a+rows(g),0), Rr=gl.slice(c).reduce((a,g)=>a+rows(g),0)+rep, m=Math.max(Lr,Rr); if(!best||m<best[0]) best=[m,c]; }
+    if(best) cut=best[1]; }
+  const lpK=()=>`<table class="ptrckt ptrlpk"><colgroup><col><col style="width:12mm"><col><col style="width:12mm"></colgroup><tbody><tr><th colspan="4" style="text-align:left">B. LAPORAN TERTULIS HASIL PATROLI</th></tr>
+    ${Array.from({length:Math.ceil(rekap.length/2)},(_,i)=>{ const a=rekap[i*2], b=rekap[i*2+1]; return `<tr><td>${a[0]}</td><td class="c"><b>${a[1]}</b></td>${b?`<td>${b[0]}</td><td class="c"><b>${b[1]}</b></td>`:`<td></td><td></td>`}</tr>`; }).join("")}
+    ${LPS.map(([k,l])=>`<tr><td colspan="4"><b>${l}</b><br>${esc(lpTxt(k)).replace(/\n/g,"<br>")}</td></tr>`).join("")}</tbody></table>`;
   const sec=(k,l)=>`<div class="ptrlp"><b>${l}</b><div>${esc(String(L[k]||"").trim()||"-").replace(/\n/g,"<br>")}</div></div>`;
   const tlTxt={semua:"Sudah diperbaiki semua",sebagian:"Sebagian"+(L.tlNo?", yang belum: "+L.tlNo:""),belum:"Belum ada patroli sebelumnya"}[L.tl]||"-";
   const kes=E.kes==="mandiri"?"Sudah dapat melakukan patroli / inspeksi K3 secara mandiri":E.kes==="lagi"?`Masih perlu pendampingan${E.kali?", sebanyak "+E.kali+" kali lagi":""}`:E.kes==="latih"?"Perlu pelatihan tambahan tentang: "+(E.latih||"-"):"-";
   const nm=x=>`<b><u>${esc(x||"……………………")}</u></b>`;
   return `<div class="ptrdoc">${ptrKop(p,"Lampiran: Checklist Inspeksi & Laporan Tertulis")}<table class="ptrinfo"><tr><td><span>No. Dok</span><b>${esc(p.noDok||"-")}</b></td><td><span>Tanggal patroli</span><b>${esc(p2TglPanjang?p2TglPanjang(p.tgl):fmt(p.tgl))}</b></td><td><span>Area</span><b>${esc(p.area||"Seluruh area")}</b></td><td><span>${dp?"Petugas diperbantukan / pendamping":"Examiner"}</span><b>${esc(dp?[dp.nama,dp.pdNama].filter(Boolean).join(" / "):((p.examiner||[]).map(e=>e.nama).filter(Boolean).join(", ")||"-"))}</b></td></tr></table>
    ${r.ck.isi?`<div class="ptrsec">A. CHECKLIST INSPEKSI K3 <span>(${r.ck.isi} dari ${r.ck.n} item diperiksa: ${r.ck.ya} ya, ${r.ck.tdk} tidak, ${r.ck.na} N/A)</span></div>
-   <table class="ptr2c"><tr><td>${tbl(gl.slice(0,cut))}</td><td>${tbl(gl.slice(cut))}</td></tr></table>`:""}
-   <div class="ptrsec">${r.ck.isi?"B":"A"}. LAPORAN TERTULIS HASIL PATROLI</div>
+   <table class="ptr2c"><tr><td>${tbl(gl.slice(0,cut))}</td><td>${tbl(gl.slice(cut))}${kompak?lpK():""}</td></tr></table>`:""}
+   ${kompak?"":`<div class="ptrsec">${r.ck.isi?"B":"A"}. LAPORAN TERTULIS HASIL PATROLI</div>
    <table class="ptr2c"><tr><td style="width:62mm"><table class="ptrckt"><tbody><tr><th>Rekap</th><th>Jumlah</th></tr>${(ptrSkor(p)!=null?[["Skor kepatuhan checklist",ptrSkor(p)+(ptrSkor(p)<ptrSkSet().min?"*":"")],["Skor minimum",ptrSkSet().min]]:[]).concat([["Item checklist diperiksa",r.ck.isi],["Item sesuai (Ya)",r.ck.ya],["Item tidak sesuai",r.ck.tdk],["Temuan risiko tinggi / ekstrem",r.t],["Temuan risiko sedang",r.s],["Temuan risiko rendah",r.r],["Langsung diperbaiki saat patroli",r.langsung]]).map(([a,b])=>`<tr><td>${a}</td><td class="c">${b}</td></tr>`).join("")}</tbody></table></td>
-    <td>${sec("ringkasan","1. Ringkasan kondisi area")}${sec("penting","2. Temuan paling penting dan alasannya")}${sec("tindakan","3. Tindakan yang sudah dilakukan saat patroli")}${sec("usulan","4. Usulan perbaikan / tindak lanjut")}<div class="ptrlp"><b>5. Tindak lanjut temuan patroli sebelumnya</b><div>${esc(tlTxt)}</div></div>${sec("kendala","6. Hal yang dipelajari / kendala selama patroli")}</td></tr></table>
+    <td>${sec("ringkasan","1. Ringkasan kondisi area")}${sec("penting","2. Temuan paling penting dan alasannya")}${sec("tindakan","3. Tindakan yang sudah dilakukan saat patroli")}${sec("usulan","4. Usulan perbaikan / tindak lanjut")}<div class="ptrlp"><b>5. Tindak lanjut temuan patroli sebelumnya</b><div>${esc(tlTxt)}</div></div>${sec("kendala","6. Hal yang dipelajari / kendala selama patroli")}</td></tr></table>`}
    ${dp?`<div class="ptrsec">${r.ck.isi?"C":"B"}. EVALUASI PENDAMPINGAN <span>(1 = Kurang, 2 = Cukup, 3 = Baik, 4 = Sangat baik)</span></div>
    <table class="ptr2c"><tr><td style="width:150mm"><table class="ptrckt"><colgroup><col style="width:8mm"><col><col style="width:9mm"><col style="width:9mm"><col style="width:9mm"><col style="width:9mm"></colgroup><thead><tr><th>No</th><th>Aspek yang dinilai</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody>${PTR_EV.map(([k,l],i)=>`<tr><td class="c">${i+1}</td><td>${l}</td>${[1,2,3,4].map(x=>`<td class="c">${+((E.n||{})[k])===x?"√":""}</td>`).join("")}</tr>`).join("")}</tbody></table></td>
     <td><div class="ptrlp"><b>Kesimpulan pendamping</b><div>${esc(kes)}</div></div><div class="ptrlp"><b>Catatan pendamping</b><div>${esc(E.catatan||"-").replace(/\n/g,"<br>")}</div></div></td></tr></table>
