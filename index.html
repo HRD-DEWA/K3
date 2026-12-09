@@ -526,7 +526,15 @@ body.hprole nav.side [data-navg="track"],body.hprole nav.side .navgrp[data-navg=
 .ptrsec{font-weight:700;font-size:9pt;margin:3.5mm 0 1.5mm}.ptrsec span{font-weight:400}
 .ptr2c{table-layout:fixed}.ptr2c>tbody>tr>td{border:0;padding:0 1.5mm 0 0;vertical-align:top}.ptr2c>tbody>tr>td+td{padding:0 0 0 1.5mm}
 .ptrckt{table-layout:fixed}.ptrckt{font-size:7pt}.ptrckt th,.ptrckt td{border:.6pt solid #000;padding:.4mm .8mm;vertical-align:top;text-align:left;overflow-wrap:anywhere}
-.ptrckt th{background:#d9d9d9;text-align:center;vertical-align:middle}.ptrckt td.c{text-align:center}.ptrckt tr.g td{background:#eeeeee}.ptrlpk{margin-top:2mm}.ptrlpk th{background:#d9d9d9}.ptrckt tr{break-inside:avoid}
+.ptrckt th{background:#d9d9d9;text-align:center;vertical-align:middle}.ptrckt td.c{text-align:center}.hkctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.hkchk{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
+.hkpaper{background:#fff;color:#000;padding:8mm;margin:0 0 12px;border:1px solid var(--line);border-radius:6px;overflow-x:auto}.hkpaper .hkpg{width:259.4mm}
+.hkpg{font-family:Arial,Helvetica,sans-serif;color:#000;background:#fff;font-size:8pt;line-height:1.2;width:100%;break-after:page;page-break-after:always}.hkpg:last-child{break-after:auto;page-break-after:auto}
+.hkhd{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:1mm}.hkhd td{border:0;padding:.3mm 0;vertical-align:bottom}.hkhd td.c{text-align:center}.hkm{font-size:7.5pt}
+.hkt{width:100%;border-collapse:collapse;table-layout:fixed}.hkt th{border:.8pt solid #000;background:#d9d9d9;font-weight:400;font-size:8.5pt;padding:.8mm;text-align:center}
+.hkt td{border:.6pt solid #000;padding:.5mm .8mm;height:13.2mm;vertical-align:middle;font-size:7.5pt;overflow-wrap:anywhere}.hkt td.c{text-align:center}.hkt td.al{vertical-align:top;font-size:7pt;line-height:1.25}.hkt td.al>div,#xStage .hkt td.al>div{line-height:3mm;margin:0;padding:0;min-height:0}.hkas{color:#000}
+.hknote{margin:1.5mm 0 0;font-size:7.5pt}.hkft{text-align:center;font-size:8pt;margin-top:3mm}
+.tpjd{margin:6px 0 2px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.tpjd>div{flex-basis:100%}
+.ptrckt tr.g td{background:#eeeeee}.ptrlpk{margin-top:2mm}.ptrlpk th{background:#d9d9d9}.ptrckt tr{break-inside:avoid}
 .ptrlp{margin:0 0 2mm}.ptrlp b{display:block}.ptrlp div{border-bottom:.6pt solid #000;padding:.5mm 0 1mm;min-height:4mm}
 .ptrsg4{margin-top:5mm;table-layout:fixed;break-inside:avoid}.ptrsg4 td{border:0;text-align:center;vertical-align:top;width:25%}
 .ptrbrk{break-before:page}
@@ -854,7 +862,8 @@ nav.side .navk3 .navgrp{font-size:14px;padding:7px 10px;opacity:.85}nav.side .na
      <a class="nsub" href="#master" data-nav="master">Daftar karyawan</a>
      <a class="nsub" href="#master-rekap" data-nav="master-rekap">Rekap per bagian</a>
      <a class="nsub" href="#bantu" data-nav="bantu">Karyawan diperbantukan</a>
-     <a class="nsub" href="#jadwal" data-nav="jadwal">Jadwal kerja bagian & grup</a></div>
+     <a class="nsub" href="#jadwal" data-nav="jadwal">Jadwal kerja bagian & grup</a>
+     <a class="nsub" href="#hk" data-nav="hk">Form habis kontrak</a></div>
     <button type="button" class="navgrp" data-navg="kal" aria-expanded="false" aria-controls="ng-kal">Kalender & logbook</button>
     <div class="navsub" id="ng-kal" data-navgs="kal" hidden>
      <a class="nsub" href="#kalender" data-nav="kalender">Kalender bulanan</a></div>
@@ -1056,7 +1065,7 @@ function writeErr(e){
 function readRoute(){
   const h=(location.hash||"").replace(/^#/,"");
   if(["k-","inv-","box-","itm-","cek-","prt-","lap-","hira-","bagi-","p2k3-e-","p2k3-r-","ptr-","ptrv-","p2k3-n-","p2k3-nv-"].some(p=>h.startsWith(p))) return h;
-  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","peta3d","apar","apar-cek","apar-lap","apar-pic","lgd","patroli","ptrsk","ptrck","ptrckf","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","kalender","pet","jadwal","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
+  return ["ringkasan","beranda","karyawan","matriks","pengaturan","backup","kecelakaan","investigasi","tindakan","p3k","p3k-item","p3k-log","p3k-tarik","wlkp","track","track-riwayat","master","hk","master-rekap","lapangan","hira","hira-rekap","p3k-riwayat","bagi","peta","peta3d","apar","apar-cek","apar-lap","apar-pic","lgd","patroli","ptrsk","ptrck","ptrckf","progk3","pengguna","respon","pic","bagikan","tunggu","bantu","kalender","pet","jadwal","p2k3-rapat","p2k3","p2k3-org","p2k3-keg","p2k3-set"].includes(h)?h:"ringkasan";
 }
 window.addEventListener("hashchange",()=>{S.route=readRoute(); render(); window.scrollTo(0,0);});
 function go(r){ if(location.hash!=="#"+r) location.hash=r; else {S.route=r; render();} }
@@ -1100,6 +1109,7 @@ function renderMain(){
   else if(S.route==="peta3d") p3dRoute(m,ro);
   else if(S.route==="lgd") m.innerHTML=ro+viewLgd();
   else if(S.route==="kalender") m.innerHTML=ro+viewKalender();
+  else if(S.route==="hk") m.innerHTML=ro+viewHk();
   else if(S.route==="pet") m.innerHTML=ro+viewPetugas();
   else if(S.route==="jadwal"){ if(S._jdPrev!=="jadwal") S.pet.jd=null; m.innerHTML=ro+viewJadwal(); }
   else if(S.route==="patroli") m.innerHTML=ro+viewPatroli();
@@ -1149,7 +1159,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.3 · 09/12/2026 (lampiran patroli 1 halaman)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.4 · 09/12/2026 (form habis kontrak, jadwal di Track proses)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -1793,6 +1803,78 @@ function progressInc(r){ const kats=katList(r).map(x=>x[0]), cedera=kats.some(k=
 // ---------- K3: tampilan ringkasan ----------
 function lastLti(){ return [...S.inc.values()].filter(r=>r.kat&&(r.kat.lti||r.kat.fatal)&&r.tglKej).map(r=>r.tglKej).sort().pop()||null; }
 function rekOpen(){ const out=[]; [...S.inc.values()].forEach(r=>(r.rek||[]).forEach((x,i)=>{ if((x.t||"").trim()&&x.st!=="Selesai") out.push({r,x,i}); })); return out.sort((a,b)=>(a.x.tgt||"9").localeCompare(b.x.tgt||"9")); }
+// ---------- form konfirmasi karyawan habis kontrak (letter landscape) ----------
+const HK_BLN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+S.hk=S.hk||{ym:"",rows:11,urut:"bagian",pisah:false,bag:"",a:true,b:true};
+function hkYm(){ return S.hk.ym||todayISO().slice(0,7); }
+function hkAddM(ym,n){ const [y,m]=ym.split("-").map(Number), d=new Date(y,m-1+n,1); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+function hkBlnTxt(ym){ const [y,m]=ym.split("-").map(Number); return HK_BLN[m-1]+" "+y; }
+function hkIsM(k){ const kb=String(k.kodeBagian||"").trim().toUpperCase(); return kb?kb[0]==="M":String(k.ku||"").toUpperCase()==="M"; }
+function hkPool(unit){ return [...S.list.values()].filter(k=>k.aktif!==false&&k.status==="Kontrak"&&k.kontrakAkhir&&(unit==="ALL"||unitOf(k)===unit)); }
+// a = habis di bulan ym (semua kode); b = kode M yang habis 3 bulan lagi (bulan ym+2)
+function hkLists(ym,unit){ const P=hkPool(unit||S.unit), ymB=hkAddM(ym,2);
+  return {a:P.filter(k=>k.kontrakAkhir.slice(0,7)===ym), b:P.filter(k=>hkIsM(k)&&k.kontrakAkhir.slice(0,7)===ymB), ymB}; }
+function hkSort(L){ const u=S.hk.urut, c=(a,b)=>String(a||"").localeCompare(String(b||""),"id",{numeric:true});
+  return L.slice().sort((x,y)=>u==="nrp"?c(x.nrp,y.nrp):u==="nama"?c(x.nama,y.nama):u==="tgl"?c(x.kontrakAkhir,y.kontrakAkhir)||c(x.nrp,y.nrp):c(x.bagian,y.bagian)||c(x.kodeBagian,y.kodeBagian)||c(x.nrp,y.nrp)); }
+function hkCo(u){ return "PERSONALIA - PT. DEWA SUTRATEX "+(u==="U1"?"I":"II"); }
+function hkTglTxt(L,ym){ const ds=[...new Set(L.map(k=>k.kontrakAkhir))]; if(ds.length===1){ const [y,m,d]=ds[0].split("-").map(Number); return `TANGGAL AKHIR ${d} ${HK_BLN[m-1].toUpperCase()} ${y}`; } return "TANGGAL AKHIR BULAN "+hkBlnTxt(ym).toUpperCase(); }
+// susun halaman: [{u, jenis:"a"|"b", ym, rows:[k...]}]
+function hkPages(){ const H=S.hk, ym=hkYm(), units=S.unit==="ALL"?["U1","U2"]:[S.unit], out=[];
+  units.forEach(u=>{ const l=hkLists(ym,u); [["a",l.a,ym],["b",l.b,l.ymB]].forEach(([j,L,y])=>{ if(!H[j]) return; L=hkSort(L.filter(k=>!H.bag||k.bagian===H.bag)); if(!L.length) return;
+    const grp=H.pisah?[...L.reduce((m,k)=>m.set(k.bagian||"–",(m.get(k.bagian||"–")||[]).concat([k])),new Map()).values()]:[L];
+    grp.forEach(G=>{ const tt=hkTglTxt(G,y); let no=0; for(let i=0;i<G.length;i+=H.rows){ const R=G.slice(i,i+H.rows).map(k=>({k,no:++no})); out.push({u,j,ym:y,tt,rows:R,bag:H.pisah?(G[0].bagian||"–"):""}); } }); }); });
+  return out; }
+function hkPageHtml(pg,i,n){ const W=[7,15,42,16,38,18,60,13,28,22];
+  const tr=({k,no})=>`<tr class="kh" data-h="13.2"><td class="c">${no}</td><td class="c">${esc(k.nrp||"")}</td><td class="c">${esc(k.nama||"")}</td><td class="c">${esc(k.kodeBagian||"")}</td><td class="c">${esc(k.bagian||"")}</td><td class="c">${k.kontrakAkhir?esc(k.kontrakAkhir.split("-").reverse().join("-")):""}</td><td class="al"><div>Alamat :</div><div>&nbsp;</div><div>Email :</div><div>No. HP :</div></td><td></td><td class="al"><div class="hkas">Alasan :</div></td><td></td></tr>`;
+  return `<div class="hkpg"><table class="hkhd"><tr><td colspan="3">${hkCo(pg.u)}</td></tr><tr><td>Data KARYAWAN KONTRAK${pg.j==="b"?" <span class=\"hkm\">(kode M · 3 bulan sebelum habis)</span>":""}${pg.bag?` <span class="hkm">· ${esc(pg.bag)}</span>`:""}</td><td class="c"><b>${pg.tt}</b></td><td>*jika tidak ada perubahan, tulis 'IDEM'</td></tr></table>
+   <table class="hkt"><colgroup>${W.map(w=>`<col style="width:${w}mm">`).join("")}</colgroup><thead><tr><th>No</th><th>Nrp</th><th>Nama</th><th>KD. Bagian</th><th>Nama Bagian</th><th>Tgl.Akhir</th><th>Alamat (Rumah, Email, No. HP)</th><th>Lanjut</th><th>Tdk Lanjut</th><th>TTD</th></tr></thead><tbody>${pg.rows.map(tr).join("")}</tbody></table>
+   <p class="hknote">Beri tanda √ pada kolom <b>Lanjut</b> atau <b>Tdk Lanjut</b>. Bila tidak lanjut, tuliskan alasannya.</p><div class="hkft">Halaman ${i+1}${n>1?" dari "+n:""}</div></div>`; }
+function viewHk(){ if(!S.loaded) return `<h1>Habis kontrak</h1><p class="muted">Memuat data…</p>`;
+  const H=S.hk, ym=hkYm(), l=hkLists(ym), pages=hkPages(), bags=[...new Set(l.a.concat(l.b).map(k=>k.bagian).filter(Boolean))].sort();
+  const cnt=(L)=>L.filter(k=>!H.bag||k.bagian===H.bag).length;
+  const sel=(id,cur,opts)=>`<select id="${id}">${opts.map(([v,t])=>`<option value="${esc(v)}" ${String(cur)===String(v)?"selected":""}>${esc(t)}</option>`).join("")}</select>`;
+  return `<button class="back" data-go="master">‹ Master karyawan</button><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><h1 style="margin:0">Form konfirmasi habis kontrak</h1>
+   <div class="row" style="gap:6px"><button class="btn primary" data-act="hk-out" data-fmt="print" ${pages.length?"":"disabled"}>Cetak</button><span class="dlrow"><span>Unduh</span><button class="btn" data-act="hk-out" data-fmt="pdf" ${pages.length?"":"disabled"}>PDF</button><button class="btn" data-act="hk-out" data-fmt="docx" ${pages.length?"":"disabled"}>Word</button><button class="btn" data-act="hk-out" data-fmt="odt" ${pages.length?"":"disabled"}>ODT</button></span></div></div>
+   <p class="sub">Diambil dari Master karyawan (status Kontrak + tanggal kontrak berakhir) · ${esc(S.unit==="ALL"?"semua unit, lembar dipisah per unit":unitName(S.unit))} · kertas Letter mendatar.</p>
+   <div class="panel"><div class="hkctl">
+    <label class="f"><span>Bulan habis kontrak</span><input type="month" id="hkYm" value="${ym}"></label>
+    <label class="f"><span>Bagian</span>${sel("hkBag",H.bag,[["","Semua bagian"]].concat(bags.map(b=>[b,b])))}</label>
+    <label class="f"><span>Urutan</span>${sel("hkUrut",H.urut,[["bagian","Bagian, lalu NRP"],["nrp","NRP"],["nama","Nama"],["tgl","Tanggal akhir"]])}</label>
+    <label class="f"><span>Baris per halaman</span><input type="number" id="hkRows" min="5" max="14" value="${H.rows}"></label></div>
+    <div class="hkchk"><label class="cb"><input type="checkbox" data-hkc="a" ${H.a?"checked":""}> <span>Lembar habis bulan ${esc(hkBlnTxt(ym))} <b>(${cnt(l.a)} orang)</b></span></label>
+     <label class="cb"><input type="checkbox" data-hkc="b" ${H.b?"checked":""}> <span>Lembar kode M yang habis ${esc(hkBlnTxt(l.ymB))} (3 bulan sebelumnya) <b>(${cnt(l.b)} orang)</b></span></label>
+     <label class="cb"><input type="checkbox" data-hkc="pisah" ${H.pisah?"checked":""}> <span>Halaman baru untuk setiap bagian</span></label></div>
+    <p class="hint" style="margin:8px 0 0">Karyawan kode M (kode bagian berawalan M) muncul dua kali: 3 bulan sebelum kontrak habis, lalu lagi di bulan habis kontraknya. Data yang dipakai hanya karyawan aktif berstatus Kontrak yang tanggal kontrak berakhirnya terisi.</p></div>
+   ${pages.length?`<p class="muted" style="margin:12px 0 6px">Pratinjau · ${pages.length} halaman</p>${pages.map((pg,i)=>`<div class="hkpaper">${hkPageHtml(pg,i,pages.length)}</div>`).join("")}`:`<div class="panel"><p class="muted" style="margin:0">Tidak ada karyawan kontrak yang habis pada pilihan ini. Periksa bulan, bagian, dan kolom <b>Kontrak berakhir</b> di Master karyawan.</p></div>`}`; }
+async function hkPdfPages(htmls){ const out=[]; for(const h of htmls){ const st=xStage(`<div class="hkdoc">${h}</div>`); st.style.width="259.4mm"; await new Promise(z=>setTimeout(z,60));
+    const el=st.querySelector(".hkpg"), cv=await window.html2canvas(el,{scale:2.2,backgroundColor:"#ffffff",logging:false}); out.push({jpg:b64bytes(cv.toDataURL("image/jpeg",0.9)),w:cv.width,h:cv.height}); st.remove(); } return out; }
+async function hkOut(fx){ const pages=hkPages(); if(!pages.length) return; const htmls=pages.map((p,i)=>hkPageHtml(p,i,pages.length)), base=("Konfirmasi-Habis-Kontrak-"+hkYm()).replace(/[^\w.-]+/g,"_");
+  if(fx==="print"){ const pa=$("#printArea"); pa.innerHTML=`<div class="hkdoc">${htmls.join("")}</div>`; const ps=document.createElement("style"); ps.textContent="@page{size:letter landscape;margin:10mm}"; document.head.appendChild(ps); document.body.classList.add("printing"); const done=()=>{ document.body.classList.remove("printing"); ps.remove(); window.removeEventListener("afterprint",done); }; window.addEventListener("afterprint",done); setTimeout(()=>{ window.print(); setTimeout(done,500); },300); return; }
+  toast("Menyiapkan file "+(fx==="docx"?"Word":fx.toUpperCase())+"…");
+  try{ if(fx==="pdf"){ if(typeof window.html2canvas!=="function") throw new Error("Modul PDF tidak termuat."); await saveBlob(base+".pdf",buildPdf(await hkPdfPages(htmls),{landscape:true,letter:true}),"application/pdf"); return; }
+    let model=[]; htmls.forEach((h,i)=>{ const m=xModel(null,`<div class="hkdoc">${h}</div>`,".hkpg",259); if(i) model.push({t:"pb"}); model=model.concat(m.model); m.st.remove(); });
+    const imgs=await xImages(model), t="Form Konfirmasi Habis Kontrak";
+    if(fx==="docx") await saveBlob(base+".docx",buildDocx(model,imgs,t,{landscape:true,letter:true}),"application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+    else await saveBlob(base+".odt",buildOdtForm(model,imgs,t,{landscape:true,letter:true}),"application/vnd.oasis.opendocument.text");
+  }catch(e){ console.error(e); toast("File gagal dibuat. "+(e.message||"")); } }
+document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.closest('[data-act="hk-out"],[data-act="hk-go"]'); if(!b) return; if(b.dataset.act==="hk-go"){ S.hk.ym=b.dataset.ym||""; go("hk"); } else hkOut(b.dataset.fmt); });
+document.addEventListener("change",ev=>{ const el=ev.target; if(S.route!=="hk") return; const H=S.hk;
+  if(el.id==="hkYm"){ H.ym=el.value||""; render(); } else if(el.id==="hkBag"){ H.bag=el.value; render(); } else if(el.id==="hkUrut"){ H.urut=el.value; render(); }
+  else if(el.id==="hkRows"){ H.rows=Math.min(14,Math.max(5,+el.value||11)); render(); } else if(el.dataset&&el.dataset.hkc){ H[el.dataset.hkc]=el.checked; render(); } });
+// ---------- jadwal karyawan hari ini (Track proses) ----------
+function jdSeg(k,iso){ const J=jdGet(), o=jdOf(k), dur=Math.round(J.dur*60), lib=kalOf(iso).some(e=>e.jenis==="libur"); if(!o.g) return null;
+  if(o.ns){ if(!J.ns.hari.includes(jdDow(iso))||lib) return {lib:lib?"Libur nasional":"Libur (non-shift)"}; const s=jdMin(o.jam); return s==null?null:{lbl:"Non-shift",s,e:s+dur}; }
+  const d=jdDay(iso); if(d.L===o.g) return {lib:"Libur grup"}; for(const [sh,l] of [["P","Pagi"],["S","Siang"],["M","Malam"]]) if(d[sh].includes(o.g)){ const s=jdMin(o.pola[sh]); return s==null?null:{lbl:l,s,e:s+dur}; } return null; }
+function jdSegTxt(x){ return !x?"–":x.lib?x.lib:`${x.lbl} ${jdHm(x.s)}–${jdHm(x.e)}`; }
+function tpJadwalBox(t){ const k=kByNrp(t.nrp); if(!k) return ""; const o=jdOf(k); if(!o.g) return `<div class="tpjd muted">Jadwal kerja belum diketahui (grup / shift belum terisi di Master karyawan).</div>`;
+  const today=todayISO(), now=new Date(), nm=now.getHours()*60+now.getMinutes(), T=jdSeg(k,today), Y=jdSeg(k,addDays(today,-1)), dd=m=>{ const h=Math.floor(m/60), mm=m%60; return (h?h+" jam ":"")+(mm||!h?mm+" menit":""); };
+  let st="", cls="gray";
+  if(Y&&!Y.lib&&Y.e>1440&&nm<Y.e-1440){ st=`Masih di dalam · shift ${Y.lbl} kemarin, pulang ${jdHm(Y.e)}`; cls="green"; }
+  else if(!T){ st="Tidak terjadwal"; } else if(T.lib){ st=T.lib+" hari ini"; }
+  else if(nm<T.s){ st=`Akan masuk ${jdHm(T.s)} (± ${dd(T.s-nm)} lagi)`; cls="amber"; }
+  else if(nm<T.e){ st=`Sedang bekerja · pulang ${jdHm(T.e)}`; cls="green"; } else { st=`Sudah pulang ${jdHm(T.e)}`; }
+  const dt=new Date(today+"T00:00:00"), ab=t.tglAbsen?tpRange(t.tglAbsen,t.tglAbsen2).filter(d=>d!==today).slice(0,7):[];
+  return `<div class="tpjd"><span>Jadwal hari ini (${TP_HARI[dt.getDay()]} ${tpDM(today)}): <b>${esc(jdSegTxt(T))}</b>${o.g!=="N"?` · Grup ${o.g}`:""}</span> <span class="chip ${cls}">${esc(st)}</span>${ab.length?`<div class="muted" style="font-size:12.5px;margin-top:2px">Jadwal tgl absen: ${ab.map(d=>`${TP_HARI[new Date(d+"T00:00:00").getDay()]} ${tpDM(d)} <b>${esc(jdSegTxt(jdSeg(k,d)))}</b>`).join(" · ")}</div>`:""}</div>`; }
 function viewRingkasan(){
   if(!S.loaded) return `<h1>Ringkasan K3</h1><p class="muted">Memuat data…</p>`;
   const today=todayISO(), y=today.slice(0,4), inc=[...S.inc.values()], tahun=inc.filter(r=>(r.tglKej||"").startsWith(y));
@@ -1810,6 +1892,7 @@ function viewRingkasan(){
    <button class="tile" data-go="investigasi"><span class="num">${draft}</span>Investigasi belum final</button>
    <button class="tile ${lewat?"warn":""}" data-go="tindakan"><span class="num">${lewat}</span>Tindakan perbaikan lewat target</button>
    <button class="tile ${apdBelum+apdHabis?"warn":""}" data-go="beranda"><span class="num">${apdBelum+apdHabis}</span>Karyawan dengan APD bermasalah</button>
+   ${(()=>{ const ym=today.slice(0,7), l=hkLists(ym,S.unit); return `<button class="tile ${l.a.length||l.b.length?"warn":""}" data-act="hk-go" data-ym="${ym}"><span class="num">${l.a.length}</span>Habis kontrak ${esc(hkBlnTxt(ym))}${l.b.length?` <span class="muted" style="display:block;font-size:12.5px">+ ${l.b.length} kode M habis ${esc(hkBlnTxt(l.ymB))}</span>`:""}</button>`; })()}
   </div>
   <div class="cols2">
    <section class="panel"><h2>Kejadian tahun ${y} per kategori</h2><table class="mini"><tbody>${cnt.map(([s,n])=>`<tr><td>${esc(s)}</td><td class="num" style="text-align:right">${n||`<span class="muted">0</span>`}</td></tr>`).join("")}</tbody></table></section>
@@ -2666,7 +2749,7 @@ function xCell(td){ const cs=getComputedStyle(td), r=td.getBoundingClientRect();
   const bgc=cs.backgroundColor, m=bgc&&bgc.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/), bg=m&&(m[4]==null||+m[4]>0.5)&&!(+m[1]>250&&+m[2]>250&&+m[3]>250)?[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,"0")).join(""):"";
   return {span:td.colSpan||1,rspan:td.rowSpan||1,bg,blocks:xBlocks(td),align:cs.textAlign==="center"?"center":cs.textAlign==="right"||cs.textAlign==="end"?"right":"left",valign:cs.verticalAlign==="top"?"top":"center",
     border:parseFloat(cs.borderTopWidth)>0||parseFloat(cs.borderLeftWidth)>0,bottom:parseFloat(cs.borderBottomWidth)||0,head:td.tagName==="TH",w:r.width/MMPX,h:r.height/MMPX}; }
-function xTable(t){ const rows=[...t.rows].map(tr=>({head:tr.parentElement.tagName==="THEAD",h:tr.getBoundingClientRect().height/MMPX,cells:[...tr.cells].map(xCell)}));
+function xTable(t){ const rows=[...t.rows].map(tr=>({head:tr.parentElement.tagName==="THEAD",h:tr.dataset.h?+tr.dataset.h:tr.getBoundingClientRect().height/MMPX,kh:tr.classList.contains("kh"),cells:[...tr.cells].map(xCell)}));
   const full=rows.filter(r=>r.cells.every(c=>c.span===1)).sort((a,b)=>b.cells.length-a.cells.length)[0]||rows[0];
   const cols=full?full.cells.map(c=>c.w):[190];
   return {t:"table",cols,rows,border:rows.some(r=>r.cells.some(c=>c.border))}; }
@@ -2705,12 +2788,12 @@ function dxTable(t,ctx){ const B=t.border?"single":"nil", sz=t.border?4:0;
       const bd=t.rule?`<w:tcBorders><w:bottom w:val="single" w:sz="${Math.round(t.rule*6)}" w:space="0" w:color="000000"/></w:tcBorders>`:"";
       const inner=c.blocks.length?dxBlocks(c.blocks,ctx,c.align):`<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:rPr><w:sz w:val="12"/></w:rPr></w:pPr></w:p>`;
       return pre+`<w:tc><w:tcPr><w:tcW w:w="${TW(w)}" w:type="dxa"/>${c.span>1?`<w:gridSpan w:val="${c.span}"/>`:""}${vmS}${bd}${shd}<w:vAlign w:val="${c.valign==="top"?"top":"center"}"/></w:tcPr>${inner}</w:tc>`; }).join("")+vm(ci)[0];
-    return `<w:tr><w:trPr><w:cantSplit/>${r.head?"<w:tblHeader/>":""}${r.h>6.5&&!r.cells.some(c=>c.blocks.length)?`<w:trHeight w:val="${TW(r.h)}" w:hRule="atLeast"/>`:""}</w:trPr>${cells}</w:tr>`; }).join("");
+    return `<w:tr><w:trPr><w:cantSplit/>${r.head?"<w:tblHeader/>":""}${r.h>6.5&&(r.kh||!r.cells.some(c=>c.blocks.length))?`<w:trHeight w:val="${TW(r.h)}" w:hRule="atLeast"/>`:""}</w:trPr>${cells}</w:tr>`; }).join("");
   return `<w:tbl><w:tblPr><w:tblW w:w="${TW(t.cols.reduce((a,x)=>a+x,0))}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(s=>`<w:${s} w:val="${B}" w:sz="${sz}" w:space="0" w:color="000000"/>`).join("")}</w:tblBorders><w:tblCellMar><w:top w:w="${t.border?20:0}" w:type="dxa"/><w:left w:w="${t.border?57:0}" w:type="dxa"/><w:bottom w:w="${t.border?20:0}" w:type="dxa"/><w:right w:w="${t.border?57:0}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid}</w:tblGrid>${rows}</w:tbl><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="120" w:lineRule="exact"/><w:rPr><w:sz w:val="4"/></w:rPr></w:pPr></w:p>`; }
 function buildDocx(model,imgs,title,opt){ opt=opt||{};
   const ctx={n:0}, body=dxBlocks(model,ctx);
   const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}<w:sectPr>${opt.landscape?'<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>':'<w:pgSz w:w="11906" w:h="16838"/>'}<w:pgMar w:top="567" w:right="567" w:bottom="567" w:left="567" w:header="284" w:footer="284" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}<w:sectPr>${opt.letter?'<w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/>':opt.landscape?'<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>':'<w:pgSz w:w="11906" w:h="16838"/>'}<w:pgMar w:top="567" w:right="567" w:bottom="567" w:left="567" w:header="284" w:footer="284" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="16"/><w:szCs w:val="16"/><w:lang w:val="id-ID"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="57" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="57" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
   const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -2745,7 +2828,7 @@ function buildOdtForm(model,imgs,title,opt){ opt=opt||{};
       :t.rule?sty("CellR",`<style:style style:name="⟦N⟧" style:family="table-cell"><style:table-cell-properties fo:padding="0cm" fo:border="none" fo:border-bottom="1.5pt solid #000000" style:vertical-align="top"/></style:style>`)
       :sty("CellN",`<style:style style:name="⟦N⟧" style:family="table-cell"><style:table-cell-properties fo:padding="0cm" fo:border="none" style:vertical-align="top"/></style:style>`);
     const pend=[]; const rowsXml=t.rows.map((r,ri)=>{ const rs=tname+"r"+ri, empty=!r.cells.some(c=>c.blocks.length);
-      sty(rs,`<style:style style:name="⟦N⟧" style:family="table-row"><style:table-row-properties${empty&&r.h>6.5?` style:min-row-height="${(r.h/10).toFixed(2)}cm"`:""} fo:keep-together="always"/></style:style>`);
+      sty(rs,`<style:style style:name="⟦N⟧" style:family="table-row"><style:table-row-properties${(empty||r.kh)&&r.h>6.5?` style:min-row-height="${(r.h/10).toFixed(2)}cm"`:""} fo:keep-together="always"/></style:style>`);
       let ci=0; const cov=()=>{ let o=""; while(pend[ci]>0){ pend[ci]--; o+="<table:covered-table-cell/>"; ci++; } return o; };
       const cells=r.cells.map(c=>{ const pre=cov(); if((c.rspan||1)>1) for(let k=ci;k<ci+c.span;k++) pend[k]=c.rspan-1; ci+=c.span; const cs=t.border?cellB(c.bg,c.valign):cell;
         return pre+`<table:table-cell table:style-name="${cs}" office:value-type="string"${c.span>1?` table:number-columns-spanned="${c.span}"`:""}${(c.rspan||1)>1?` table:number-rows-spanned="${c.rspan}"`:""}>${c.blocks.length?blocks(c.blocks,c.align):`<text:p text:style-name="${pst({size:6,align:"left"})}"/>`}</table:table-cell>${c.span>1?"<table:covered-table-cell/>".repeat(c.span-1):""}`; }).join("")+cov();
@@ -2758,7 +2841,7 @@ function buildOdtForm(model,imgs,title,opt){ opt=opt||{};
   const content=`<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content ${NS}><office:font-face-decls><style:font-face style:name="Arial" svg:font-family="Arial" style:font-family-generic="swiss"/><style:font-face style:name="Times New Roman" svg:font-family="&apos;Times New Roman&apos;" style:font-family-generic="roman"/></office:font-face-decls><office:automatic-styles><style:style style:name="frBc" style:family="graphic"><style:graphic-properties style:vertical-pos="middle" style:vertical-rel="line" fo:border="none" fo:padding="0cm"/></style:style>${[...auto.values()].join("")}</office:automatic-styles><office:body><office:text>${body}</office:text></office:body></office:document-content>`;
   const styles=`<?xml version="1.0" encoding="UTF-8"?>
-<office:document-styles ${NS}><office:font-face-decls><style:font-face style:name="Arial" svg:font-family="Arial" style:font-family-generic="swiss"/><style:font-face style:name="Times New Roman" svg:font-family="&apos;Times New Roman&apos;" style:font-family-generic="roman"/></office:font-face-decls><office:styles><style:default-style style:family="paragraph"><style:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0cm"/><style:text-properties style:font-name="Arial" fo:font-size="8pt" fo:language="id" fo:country="ID"/></style:default-style><style:style style:name="Standard" style:family="paragraph" style:class="text"/></office:styles><office:automatic-styles><style:page-layout style:name="pmA4"><style:page-layout-properties fo:page-width="${opt.landscape?"29.7cm":"21cm"}" fo:page-height="${opt.landscape?"21cm":"29.7cm"}" style:print-orientation="${opt.landscape?"landscape":"portrait"}" fo:margin-top="1cm" fo:margin-bottom="1cm" fo:margin-left="1cm" fo:margin-right="1cm"/></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pmA4"/></office:master-styles></office:document-styles>`;
+<office:document-styles ${NS}><office:font-face-decls><style:font-face style:name="Arial" svg:font-family="Arial" style:font-family-generic="swiss"/><style:font-face style:name="Times New Roman" svg:font-family="&apos;Times New Roman&apos;" style:font-family-generic="roman"/></office:font-face-decls><office:styles><style:default-style style:family="paragraph"><style:paragraph-properties fo:margin-top="0cm" fo:margin-bottom="0cm"/><style:text-properties style:font-name="Arial" fo:font-size="8pt" fo:language="id" fo:country="ID"/></style:default-style><style:style style:name="Standard" style:family="paragraph" style:class="text"/></office:styles><office:automatic-styles><style:page-layout style:name="pmA4"><style:page-layout-properties fo:page-width="${opt.letter?"27.94cm":opt.landscape?"29.7cm":"21cm"}" fo:page-height="${opt.letter?"21.59cm":opt.landscape?"21cm":"29.7cm"}" style:print-orientation="${opt.landscape?"landscape":"portrait"}" fo:margin-top="1cm" fo:margin-bottom="1cm" fo:margin-left="1cm" fo:margin-right="1cm"/></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pmA4"/></office:master-styles></office:document-styles>`;
   const meta=`<?xml version="1.0" encoding="UTF-8"?>
 <office:document-meta ${NS}><office:meta><dc:title>${ox(title)}</dc:title><meta:generator>K3 Dewasutratex</meta:generator><meta:creation-date>${new Date().toISOString().slice(0,19)}</meta:creation-date></office:meta></office:document-meta>`;
   const manifest=`<?xml version="1.0" encoding="UTF-8"?>
@@ -2773,7 +2856,7 @@ function buildPdf(pages,opt){ opt=opt||{};
   const push=x=>{ const b=typeof x==="string"?enc.encode(x):x; parts.push(b); len+=b.length; };
   const obj=(n,fn)=>{ offs[n]=len; push(n+" 0 obj\n"); fn(); push("\nendobj\n"); };
   push("%PDF-1.4\n"); push(new Uint8Array([37,226,227,207,211,10]));
-  const N=pages.length, W=opt.landscape?841.89:595.28, H=opt.landscape?595.28:841.89, m=28.35;
+  const N=pages.length, W=opt.letter?(opt.landscape?792:612):opt.landscape?841.89:595.28, H=opt.letter?(opt.landscape?612:792):opt.landscape?595.28:841.89, m=28.35;
   obj(1,()=>push("<< /Type /Catalog /Pages 2 0 R >>"));
   obj(2,()=>push(`<< /Type /Pages /Kids [${pages.map((_,i)=>(3+i*3)+" 0 R").join(" ")}] /Count ${N} >>`));
   pages.forEach((p,i)=>{ const pn=3+i*3; let dw=W-2*m, dh=dw*p.h/p.w; if(dh>H-2*m){ dh=H-2*m; dw=dh*p.w/p.h; }
@@ -2919,7 +3002,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest&&ev.target.clo
   else if(a==="tp-sdel"){ const s=t.suratL[+b.dataset.i]; if(!s) return; t.suratL.splice(+b.dataset.i,1); t.hari.forEach(h=>{ if(h.surat===s.id) h.surat=""; }); render(); }
   else if(a==="tp-hsame"){ const k=[...(t.hari[0].kode||[])]; t.hari.forEach(h=>h.kode=[...k]); render(); } });
 document.addEventListener("input",ev=>{ const el=ev.target; if(!el.dataset) return; const t=S.tp;
-  if(el.dataset.tps&&el.type==="text"){ const [i,f]=el.dataset.tps.split("|"); const s=(t.suratL||[])[+i]; if(s) s[f]=el.value; return; }
+  if(el.dataset.tps&&el.type==="text"){ const [i,f]=el.dataset.tps.split("|"); const s=(t.suratL||[])[+i]; if(s){ s[f]=el.value; if(f==="jenis") document.querySelectorAll('select[data-tph$="|surat"] option').forEach(o=>{ if(o.value===s.id) o.textContent=(+i+1)+". "+(el.value.trim()||"(jenis belum diisi)"); }); } return; }
   if(el.dataset.tph&&el.type==="text"){ const [i,f]=el.dataset.tph.split("|"); const h=(t.hari||[])[+i]; if(h) h[f]=el.value; return; } });
 document.addEventListener("change",ev=>{ const el=ev.target; if(!el.dataset) return; const t=S.tp;
   if(el.dataset.tps&&el.type==="date"){ const [i,f]=el.dataset.tps.split("|"); const s=(t.suratL||[])[+i]; if(!s) return; s[f]=el.value; if(f==="dari"&&s.sampai&&s.sampai<s.dari) s.sampai=s.dari; tpSuratAssign(t,s); render(); return; }
@@ -2942,7 +3025,7 @@ function viewTrack(){
       ${picker("tp-nama","Nama",t.nama)}
       <label class="f"><span>KU</span><input type="text" data-tpf="ku" value="${v("ku")}" list="tpKuDL" maxlength="4"><datalist id="tpKuDL"><option value="M"><option value="H"><option value="M2"><option value="K"><option value="Z"></datalist></label>
       <label class="f"><span>Grup</span><input type="text" data-tpf="grup" value="${v("grup")}" list="tpGrDL" placeholder="Otomatis"><datalist id="tpGrDL"><option value="Non-shift">${"ABCDEFG".split("").map(x=>`<option value="Group ${x}">`).join("")}</datalist></label></div>
-     ${t.nrp?pndBox(t.nrp,t.nama):""}${t.nrp&&bantuMark(kByNrp(t.nrp))?`<div class="bantuinfo">${bantuMark(kByNrp(t.nrp))}${kByNrp(t.nrp).bantu.bagian?` · bagian di sini: <b>${esc(kByNrp(t.nrp).bantu.bagian)}</b>`:""}</div>`:""}${t.nrp?`<div class="tpact"><button type="button" class="btn small" data-pndadd="${esc(t.nrp)}">⚑ Tambah penanda</button><button type="button" class="btn small" data-pfnrp="${esc(t.nrp)}">Profil & riwayat proses</button>${(()=>{ const n=tpAll().filter(r=>r.nrp===t.nrp&&r.id!==t.id), y=todayISO().slice(0,4), ny=n.filter(r=>(r.tgl||"").startsWith(y)), m=ny.filter(r=>(r.kode||[]).includes("M")).length, sp=n.filter(r=>r.sp)[0]; return n.length?`<span class="muted" style="font-size:12.5px">${n.length} proses sebelumnya (${y}: ${ny.length}${m?`, mangkir ${m}`:""})${sp?` · terakhir ${esc(sp.sp)} ${fmt(sp.tgl)}`:""}</span>`:`<span class="muted" style="font-size:12.5px">Belum ada proses sebelumnya</span>`; })()}</div>`:""}${t.nrp&&(t.bagian||t.grup)?`<p class="tpinfo"><span>Bagian: <b>${esc(t.bagian||"–")}</b></span><span>Grup: <b>${esc(t.grup||"–")}</b></span>${t.ku?`<span>KU: <b>${esc(t.ku)}</b></span>`:""}</p>`:""}
+     ${t.nrp?tpJadwalBox(t):""}${t.nrp?pndBox(t.nrp,t.nama):""}${t.nrp&&bantuMark(kByNrp(t.nrp))?`<div class="bantuinfo">${bantuMark(kByNrp(t.nrp))}${kByNrp(t.nrp).bantu.bagian?` · bagian di sini: <b>${esc(kByNrp(t.nrp).bantu.bagian)}</b>`:""}</div>`:""}${t.nrp?`<div class="tpact"><button type="button" class="btn small" data-pndadd="${esc(t.nrp)}">⚑ Tambah penanda</button><button type="button" class="btn small" data-pfnrp="${esc(t.nrp)}">Profil & riwayat proses</button>${(()=>{ const n=tpAll().filter(r=>r.nrp===t.nrp&&r.id!==t.id), y=todayISO().slice(0,4), ny=n.filter(r=>(r.tgl||"").startsWith(y)), m=ny.filter(r=>(r.kode||[]).includes("M")).length, sp=n.filter(r=>r.sp)[0]; return n.length?`<span class="muted" style="font-size:12.5px">${n.length} proses sebelumnya (${y}: ${ny.length}${m?`, mangkir ${m}`:""})${sp?` · terakhir ${esc(sp.sp)} ${fmt(sp.tgl)}`:""}</span>`:`<span class="muted" style="font-size:12.5px">Belum ada proses sebelumnya</span>`; })()}</div>`:""}${t.nrp&&(t.bagian||t.grup)?`<p class="tpinfo"><span>Bagian: <b>${esc(t.bagian||"–")}</b></span><span>Grup: <b>${esc(t.grup||"–")}</b></span>${t.ku?`<span>KU: <b>${esc(t.ku)}</b></span>`:""}</p>`:""}
      <label class="f"><span>Alasan</span><input type="text" data-tpf="alasan" value="${v("alasan")}" placeholder="Misal: Demam, istri melahirkan, ban bocor, lepas ketokan"></label>
      <div class="tpr2"><label class="f"><span>Tanggal absen</span><input type="date" data-tpf="tglAbsen" value="${v("tglAbsen")}"></label>
       <label class="f"><span>Sampai tanggal</span><input type="date" data-tpf="tglAbsen2" value="${v("tglAbsen2")}" min="${v("tglAbsen")}"></label>
@@ -3135,6 +3218,7 @@ function viewMaster(){
    <p class="sub">Satu data karyawan untuk semua fitur: Kartu APD, kecelakaan & investigasi, Kotak P3K, dan Track proses. Angka di bawah: <b>${esc(S.unit==="ALL"?"gabungan semua unit":unitName(S.unit))}</b>${nBantu?` · tidak termasuk <button class="linkbtn" data-go="bantu">${nBantu} karyawan diperbantukan dari unit lain</button>`:""}.</p>
    <div class="tiles"><button class="tile" data-msf="all"><span class="num">${aktif.length.toLocaleString("id-ID")}</span>Karyawan aktif</button>
     <button class="tile" data-msf="kontrak"><span class="num">${kontrak.toLocaleString("id-ID")}</span>Karyawan kontrak</button>
+    ${(()=>{ const ym=todayISO().slice(0,7), l=hkLists(ym,S.unit); return `<button class="tile ${l.a.length||l.b.length?"warn":""}" data-act="hk-go" data-ym="${ym}"><span class="num">${l.a.length}</span>Habis kontrak ${esc(hkBlnTxt(ym))}${l.b.length?` · +${l.b.length} kode M`:""}</button>`; })()}
     <button class="tile ${habis?"warn":""}" data-msf="habis"><span class="num">${habis}</span>Kontrak berakhir ≤ 30 hari</button>
     <button class="tile ${kurang?"warn":""}" data-msf="kurang"><span class="num">${kurang.toLocaleString("id-ID")}</span>Data belum lengkap</button></div>
    <div class="toolbar"><input type="search" id="msQ" placeholder="Cari NRP, nama, NIK, kode bagian" value="${esc(f.q)}" aria-label="Cari karyawan">
