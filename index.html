@@ -534,6 +534,7 @@ body.hprole nav.side [data-navg="track"],body.hprole nav.side .navgrp[data-navg=
 .hkt td{border:.6pt solid #000;padding:.5mm .8mm;height:13.2mm;vertical-align:middle;font-size:7.5pt;overflow-wrap:anywhere}.hkt td.c{text-align:center}.hkt td.al{vertical-align:top;font-size:7pt;line-height:1.25}.hkt td.al>div,#xStage .hkt td.al>div{line-height:3mm;margin:0;padding:0;min-height:0}.hkas{color:#000}
 .hknote{margin:1.5mm 0 0;font-size:7.5pt}.hkft{text-align:center;font-size:8pt;margin-top:3mm}
 .tpjd{margin:6px 0 2px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.tpjd>div{flex-basis:100%}
+.impgone{border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}.impgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}.impgi{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:center;padding:5px 0;border-top:1px dashed var(--line)}.impdiff select{width:auto!important;max-width:100%;min-height:34px!important;height:34px;padding:2px 8px!important;font-size:13px!important}
 .ptrckt tr.g td{background:#eeeeee}.ptrlpk{margin-top:2mm}.ptrlpk th{background:#d9d9d9}.ptrckt tr{break-inside:avoid}
 .ptrlp{margin:0 0 2mm}.ptrlp b{display:block}.ptrlp div{border-bottom:.6pt solid #000;padding:.5mm 0 1mm;min-height:4mm}
 .ptrsg4{margin-top:5mm;table-layout:fixed;break-inside:avoid}.ptrsg4 td{border:0;text-align:center;vertical-align:top;width:25%}
@@ -1159,7 +1160,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.7 · 10/12/2026 (penanggung penggantian P3K)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.8 · 10/12/2026 (impor kotak: catat barcode lama)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -2490,20 +2491,30 @@ function dlgImportP3k(p,fname){
     const lain=newB.filter(bc=>isiOf.has(bc)&&isiOf.get(bc)!==b.kode&&!fileKodes.has(isiOf.get(bc))).map(bc=>({bc,kotak:isiOf.get(bc)}));
     const cnt={}; b.isi.forEach(x=>cnt[x.kode]=(cnt[x.kode]||0)+1); const kurang=p3kItems().filter(it=>it.std&&(cnt[it.kode]||0)<it.std).map(it=>`${it.nama} ${cnt[it.kode]||0}/${it.std}`);
     return {b,add,gone,konf,lain,kurang}; });
-  const nKonf=plan.reduce((s,x)=>s+x.konf.length,0);
+  const nKonf=plan.reduce((s,x)=>s+x.konf.length,0), nGone=plan.reduce((s,x)=>s+x.gone.length,0), nGoneB=plan.filter(x=>x.gone.length).length;
+  const goneGrp=x=>{ const cur=S.kotak.get(x.b.kode), m=new Map(); x.gone.forEach(bc=>{ const z=((cur&&cur.isi)||[]).find(q=>q.bc===bc)||{bc}; const g=m.get(z.kode)||[]; g.push(z); m.set(z.kode,g); }); return [...m].map(([kode,L])=>({kode,L})); };
+  const GOPT=[["terpakai","Catat terpakai"],["hilang","Catat hilang"],["hapus","Hapus saja (tanpa catatan)"]];
+  const gsel=(attr,inherit,exp)=>`<select ${attr} style="min-width:0;max-width:100%">${inherit?`<option value="">${inherit}</option>`:""}${GOPT.map(([v,t])=>`<option value="${v}" ${!inherit&&v==="terpakai"?"selected":""}>${t}</option>`).join("")}${exp?`<option value="exp">Catat ditarik (kadaluarsa)</option>`:""}</select>`;
   openDlg(`<header><h2>Impor data kotak P3K</h2><p class="hint" style="margin:4px 0 0">Sumber: ${esc(sumber)}</p></header><div class="body"><ul style="margin:0 0 8px;padding-left:18px">
    ${boxes.length?`<li>${boxes.length} kotak: ${baru} kotak baru, ${boxes.length-baru} kotak diperbarui datanya.</li>`:""}
    ${plan.length?`<li>Isi barcode untuk <b>${plan.length} kotak</b> disamakan dengan file. Tanggal expire yang sudah tercatat dipertahankan bila file tidak memuatnya. Riwayat pemeriksaan dan item keluar tetap disimpan, dan setiap perubahan isi dicatat di <b>Riwayat update isi</b> kotak.</li>`:""}
    ${set&&set.items?`<li>Master item: ${set.items.length} item (item dengan No. Stock yang sama diperbarui).</li>`:""}</ul>
    ${nKonf?`<div class="impwarn"><b>⚠ ${nKonf} barcode di file sudah tercatat keluar</b> (terpakai/hilang/ditarik) di program ini. Kemungkinan pengeluarannya belum diinput di Program P3K. Barcode ini <b>tidak dimasukkan</b> ke isi kotak kecuali Anda centang (misalnya bila memang sudah diisi ulang dengan barcode yang sama).</div>`:""}
+   ${nGone?`<div class="impgone"><b>${nGone} barcode lama tidak ada lagi di file</b> (${nGoneB} kotak). Tentukan apa yang dicatat untuk barcode tersebut:
+     <div class="impgrid"><label class="f"><span>Pilihan umum (semua kotak)</span>${gsel('id="impGoneAll"',"",false)}</label><label class="f"><span>Tanggal dicatat keluar</span><input type="date" id="impGoneTgl" value="${todayISO()}"></label></div>
+     <p class="hint" style="margin:6px 0 0">Pilihan umum berlaku untuk semua kotak. Bila ada kotak atau jenis item yang berbeda, ubah di rincian kotak di bawah. Barcode yang dicatat terpakai/hilang/ditarik masuk ke riwayat item keluar, laporan pemakaian, dan laporan untuk gudang dengan keterangan "dicatat saat impor".</p></div>`:""}
    ${plan.map((x,pi)=>`<details class="impdiff" ${x.konf.length||x.lain.length?"open":""}><summary><b>${esc(x.b.kode)}</b> · ${x.b.isi.length} barcode di file · <span style="color:var(--green)">${x.add.length} baru</span> · <span style="color:var(--red)">${x.gone.length} tidak ada lagi</span> · ${x.b.isi.length-x.add.length} sama${x.konf.length?` · <b style="color:var(--red)">${x.konf.length} bentrok</b>`:""}</summary>
      ${x.konf.length?`<div style="margin:6px 0 0">${x.konf.map(c=>`<label class="cb" style="font-size:13px"><input type="checkbox" data-impkonf="${pi}|${esc(c.bc)}"> <span><b class="num">${esc(c.bc)}</b> ${esc(itemOf(c.k.kode).nama)} – tercatat <b>${esc(((KELUAR[c.k.kat]||[c.k.kat])[0]||"").toLowerCase())}</b> ${fmt(c.k.tgl)}${c.k.kotak!==x.b.kode?" dari kotak "+esc(c.k.kotak):""}. Centang untuk tetap memasukkan.</span></label>`).join("")}</div>`:""}
      ${x.lain.length?`<p style="margin:6px 0 0;font-size:13px;color:var(--amber)"><b>Terdaftar di kotak lain:</b> ${x.lain.map(l=>esc(l.bc)+" ("+esc(l.kotak)+")").join(", ")}</p>`:""}
      ${x.add.length?`<p style="margin:6px 0 0;font-size:13px"><b>Baru:</b> ${x.add.filter(bc=>!x.konf.some(c=>c.bc===bc)).map(esc).join(", ")||"–"}</p>`:""}
-     ${x.gone.length?`<p style="margin:6px 0 0;font-size:13px"><b>Tidak ada lagi di file (dihapus dari isi kotak):</b> ${x.gone.map(esc).join(", ")}</p>`:""}
+     ${x.gone.length?`<div style="margin:8px 0 0;font-size:13px"><div class="impgi" style="border-top:0"><b>Tidak ada lagi di file – kotak ini:</b>${gsel(`data-impgk="${pi}" aria-label="Pilihan kotak ${esc(x.b.kode)}"`,"Ikut pilihan umum",false)}</div>
+       ${goneGrp(x).map(g=>`<div class="impgi"><span>${esc(itemOf(g.kode).nama)} <b>×${g.L.length}</b> <span class="muted num">${g.L.map(z=>esc(z.bc)).join(", ")}</span></span>${gsel(`data-impgi="${pi}|${esc(g.kode)}"`,"Ikut pilihan kotak",ggHasExp({kode:g.kode,exp:g.L[0].exp}))}</div>`).join("")}</div>`:""}
      ${x.kurang.length?`<p class="muted" style="margin:6px 0 0;font-size:12.5px">Di bawah standar menurut file: ${x.kurang.map(esc).join("; ")}</p>`:""}</details>`).join("")}
    <p class="hint" style="margin:8px 0 0">Data karyawan, Kartu APD, APAR, dan kecelakaan kerja tidak berubah. Sebaiknya unduh backup sebelum impor besar.</p></div>${foot("Impor")}`, async f=>{
     const ok=new Set([...f.querySelectorAll("[data-impkonf]:checked")].map(c=>c.dataset.impkonf));
+    const gAll=(f.querySelector("#impGoneAll")||{}).value||"hapus", gTgl=(f.querySelector("#impGoneTgl")||{}).value||todayISO(), gK={}, gI={};
+    f.querySelectorAll("[data-impgk]").forEach(e=>{ if(e.value) gK[e.dataset.impgk]=e.value; }); f.querySelectorAll("[data-impgi]").forEach(e=>{ if(e.value) gI[e.dataset.impgi]=e.value; });
+    const gSt=(pi,kode)=>gI[pi+"|"+kode]||gK[pi]||gAll;
     if(set){ const list=clone(p3kItems()); (set.items||[]).forEach(it=>{ const ix=list.findIndex(x=>x.kode===it.kode); if(ix>=0) list[ix]=Object.assign(list[ix],it); else list.push(it); });
       await S.db.doc("pengaturan/p3k").set({items:list,interval:+set.interval||p3kInterval()}); }
     const now=new Date().toISOString(), oleh=(typeof akMyName==="function"?akMyName():S.uid)||"";
@@ -2513,19 +2524,24 @@ function dlgImportP3k(p,fname){
       if(pi>=0){ const x=plan[pi], skip=x.konf.filter(c=>!ok.has(pi+"|"+c.bc)).map(c=>c.bc), old=new Map(((cur&&cur.isi)||[]).map(y=>[y.bc,y]));
         n.isi=b.isi.filter(y=>!skip.includes(y.bc)).map(y=>{ const o=old.get(y.bc)||{}; return Object.assign({},o,y,{exp:y.exp||o.exp||"",masuk:y.masuk||o.masuk||""}); });
         const nm=bc=>{ const z=b.isi.find(q=>q.bc===bc)||((cur&&cur.isi)||[]).find(q=>q.bc===bc)||{}; return {bc,kode:z.kode||""}; };
-        (n.isiLog=n.isiLog||[]).push({id:uidGen("il"),tgl:now,sumber,oleh,sebelum:old.size,sesudah:n.isi.length,tambah:x.add.filter(bc=>!skip.includes(bc)).map(nm),hapus:x.gone.map(nm),
+        const pid="imp-"+uidGen("pm"), klr=[]; x.gone.forEach(bc=>{ const z=old.get(bc)||{bc}, st=gSt(pi,z.kode); if(st==="hapus") return;
+          klr.push({bc,kode:z.kode||"",exp:z.exp||"",kat:st,nrp:"",pengguna:"",alasan:"Dicatat saat impor data kotak ("+sumber+")",tgl:gTgl,tglPakai:"",pid,petugas:S.uid,impor:true}); });
+        if(klr.length) n.keluar=(n.keluar||[]).concat(klr); const kset=new Set(klr.map(k=>k.bc));
+        (n.isiLog=n.isiLog||[]).push({id:uidGen("il"),tgl:now,sumber,oleh,sebelum:old.size,sesudah:n.isi.length,tambah:x.add.filter(bc=>!skip.includes(bc)).map(nm),hapus:x.gone.filter(bc=>!kset.has(bc)).map(nm),keluar:klr.map(k=>Object.assign(nm(k.bc),{kat:k.kat})),
           lewati:skip.map(bc=>{ const k=keluarOf.get(bc); return Object.assign(nm(bc),{alasan:"tercatat "+(((KELUAR[k.kat]||[""])[0])||"").toLowerCase()+" "+fmt(k.tgl)}); })}); }
       STORE["kotak/"+b.kode]=n; }
-    await persist(); notify(); go("p3k"); toast(`Impor selesai: ${boxes.length} kotak${plan.length?`, isi ${plan.length} kotak diperbarui`:""}.`); });
+    const nK=boxes.reduce((a,b)=>a+((STORE["kotak/"+b.kode].keluar||[]).filter(k=>k.impor&&k.tgl===gTgl&&String(k.alasan||"").includes(sumber)).length),0);
+    await persist(); notify(); go("p3k"); toast(`Impor selesai: ${boxes.length} kotak${plan.length?`, isi ${plan.length} kotak diperbarui`:""}${nK?`, ${nK} barcode lama dicatat keluar`:""}.`); });
 }
 function isiLogPanel(b){ const L=(b.isiLog||[]).slice().reverse(); if(!L.length) return "";
   const nm=x=>esc(x.bc)+(x.kode?` <span class="muted">${esc(itemOf(x.kode).nama)}</span>`:"");
   return `<section class="panel"><details><summary><h2 style="margin:0;display:inline">Riwayat update isi</h2> <span class="muted">(${L.length})</span></summary>
    ${L.map(l=>`<div class="ilrow"><div><b>${(()=>{ const d=new Date(l.tgl); return fmt(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))+" "+d.toTimeString().slice(0,5); })()}</b> · ${esc(l.sumber||"")}${l.oleh?" · oleh "+esc(l.oleh):""} · isi ${l.sebelum} → ${l.sesudah}</div>
      ${l.tambah.length?`<div><span class="chip green">+${l.tambah.length} ditambahkan</span> ${l.tambah.map(nm).join(", ")}</div>`:""}
+     ${(l.keluar||[]).length?`<div><span class="chip amber">−${l.keluar.length} dicatat keluar</span> ${l.keluar.map(x=>nm(x)+" ("+esc(((KELUAR[x.kat]||[x.kat])[0]||"").toLowerCase())+")").join(", ")}</div>`:""}
      ${l.hapus.length?`<div><span class="chip red">−${l.hapus.length} dihapus</span> ${l.hapus.map(nm).join(", ")}</div>`:""}
      ${(l.lewati||[]).length?`<div><span class="chip amber">${l.lewati.length} dilewati</span> ${l.lewati.map(x=>nm(x)+(x.alasan?" ("+esc(x.alasan)+")":"")).join(", ")}</div>`:""}
-     ${!l.tambah.length&&!l.hapus.length&&!(l.lewati||[]).length?`<div class="muted">Tidak ada perubahan isi.</div>`:""}</div>`).join("")}</details></section>`; }
+     ${!l.tambah.length&&!l.hapus.length&&!(l.lewati||[]).length&&!(l.keluar||[]).length?`<div class="muted">Tidak ada perubahan isi.</div>`:""}</div>`).join("")}</details></section>`; }
 
 function exportP3k(){ const rows=[["No","Kode kotak","Kode bagian","Bagian","Penempatan","Isi","Standar","Kurang","Kadaluarsa","Pemeriksaan terakhir",...p3kItems().map(i=>i.kode+" "+i.nama)]];
   boxList().forEach(b=>{ const s=boxStat(b); rows.push([b.urut,b.kode,b.bagianKode,b.bagian,b.penempatan,s.ada,s.std,s.kurangQty,s.exp,s.last||"",...p3kItems().map(i=>(s.items.find(x=>x.kode===i.kode)||{}).ada||0)]); });
