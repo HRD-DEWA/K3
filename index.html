@@ -2259,6 +2259,7 @@ function guessKode(bc){ const p=String(bc||"").slice(0,2).toUpperCase(), c=p3kIt
 function addMonths(iso,n){ const [y,m,d]=iso.split("-").map(Number); const t=new Date(y,m-1+n,1); const last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(); return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(Math.min(d,last)); }
 // ---------- penanggung penggantian item keluar kotak P3K ----------
 const GG={pembelian:["Diganti Pembelian","green"],perusahaan:["Diganti perusahaan (terpakai)","green"],telat:["Diganti pemeriksa – terlambat tarik","red"],lewat:["Dibeli pemeriksa – lewat kadaluarsa","red"],bagian:["Tanggung jawab bagian (hilang)","amber"]};
+function ggHasExp(x){ const it=p3kItems().find(i=>i.kode===x.kode); return it?!!it.exp:!!x.exp; }
 function ggBatas(){ const v=+((STORE["pengaturan/p3k"]||{}).batasTarik); return v>0&&v<=12?v:3; }
 function ggExp(x){ return x.expBenar||x.exp||""; }
 function ggAuto(x){ if(x.kat==="hilang") return "bagian"; if(x.kat==="terpakai") return "perusahaan"; const e=ggExp(x), t=x.tgl||todayISO(); if(!e) return "pembelian"; if(e<t) return "lewat"; if(t>=addMonths(e,-ggBatas())) return "telat"; return "pembelian"; }
@@ -2266,7 +2267,7 @@ function ggKelas(x){ return x.gg&&GG[x.gg]?x.gg:ggAuto(x); }
 function ggMemo(x){ const k=ggKelas(x); return k==="pembelian"||k==="perusahaan"; }
 function ggPemeriksa(x){ const k=ggKelas(x); return k==="telat"||k==="lewat"; }
 function ggSisa(x){ const e=ggExp(x), t=x.tgl; if(!e||!t||x.kat!=="exp") return ""; const d=daysBetween(t,e); return d<0?`lewat ${-d} hari`:`${d} hari sebelum exp`; }
-function ggBelumBeli(){ const out=[]; S.kotak.forEach(b=>(b.keluar||[]).forEach(x=>{ if((x.kat==="exp")&&ggPemeriksa(x)&&!x.beli) out.push(x); })); return out; }
+function ggBelumBeli(){ const out=[]; S.kotak.forEach(b=>(b.keluar||[]).forEach(x=>{ if(x.kat==="exp"&&ggHasExp(x)&&ggPemeriksa(x)&&!x.beli) out.push(x); })); return out; }
 function tarikTgl(exp){ return exp?addMonths(exp,-6):null; }
 function expSt(exp){ if(!exp) return null; const t=todayISO(), d=daysBetween(t,exp); if(d<0) return {cls:"red",txt:"Kadaluarsa",d};
   if(t>=addMonths(exp,-ggBatas())) return {cls:"amber",txt:"Lewat batas tarik H-"+ggBatas()+" bulan",d,late:true};
@@ -6294,7 +6295,7 @@ document.addEventListener("click",ev=>{ const t=ev.target.closest("[data-kxcetak
 
 // ---------- Rekap item ditarik & serah terima ke gudang ----------
 function tgRows(){ const y=S.tgY||"semua", st=S.tgS||"belum", kj=S.tgK||"tarik", lb=S.tgDoc||"beli", all=[];
-  S.kotak.forEach(b=>(b.keluar||[]).forEach((x,i)=>{ if(kj==="pakai"?x.kat==="terpakai":kj==="semua"?KELUAR[x.kat]:x.kat==="exp"||x.kat==="hilang") all.push(Object.assign({_box:b.kode,_i:i,_key:b.kode+"|"+i,_bag:b.bagian||"(tanpa bagian)",_pen:b.penempatan||"",_urut:b.urut||999},x)); }));
+  S.kotak.forEach(b=>(b.keluar||[]).forEach((x,i)=>{ if(kj==="pakai"?x.kat==="terpakai":kj==="semua"?KELUAR[x.kat]:x.kat==="exp"||x.kat==="hilang"){ if(ggHasExp(x)) all.push(Object.assign({_box:b.kode,_i:i,_key:b.kode+"|"+i,_bag:b.bagian||"(tanpa bagian)",_pen:b.penempatan||"",_urut:b.urut||999},x)); } }));
   const done=x=>lb==="beli"?!!x.serah:ggKelas(x)==="bagian"?!!x.serah:!!x.beli;
   const rows=all.filter(x=>(y==="semua"||(x.tgl||"").startsWith(y))&&(lb==="beli"?ggMemo(x):!ggMemo(x))&&(st==="semua"||(st==="sudah")===done(x))).sort((a,c)=>(a._urut-c._urut)||a._box.localeCompare(c._box)||(a.tgl||"").localeCompare(c.tgl||"")||itemOf(a.kode).nama.localeCompare(itemOf(c.kode).nama,"id"));
   return {all,rows,y,st}; }
@@ -6307,7 +6308,7 @@ function viewTarikGudang(){ const {all,rows,y,st}=tgRows(), sel=tgSelRows(), sel
   const lb=S.tgDoc||"beli", bb=ggBelumBeli().length;
   return `<h1>Item ditarik & memo pembelian</h1><p class="sub">Rekap item yang ditarik dari kotak P3K. Alurnya: item dibawa ke <b>Gudang</b> untuk dikonfirmasi ulang, lalu memo ini dibawa ke <b>Bagian Pembelian</b> untuk pengorderan ulang.</p>
    <div class="hkseg" role="tablist" style="margin:0 0 10px">${[["beli","Memo ke Pembelian"],["int","Catatan internal (pemeriksa & bagian)"+(bb?" · "+bb+" belum dibeli":"")]].map(([v,t])=>`<button type="button" class="btn${lb===v?" primary":""}" data-tgdoc="${v}" aria-pressed="${lb===v}">${t}</button>`).join("")}</div>
-   <p class="hint" style="margin:-4px 0 10px">${lb==="beli"?`Hanya item yang masih bisa diganti perusahaan: ditarik paling lambat <b>${ggBatas()} bulan</b> sebelum kadaluarsa, atau habis terpakai.`:`Item yang ditarik terlambat (kurang dari ${ggBatas()} bulan sebelum kadaluarsa) atau sudah lewat kadaluarsa diganti <b>pemeriksa</b>; item hilang menjadi tanggung jawab <b>bagian</b>. Lembar ini untuk catatan internal, tidak dikirim ke Pembelian.`}${S.canWrite?` <label style="white-space:nowrap">Batas tarik: <input type="number" id="ggBatas" min="1" max="12" value="${ggBatas()}" style="width:56px"> bulan sebelum kadaluarsa</label>`:""}</p>
+   <p class="hint" style="margin:-4px 0 10px">Hanya item yang memiliki tanggal kadaluarsa (ditandai di Master item, misalnya aquades, alkohol, povidon iodin). Item lain seperti kasa tidak masuk memo maupun catatan ini. ${lb==="beli"?`Hanya item yang masih bisa diganti perusahaan: ditarik paling lambat <b>${ggBatas()} bulan</b> sebelum kadaluarsa, atau habis terpakai.`:`Item yang ditarik terlambat (kurang dari ${ggBatas()} bulan sebelum kadaluarsa) atau sudah lewat kadaluarsa diganti <b>pemeriksa</b>; item hilang menjadi tanggung jawab <b>bagian</b>. Lembar ini untuk catatan internal, tidak dikirim ke Pembelian.`}${S.canWrite?` <label style="white-space:nowrap">Batas tarik: <input type="number" id="ggBatas" min="1" max="12" value="${ggBatas()}" style="width:56px"> bulan sebelum kadaluarsa</label>`:""}</p>
    <div class="filters"><select id="tgY" aria-label="Periode"><option value="semua" ${y==="semua"?"selected":""}>Semua periode</option>${months.map(m=>`<option value="${m}" ${y===m?"selected":""}>${esc(kxPeriod(m))}</option>`).join("")}</select>
     <select id="tgS" aria-label="Status">${lb==="beli"?`<option value="belum" ${st==="belum"?"selected":""}>Belum diajukan ke pembelian</option><option value="sudah" ${st==="sudah"?"selected":""}>Sudah diajukan</option>`:`<option value="belum" ${st==="belum"?"selected":""}>Belum selesai (pengganti belum dibeli)</option><option value="sudah" ${st==="sudah"?"selected":""}>Sudah selesai</option>`}<option value="semua" ${st==="semua"?"selected":""}>Semua status</option></select>
     <select id="tgK" aria-label="Jenis item keluar"><option value="tarik" ${(S.tgK||"tarik")==="tarik"?"selected":""}>Ditarik & hilang</option><option value="pakai" ${S.tgK==="pakai"?"selected":""}>Terpakai saja</option><option value="semua" ${S.tgK==="semua"?"selected":""}>Semua (termasuk terpakai)</option></select></div>
