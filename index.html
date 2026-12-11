@@ -535,6 +535,7 @@ body.hprole nav.side [data-navg="track"],body.hprole nav.side .navgrp[data-navg=
 .hknote{margin:1.5mm 0 0;font-size:7.5pt}.hkft{text-align:center;font-size:8pt;margin-top:3mm}
 .tpjd{margin:6px 0 2px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.tpjd>div{flex-basis:100%}
 .impgone{border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}.impgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}.impgi{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:center;padding:5px 0;border-top:1px dashed var(--line)}.impdiff select{width:auto!important;max-width:100%;min-height:34px!important;height:34px;padding:2px 8px!important;font-size:13px!important}
+#printArea .odtdoc *{background:transparent}.odtdoc{color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.odtdoc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.odtdoc p{margin:0}.odtdoc table.odtt{border-collapse:collapse;table-layout:fixed}.odtdoc td{overflow-wrap:anywhere}.odtdoc tr{break-inside:avoid;page-break-inside:avoid}
 .ptrckt tr.g td{background:#eeeeee}.ptrlpk{margin-top:2mm}.ptrlpk th{background:#d9d9d9}.ptrckt tr{break-inside:avoid}
 .ptrlp{margin:0 0 2mm}.ptrlp b{display:block}.ptrlp div{border-bottom:.6pt solid #000;padding:.5mm 0 1mm;min-height:4mm}
 .ptrsg4{margin-top:5mm;table-layout:fixed;break-inside:avoid}.ptrsg4 td{border:0;text-align:center;vertical-align:top;width:25%}
@@ -1160,7 +1161,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.8 · 10/12/2026 (impor kotak: catat barcode lama)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.9 · 11/12/2026 (cetak form investigasi)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -1651,7 +1652,7 @@ function odtValues(r){
   P.kSebelum=r.kron.sebelum; P.kSaat=r.kron.saat; P.kSetelah=r.kron.setelah; r.rca.why.forEach((w,i)=>P["why"+(i+1)]=w);
   return {V,C,P};
 }
-function buildOdt(r){
+function buildOdt(r,raw){
   const {V,C,P}=odtValues(r); const pics=[];
   const fotoRows=(()=>{ const n=r.foto.length, cell=x=>`<table:table-cell table:style-name="Table16.A1" office:value-type="string">${x}</table:table-cell>`, row=c=>`<table:table-row table:style-name="Table16.1">${c}</table:table-row>`;
     if(!n) return row(cell('<text:p text:style-name="P21">Tidak ada foto dokumentasi.</text:p>')+cell('<text:p text:style-name="P21"/>'));
@@ -1679,6 +1680,7 @@ function buildOdt(r){
     if(m.startsWith("FJ:")){ const i=+m.slice(3), f=r.foto[i-1]||{}, t=String(f.judul||"").trim()||(FOTO[i-1]||"Dokumentasi tambahan").replace(/(^|\s|\/)\S/g,x=>x.toUpperCase()); return ox("Foto "+i+": "+t); }
     return val(m);
   });
+  if(raw) return {content,pics};
   const manifest=ODT_TPL.manifest.replace("⟦PICS⟧",pics.map(p=>` <manifest:file-entry manifest:media-type="image/jpeg" manifest:full-path="${p.name}"/>\n`).join(""));
   return zipStore([{name:"mimetype",data:"application/vnd.oasis.opendocument.text"},{name:"META-INF/manifest.xml",data:manifest},
     {name:"content.xml",data:content},{name:"styles.xml",data:ODT_TPL.styles},{name:"meta.xml",data:ODT_TPL.meta},{name:"settings.xml",data:ODT_TPL.settings},
@@ -2038,7 +2040,7 @@ function viewInv(route){
   return `<button class="back" data-go="investigasi">‹ Daftar investigasi</button>
    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h1>${esc(r.korban.nama||"Kejadian "+fmt(r.tglKej))}</h1>
    <p class="sub">No. Dok ${esc(r.noDok||"–")} · No. KK ${esc(r.noKK||"belum ada")} · ${fmt(r.tglKej)}${r.jam?" pukul "+esc(r.jam):""} · ${esc(r.lokasi||"lokasi belum diisi")} · <span class="chip ${st.cls}">${st.txt}</span> <span class="muted" id="edSaved" style="font-size:13px"></span></p></div>
-   <div class="row"><button class="btn" data-act="inv-dl">Unduh draft (.odt)</button></div></div>
+   <div class="row"><button class="btn" data-act="inv-print">Cetak form</button><button class="btn" data-act="inv-dl">Unduh draft (.odt)</button></div></div>
    <div class="tabs" role="tablist" id="edTabs">${edTabsHtml()}</div>
    <div id="edBody">${edBody()}</div>`;
 }
@@ -2113,7 +2115,7 @@ function viewReview(r){
   const li=x=>`<li class="${x.lvl}"><span class="chip ${x.lvl==="err"?"red":"amber"}">${x.lvl==="err"?"Perlu dilengkapi":"Perlu dicek"}</span><span>${esc(x.msg)}</span><button class="linkbtn" data-tab="${x.tab}">${esc(tabName(x.tab))}</button></li>`;
   return `<section class="panel"><div class="row" style="justify-content:space-between"><h2>Hasil review</h2><span class="muted">${progressInc(r)}% lengkap</span></div>
    ${rv.length?`<ul class="checks">${err.map(li).join("")}${warn.map(li).join("")}</ul>`:`<p style="margin:0" class="chip green">Semua data sudah lengkap dan sesuai.</p>`}
-   <div class="row" style="margin-top:16px"><button class="btn primary" data-act="inv-dl">Unduh draft (.odt)</button>
+   <div class="row" style="margin-top:16px"><button class="btn primary" data-act="inv-print">Cetak form</button><button class="btn" data-act="inv-dl">Unduh draft (.odt)</button>
    ${S.canWrite?(r.status==="final"?`<button class="btn" data-act="inv-draft">Kembalikan ke draft</button>`:`<button class="btn" data-act="inv-final" ${err.length?"disabled":""}>Tandai final</button>`):""}
    <span class="hint">${err.length?"Draft tetap bisa diunduh. Status final bisa dipilih setelah semua butir merah dilengkapi.":r.status==="final"?"Status di form tercetak Final.":"Status di form tercetak Draft."}</span></div></section>
    <section class="panel"><h2>Pratinjau isi form</h2><p class="hint" style="margin-top:0">Ringkasan data yang akan masuk ke form. Klik judul bagian untuk mengubah.</p>${previewHtml(r)}</section>`;
@@ -2139,6 +2141,60 @@ function previewHtml(r){ const k=r.korban, x=v=>v&&String(v).trim()?esc(v):`<spa
      ["Dokumen pendukung",DOKS.map(([dd],i)=>`${i+1}. ${esc(dd)}: <b>${r.dok[i].v==="ada"?"Ada":r.dok[i].v==="na"?"N/A":"—"}</b>${r.dok[i].ket?" · "+esc(i===5?fmt(r.dok[i].ket):r.dok[i].ket):""}`).join("<br>")],
      ["Catatan khusus",r.catatan.filter(c=>c.trim()).map((c,i)=>(i+1)+". "+esc(c)).join("<br>")||`<span class="blank">—</span>`]]))}
   </div>`; }
+// ---------- K3: tampilan cetak form investigasi (ODT → HTML, mengikuti format ODT) ----------
+function odtHtml(contentXml,stylesXml,imgOf){
+  const P=new DOMParser(), C=P.parseFromString(contentXml,"application/xml"), Sx=P.parseFromString(stylesXml,"application/xml");
+  const NS={style:"urn:oasis:names:tc:opendocument:xmlns:style:1.0",fo:"urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0",svg:"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0",
+    text:"urn:oasis:names:tc:opendocument:xmlns:text:1.0",table:"urn:oasis:names:tc:opendocument:xmlns:table:1.0",draw:"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0",xlink:"http://www.w3.org/1999/xlink"};
+  const A=(el,ns,n)=>el.getAttributeNS(NS[ns],n);
+  const fonts={}; [Sx,C].forEach(d=>[...d.getElementsByTagNameNS(NS.style,"font-face")].forEach(f=>{ fonts[A(f,"style","name")]=(A(f,"svg","font-family")||"").replace(/'/g,""); }));
+  const st={}, def={};
+  const props=el=>{ const o={}; [...el.children].forEach(c=>[...c.attributes].forEach(a=>{ o[a.name]=a.value; })); return o; };
+  [Sx,C].forEach(d=>{ [...d.getElementsByTagNameNS(NS.style,"default-style")].forEach(e=>{ def[A(e,"style","family")]=props(e); });
+    [...d.getElementsByTagNameNS(NS.style,"style")].forEach(e=>{ st[A(e,"style","name")]={par:A(e,"style","parent-style-name"),fam:A(e,"style","family"),p:props(e)}; }); });
+  const cache={}; const res=n=>{ if(!n) return {}; if(cache[n]) return cache[n]; const s=st[n]; if(!s) return {}; const o=Object.assign({},s.par?res(s.par):def[s.fam]||{},s.p); return cache[n]=o; };
+  const bd=v=>v&&v!=="none"?v.replace(/(\d)(in|cm|pt)\b/g,"$1$2"):"";
+  const css=(o,kind)=>{ const c=[]; const g=k=>o[k];
+    if(kind!=="col"&&kind!=="row"&&kind!=="table"){
+      if(g("fo:font-size")&&!/%$/.test(g("fo:font-size"))) c.push("font-size:"+g("fo:font-size"));
+      if(g("fo:font-weight")) c.push("font-weight:"+(g("fo:font-weight")==="bold"?"700":g("fo:font-weight")));
+      if(g("fo:font-style")) c.push("font-style:"+g("fo:font-style"));
+      if(g("fo:color")) c.push("color:"+g("fo:color"));
+      const fn=g("style:font-name")||g("fo:font-family"); if(fn) c.push("font-family:'"+(fonts[fn]||fn).replace(/'/g,"")+"',Calibri,Arial,sans-serif");
+      const u=[]; if(g("style:text-underline-style")&&g("style:text-underline-style")!=="none") u.push("underline"); if(g("style:text-line-through-style")&&g("style:text-line-through-style")!=="none") u.push("line-through"); if(u.length) c.push("text-decoration:"+u.join(" "));
+    }
+    if(kind==="p"){ if(g("fo:text-align")) c.push("text-align:"+({start:"left",end:"right"}[g("fo:text-align")]||g("fo:text-align")));
+      ["margin-top","margin-bottom","margin-left","margin-right","text-indent"].forEach(k=>{ if(g("fo:"+k)) c.push(k+":"+g("fo:"+k)); });
+      if(g("fo:line-height")&&g("fo:line-height")!=="normal") c.push("line-height:"+(/%$/.test(g("fo:line-height"))?(parseFloat(g("fo:line-height"))/100).toFixed(2):g("fo:line-height")));
+      if(g("fo:break-before")==="page") c.push("break-before:page;page-break-before:always"); }
+    if(kind==="p"||kind==="cell"){ if(g("fo:background-color")&&g("fo:background-color")!=="transparent") c.push("background:"+g("fo:background-color"));
+      ["border","border-top","border-bottom","border-left","border-right"].forEach(k=>{ const v=bd(g("fo:"+k)); if(v) c.push(k+":"+v); });
+      ["padding","padding-top","padding-bottom","padding-left","padding-right"].forEach(k=>{ if(g("fo:"+k)) c.push(k+":"+g("fo:"+k)); }); }
+    if(kind==="cell"&&g("style:vertical-align")) c.push("vertical-align:"+({automatic:"top"}[g("style:vertical-align")]||g("style:vertical-align")));
+    if(kind==="row"){ const h=g("style:min-row-height")||g("style:row-height"); if(h) c.push("height:"+h); }
+    if(kind==="table"){ if(g("style:width")) c.push("width:"+g("style:width")); if(g("fo:margin-top")) c.push("margin-top:"+g("fo:margin-top")); if(g("fo:margin-bottom")) c.push("margin-bottom:"+g("fo:margin-bottom")); if(g("fo:break-before")==="page") c.push("break-before:page;page-break-before:always"); if(g("table:align")==="center") c.push("margin-left:auto;margin-right:auto"); }
+    return c.join(";"); };
+  const tx=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const walk=n=>{ if(n.nodeType===3) return tx(n.nodeValue); if(n.nodeType!==1) return ""; const ln=n.localName, ns=n.namespaceURI, kids=()=>[...n.childNodes].map(walk).join("");
+    if(ns===NS.text){ if(ln==="p"||ln==="h"){ const inner=kids(); return `<p style="${css(res(A(n,"text","style-name")),"p")}">${inner||"&#8203;"}</p>`; }
+      if(ln==="span") return `<span style="${css(res(A(n,"text","style-name")),"span")}">${kids()}</span>`;
+      if(ln==="line-break") return "<br>"; if(ln==="tab") return "<span style=\"display:inline-block;width:1.27cm\"></span>"; if(ln==="s") return "&nbsp;".repeat(+(A(n,"text","c")||1));
+      if(ln==="soft-page-break"||ln==="sequence-decls"||ln==="bookmark"||ln==="bookmark-start"||ln==="bookmark-end") return ""; return kids(); }
+    if(ns===NS.table){ if(ln==="table"){ const cols=[]; [...n.children].filter(c=>c.localName==="table-column").forEach(c=>{ const w=res(A(c,"table","style-name"))["style:column-width"]||""; for(let i=0;i<(+(A(c,"table","number-columns-repeated")||1));i++) cols.push(w); });
+        const ts=res(A(n,"table","style-name")); return `<table class="odtt" style="${css(ts,"table")}"><colgroup>${cols.map(w=>`<col style="width:${w}">`).join("")}</colgroup>${[...n.children].filter(c=>c.localName!=="table-column").map(walk).join("")}</table>`; }
+      if(ln==="table-header-rows") return `<thead>${kids()}</thead>`; if(ln==="table-rows") return kids();
+      if(ln==="table-row") return `<tr style="${css(res(A(n,"table","style-name")),"row")}">${kids()}</tr>`;
+      if(ln==="table-cell"){ const cs=A(n,"table","number-columns-spanned"), rs=A(n,"table","number-rows-spanned"); return `<td${cs&&cs!=="1"?` colspan="${cs}"`:""}${rs&&rs!=="1"?` rowspan="${rs}"`:""} style="${css(res(A(n,"table","style-name")),"cell")}">${kids()}</td>`; }
+      if(ln==="covered-table-cell") return ""; return kids(); }
+    if(ns===NS.draw){ if(ln==="frame"){ const im=n.getElementsByTagNameNS(NS.draw,"image")[0], src=im?imgOf(A(im,"xlink","href")):""; return src?`<img src="${src}" style="width:${A(n,"svg","width")};height:${A(n,"svg","height")};vertical-align:bottom">`:""; } return kids(); }
+    return kids(); };
+  const body=C.getElementsByTagNameNS("urn:oasis:names:tc:opendocument:xmlns:office:1.0","text")[0];
+  const dp=Object.assign({},def.paragraph||{}); const base=css(dp,"span");
+  return `<div class="odtdoc" style="${base}">${body?[...body.childNodes].map(walk).join(""):""}</div>`; }
+function printInv(r){ try{ const raw=buildOdt(r,true); const html=odtHtml(raw.content,ODT_TPL.styles,h=>{ const m=/foto(\d+)\.jpg$/.exec(h||""); const f=m&&r.foto[+m[1]-1]; return f&&f.img||""; });
+    const pa=$("#printArea"); pa.innerHTML=html; const ps=document.createElement("style"); ps.textContent="@page{size:A4 portrait;margin:0.75in}"; document.head.appendChild(ps); document.body.classList.add("printing");
+    const done=()=>{ document.body.classList.remove("printing"); ps.remove(); window.removeEventListener("afterprint",done); }; window.addEventListener("afterprint",done); setTimeout(()=>{ window.print(); setTimeout(done,500); },300); }
+  catch(e){ console.error(e); toast("Form gagal disiapkan untuk dicetak. "+(e.message||"")); } }
 function downloadInv(r){
   try{ const parts=buildOdt(r); const name=("Investigasi-"+(r.noDok||"IKK").replace(/\//g,"-")+"-"+(r.korban.nama||"tanpa-korban")).replace(/[^\w.-]+/g,"_").slice(0,90)+".odt";
     const url=URL.createObjectURL(new Blob(parts,{type:"application/vnd.oasis.opendocument.text"})); const a=document.createElement("a");
@@ -2189,6 +2245,7 @@ document.addEventListener("click",async ev=>{
     case "inc-export": exportInc(); break;
     case "inc-import": $("#incImport").click(); break;
     case "inv-dl": edFlush(); downloadInv(r); break;
+    case "inv-print": edFlush(); printInv(r); break;
     case "inv-final": r.status="final"; edSave(); render(); toast("Status laporan: Final."); break;
     case "inv-draft": r.status="draft"; edSave(); render(); toast("Status laporan: Draft."); break;
     case "rek-add": r.rek.push({t:"",pic:"",tgt:"",st:"Open"}); edSave(); renderEditor(); { const n=document.querySelector(`[data-p="rek.${r.rek.length-1}.t"]`); if(n) n.focus(); } break;
