@@ -82,6 +82,11 @@ const CSS=`
 .p3d-cal b{font-size:14px}
 .p3d-row{display:flex;gap:6px;flex-wrap:wrap}
 .p3d-ck{display:flex;gap:7px;align-items:center;font-size:13.5px;color:var(--text)}
+.p3d-pick{position:absolute;inset:0;background:var(--surface);z-index:5;display:flex;flex-direction:column}
+.p3d-pick .bar{padding:8px 12px;font-size:13.5px;font-weight:600;background:#ffe600;color:#141414;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.p3d-pick .im{position:relative;flex:1;overflow:hidden;cursor:crosshair;background:#fff}.p3d-pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.p3d-dot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#c62828;border:2px solid #fff;box-shadow:0 0 0 1px #000;pointer-events:none;font-size:10px;color:#fff;display:grid;place-items:center;font-weight:700}
+.p3d-sim{font-size:12.5px;color:var(--muted)}
 @media(max-width:900px){.p3d-wrap{grid-template-columns:1fr}.p3d-side{border-left:0;border-top:1px solid var(--line);max-height:none}.p3d-stage{height:64vh}.p3d-hint{display:none}.p3d-seg button{padding:0 9px;font-size:12.5px}.p3d-bar{right:10px}.p3d-lb{font-size:11px;padding:1px 4px}}
 `;
 
@@ -93,10 +98,11 @@ async function cfgSave(c){ const s=st(); if(!s.db||!s.canWrite){ msg("Anda hanya
   catch(er){ const w=app("writeErr"); if(w) w(er); else msg("Gagal menyimpan."); return false; } }
 function petaU2(){ const s=st(); const all=s.peta?[...s.peta.values()]:[]; return all.filter(m=>m&&m.img&&((m.unit||"U2")==="U2")).sort((a,b)=>(a.urut||99)-(b.urut||99)||String(a.nama||"").localeCompare(String(b.nama||""))); }
 function guessLt(m,list){ const n=String(m.nama||"").toLowerCase(); if(/(lt|lantai)\s*\.?\s*(2|ii\b|dua)|loteng/.test(n)) return 2; if(/(lt|lantai)\s*\.?\s*(1|i\b|satu)|dasar/.test(n)) return 1; return list.length===1?1:0; }
-function calOf(m,cfg,list,draft){ const d=draft&&draft[m._id]; if(d) return d; const c=cfg.layout[m._id]; if(c) return {lt:+c.lt||0,ox:+c.ox||0,oy:+c.oy||0,sc:+c.sc||100}; return {lt:guessLt(m,list),ox:0,oy:0,sc:100}; }
+function calOf(m,cfg,list,draft){ const d=draft&&draft[m._id]; if(d) return d; const c=cfg.layout[m._id]; if(c) return {lt:+c.lt||0,ox:+c.ox||0,oy:+c.oy||0,sc:+c.sc||100,sim:c.sim||null}; return {lt:guessLt(m,list),ox:0,oy:0,sc:100,sim:null}; }
 // pecahan (0..1) pada gambar layout 2D -> koordinat lembar denah, dan sebaliknya
-function toSheet(m,c,fx,fy){ const W=SHEET_W*c.sc/100, H=W*(m.h||1)/(m.w||1), b=c.lt===2?LT2_OFF:[0,0]; return [b[0]+c.ox*S_PX+fx*W, b[1]+c.oy*S_PX+fy*H]; }
-function fromSheet(m,c,x,y){ const W=SHEET_W*c.sc/100, H=W*(m.h||1)/(m.w||1), b=c.lt===2?LT2_OFF:[0,0]; return [(x-b[0]-c.ox*S_PX)/W,(y-b[1]-c.oy*S_PX)/H]; }
+// pencocokan 2 titik: sim = transformasi kemiripan (skala + putar + geser) dari piksel gambar 2D ke koordinat lembar denah
+function toSheet(m,c,fx,fy){ if(c.sim){ const q=c.sim, u=fx*(m.w||1), v=fy*(m.h||1); return [q.ar*u-q.ai*v+q.br, q.ai*u+q.ar*v+q.bi]; } const W=SHEET_W*c.sc/100, H=W*(m.h||1)/(m.w||1), b=c.lt===2?LT2_OFF:[0,0]; return [b[0]+c.ox*S_PX+fx*W, b[1]+c.oy*S_PX+fy*H]; }
+function fromSheet(m,c,x,y){ if(c.sim){ const q=c.sim, dx=x-q.br, dy=y-q.bi, d=q.ar*q.ar+q.ai*q.ai||1; return [(q.ar*dx+q.ai*dy)/d/(m.w||1),(q.ar*dy-q.ai*dx)/d/(m.h||1)]; } const W=SHEET_W*c.sc/100, H=W*(m.h||1)/(m.w||1), b=c.lt===2?LT2_OFF:[0,0]; return [(x-b[0]-c.ox*S_PX)/W,(y-b[1]-c.oy*S_PX)/H]; }
 
 function mount(root){
   if(K) dispose();
@@ -250,7 +256,7 @@ function mount(root){
 
   // ---- tambah titik
   const addBtn=root.querySelector("#p3dAddBtn");
-  function addText(){ if(!k.adding){ addEl.classList.remove("on"); return; } addEl.classList.add("on"); addEl.textContent=k.mode===2?"Ketuk pelat lantai 2 untuk menaruh titik":"Ketuk lantai 1 untuk menaruh titik"; }
+  function addText(){ if(k.calib&&k.calib.b.length<k.calib.a.length) return; if(!k.adding){ addEl.classList.remove("on"); return; } addEl.classList.add("on"); addEl.textContent=k.mode===2?"Ketuk pelat lantai 2 untuk menaruh titik":"Ketuk lantai 1 untuk menaruh titik"; }
   if(addBtn) addBtn.addEventListener("click",()=>{ k.adding=!k.adding; if(k.adding&&k.mode===0){ k.mode=1; applyMode(); } addBtn.classList.toggle("primary",k.adding); addBtn.textContent=k.adding?"Batal":"Taruh titik di 3D"; addText(); });
   function tryAdd(pt){ const x=pt.x*S_PX+CX, y=pt.z*S_PX+CY, lt=k.mode===2?2:1;
     if(lt===2){ const b=gAt(x,y); if(!b||!b.l2){ addEl.textContent="Di titik itu tidak ada lantai 2. Ketuk di area pelat."; return; } }
@@ -266,21 +272,50 @@ function mount(root){
   function renderCal(force){ const cfg=cfgGet(), list=petaU2(); const sig=JSON.stringify([list.map(m=>[m._id,m.nama,m.w,m.h]),cfg.layout]); if(!force&&sig===k.calSig) return; k.calSig=sig;
     if(!list.length){ calEl.innerHTML=`<p class="hint" style="margin:0">Belum ada layout 2D untuk Unit 2. Unggah gambar layout di Peta K3 › Layout sarana K3, lalu kembali ke sini.</p>`; return; }
     const cw=st().canWrite;
-    calEl.innerHTML=list.map(m=>{ const c=calOf(m,cfg,list,null); return `<form class="p3d-cal" data-cal="${e(m._id)}"><b>${e(m.nama||"Layout")}</b>
+    calEl.innerHTML=list.map(m=>{ const c=calOf(m,cfg,list,k.draft); return `<form class="p3d-cal" data-cal="${e(m._id)}"><b>${e(m.nama||"Layout")}</b>
       <label class="p3d-f">Dipakai untuk<select name="lt" ${cw?"":"disabled"}><option value="0" ${c.lt===0?"selected":""}>Tidak dipakai</option><option value="1" ${c.lt===1?"selected":""}>Lantai 1</option><option value="2" ${c.lt===2?"selected":""}>Lantai 2</option></select></label>
-      ${cw?`<details><summary class="muted" style="cursor:pointer;font-size:13px">Cocokkan posisi (bila titik bergeser dari gedung)</summary><div class="p3d-g2" style="margin-top:8px"><label class="p3d-f">Geser X (m)<input type="number" name="ox" step="0.5" value="${c.ox}"></label><label class="p3d-f">Geser Y (m)<input type="number" name="oy" step="0.5" value="${c.oy}"></label><label class="p3d-f">Skala %<input type="number" name="sc" step="0.2" min="50" max="200" value="${c.sc}"></label></div>
-      <label class="p3d-ck" style="margin-top:6px"><input type="checkbox" name="ov"> Tampilkan gambar layout ini di 3D</label><p class="hint" style="margin:4px 0 0">Geser X menggeser ke arah Utara, Geser Y ke arah Timur.</p></details>
+      ${cw?`<div class="p3d-row"><button type="button" class="btn small" data-calib="${e(m._id)}">📍 Cocokkan dengan 2 titik</button>${c.sim?`<button type="button" class="btn small" data-calclr="${e(m._id)}">Hapus pencocokan</button>`:""}</div>
+      ${c.sim?`<div class="p3d-sim">Sudah dicocokkan dengan 2 titik · skala ${(Math.hypot(c.sim.ar,c.sim.ai)*100).toFixed(1)}% · putar ${(Math.atan2(c.sim.ai,c.sim.ar)*180/Math.PI).toFixed(1)}°${k.draft[m._id]?" · <b>belum disimpan</b>":""}</div>`:""}
+      <details ${c.sim?"hidden":""}><summary class="muted" style="cursor:pointer;font-size:13px">Cocokkan posisi manual (geser & skala)</summary><div class="p3d-g2" style="margin-top:8px"><label class="p3d-f">Geser X (m)<input type="number" name="ox" step="0.5" value="${c.ox}"></label><label class="p3d-f">Geser Y (m)<input type="number" name="oy" step="0.5" value="${c.oy}"></label><label class="p3d-f">Skala %<input type="number" name="sc" step="0.2" min="50" max="200" value="${c.sc}"></label></div>
+      <p class="hint" style="margin:4px 0 0">Geser X menggeser ke arah Utara, Geser Y ke arah Timur.</p></details>
+      <label class="p3d-ck" style="margin-top:6px"><input type="checkbox" name="ov" ${k.overlay&&k.overlay.id===m._id?"checked":""}> Tampilkan gambar layout ini di 3D (untuk mengecek)</label>
       <div class="p3d-row"><button class="btn small primary" type="submit">Simpan</button></div>`:""}</form>`; }).join(""); }
-  function readCal(f){ return {lt:+f.lt.value||0,ox:f.ox?+f.ox.value||0:0,oy:f.oy?+f.oy.value||0:0,sc:f.sc?Math.min(200,Math.max(50,+f.sc.value||100)):100}; }
+  function readCal(f){ const id=f.dataset.cal, prev=k.draft[id]||cfgGet().layout[id]||{}; return {lt:+f.lt.value||0,ox:f.ox?+f.ox.value||0:0,oy:f.oy?+f.oy.value||0:0,sc:f.sc?Math.min(200,Math.max(50,+f.sc.value||100)):100,sim:prev.sim||null}; }
   calEl.addEventListener("input",ev=>{ const f=ev.target.closest("form[data-cal]"); if(!f) return; const id=f.dataset.cal; k.draft[id]=readCal(f); if(f.ov&&f.ov.checked) showOverlay(id); else if(k.overlay&&k.overlay.id===id) hideOverlay(); buildMarkers(); });
   calEl.addEventListener("change",ev=>{ const f=ev.target.closest("form[data-cal]"); if(!f) return; if(ev.target.name==="ov"){ if(ev.target.checked){ calEl.querySelectorAll("input[name=ov]").forEach(x=>{ if(x!==ev.target) x.checked=false; }); k.draft[f.dataset.cal]=readCal(f); showOverlay(f.dataset.cal); } else hideOverlay(); } });
-  calEl.addEventListener("submit",async ev=>{ ev.preventDefault(); const f=ev.target, id=f.dataset.cal, c=cfgGet(); c.layout[id]=readCal(f); if(await cfgSave(c)){ delete k.draft[id]; msg("Pengaturan layout disimpan."); } });
+  calEl.addEventListener("submit",async ev=>{ ev.preventDefault(); const f=ev.target, id=f.dataset.cal, c=cfgGet(); c.layout[id]=readCal(f); if(await cfgSave(c)){ delete k.draft[id]; msg("Pengaturan layout disimpan."); renderCal(true); } });
+  calEl.addEventListener("click",ev=>{ const a=ev.target.closest("[data-calib]"), z=ev.target.closest("[data-calclr]");
+    if(a) startCalib(a.dataset.calib); else if(z){ const f=calEl.querySelector(`form[data-cal="${z.dataset.calclr}"]`); const d=readCal(f); d.sim=null; k.draft[z.dataset.calclr]=d; buildMarkers(); if(k.overlay) placeOverlay(); renderCal(true); msg("Pencocokan dihapus. Klik Simpan untuk menyimpan."); } });
   function showOverlay(id){ const m=petaU2().find(x=>x._id===id); if(!m) return; if(!k.overlay||k.overlay.id!==id){ hideOverlay();
       const tex=new T.Texture(); const im=new Image(); im.onload=()=>{ if(k.disposed) return; tex.image=im; tex.encoding=T.sRGBEncoding; tex.needsUpdate=true; req(); }; im.src=m.img;
       const mesh=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:tex,transparent:true,opacity:0.55,depthWrite:false,side:T.DoubleSide})); mesh.rotation.x=-Math.PI/2; mesh.renderOrder=5; scene.add(mesh); k.overlay={id,mesh,m}; }
     placeOverlay(); }
-  function placeOverlay(){ const o=k.overlay; if(!o) return; const cfg=cfgGet(), list=petaU2(), c=calOf(o.m,cfg,list,k.draft); const [x0,y0]=toSheet(o.m,c,0,0), [x1,y1]=toSheet(o.m,c,1,1);
-    o.mesh.scale.set((x1-x0)/S_PX,(y1-y0)/S_PX,1); o.mesh.position.set(wx((x0+x1)/2),c.lt===2?H1+0.3:0.25,wz((y0+y1)/2)); req(); }
+  function placeOverlay(){ const o=k.overlay; if(!o) return; const cfg=cfgGet(), list=petaU2(), c=calOf(o.m,cfg,list,k.draft); const p0=toSheet(o.m,c,0,0), px=toSheet(o.m,c,1,0), py=toSheet(o.m,c,0,1), pc=toSheet(o.m,c,.5,.5);
+    o.mesh.scale.set(Math.hypot(px[0]-p0[0],px[1]-p0[1])/S_PX,Math.hypot(py[0]-p0[0],py[1]-p0[1])/S_PX,1); o.mesh.rotation.set(-Math.PI/2,0,-Math.atan2(px[1]-p0[1],px[0]-p0[0])); o.mesh.position.set(wx(pc[0]),c.lt===2?H1+0.3:0.25,wz(pc[1])); req(); }
+  // ---- pencocokan 2 titik: ketuk titik di gambar 2D, lalu titik yang sama di denah 3D (2 kali)
+  const calMk=[]; function calMarkClear(){ calMk.forEach(o=>{ scene.remove(o); o.geometry.dispose(); o.material.dispose(); }); calMk.length=0; req(); }
+  function calMark(x,y,lt){ const o=new T.Mesh(new T.CylinderGeometry(2.2,2.2,14,16),new T.MeshBasicMaterial({color:0xc62828})); o.position.set(wx(x),(lt===2?H1:0)+7,wz(y)); scene.add(o); calMk.push(o); req(); }
+  function startCalib(id){ const m=petaU2().find(x=>x._id===id); if(!m) return; const f=calEl.querySelector(`form[data-cal="${id}"]`); let lt=f?+f.lt.value||0:0; if(!lt){ lt=1; if(f) f.lt.value="1"; }
+    k.adding=false; calMarkClear(); k.calib={id,m,lt,a:[],b:[]}; if(k.overlay) hideOverlay(); k.mode=lt; applyMode(); const asp=stage.clientWidth/Math.max(1,stage.clientHeight), t21=Math.tan(21*Math.PI/180), dist=Math.max(pw*0.53/(t21*asp),ph*0.53/t21);
+    fly(new T.Vector3(pcx,dist,pcz+1),new T.Vector3(pcx,0,pcz)); calPick2d(); }
+  function calStop(t){ k.calib=null; const p=stage.querySelector(".p3d-pick"); if(p) p.remove(); addText(); if(t) msg(t); }
+  function calPick2d(){ const C=k.calib, n=C.a.length+1; const old=stage.querySelector(".p3d-pick"); if(old) old.remove();
+    const d=document.createElement("div"); d.className="p3d-pick"; d.innerHTML=`<div class="bar"><span>Titik ${n} dari 2 · ketuk lokasi yang mudah dikenali di gambar 2D (mis. sudut gedung/pagar)${n===2?" – usahakan jauh dari titik 1":""}</span><button type="button" class="btn small">Batal</button></div><div class="im"><img alt="Layout 2D" src="${e(C.m.img)}"></div>`;
+    stage.appendChild(d); const im=d.querySelector("img"), box=d.querySelector(".im");
+    const place=()=>{ box.querySelectorAll(".p3d-dot").forEach(x=>x.remove()); const r=box.getBoundingClientRect(), nw=im.naturalWidth||1, nh=im.naturalHeight||1, s=Math.min(r.width/nw,r.height/nh), ox=(r.width-nw*s)/2, oy=(r.height-nh*s)/2;
+      C.a.forEach((q,i)=>{ const dot=document.createElement("div"); dot.className="p3d-dot"; dot.textContent=i+1; dot.style.left=(ox+q[0]*nw*s)+"px"; dot.style.top=(oy+q[1]*nh*s)+"px"; box.appendChild(dot); }); return {r,nw,nh,s,ox,oy}; };
+    im.onload=place; if(im.complete) place();
+    d.querySelector(".bar button").addEventListener("click",()=>calStop("Pencocokan dibatalkan."));
+    box.addEventListener("click",ev=>{ const g=place(), fx=(ev.clientX-g.r.left-g.ox)/(g.nw*g.s), fy=(ev.clientY-g.r.top-g.oy)/(g.nh*g.s); if(fx<0||fx>1||fy<0||fy>1) return;
+      C.a.push([fx,fy]); d.remove(); addEl.classList.add("on"); addEl.textContent=`Titik ${C.a.length}: ketuk lokasi yang sama pada denah ${C.lt===2?"lantai 2":"lantai 1"} di 3D`; }); }
+  function calPick3d(pt){ const C=k.calib, x=pt.x*S_PX+CX, y=pt.z*S_PX+CY; C.b.push([x,y]); calMark(x,y,C.lt);
+    if(C.b.length<2){ calPick2d(); return; }
+    const m=C.m, z=q=>[q[0]*(m.w||1),q[1]*(m.h||1)], [u1,v1]=z(C.a[0]), [u2,v2]=z(C.a[1]), [X1,Y1]=C.b[0], [X2,Y2]=C.b[1];
+    const du=u2-u1, dv=v2-v1, dd=du*du+dv*dv; if(dd<1||Math.hypot(X2-X1,Y2-Y1)<5){ calMarkClear(); calStop("Kedua titik terlalu berdekatan. Ulangi dengan dua titik yang berjauhan."); return; }
+    const dX=X2-X1, dY=Y2-Y1, ar=(dX*du+dY*dv)/dd, ai=(dY*du-dX*dv)/dd, br=X1-(ar*u1-ai*v1), bi=Y1-(ai*u1+ar*v1);
+    const f=calEl.querySelector(`form[data-cal="${C.id}"]`), base=f?readCal(f):calOf(m,cfgGet(),petaU2(),k.draft); k.draft[C.id]=Object.assign({},base,{lt:C.lt,sim:{ar,ai,br,bi}});
+    const id=C.id; calStop(); buildMarkers(); renderCal(true); showOverlay(id); const cb=calEl.querySelector(`form[data-cal="${id}"] input[name=ov]`); if(cb) cb.checked=true;
+    setTimeout(()=>calMarkClear(),4000); msg("Titik sudah dicocokkan. Periksa posisinya, lalu klik Simpan pada layout tersebut."); }
   function hideOverlay(){ const o=k.overlay; if(!o) return; scene.remove(o.mesh); o.mesh.geometry.dispose(); if(o.mesh.material.map) o.mesh.material.map.dispose(); o.mesh.material.dispose(); k.overlay=null; req(); }
 
   // ---- data gedung
@@ -295,6 +330,7 @@ function mount(root){
   R.domElement.addEventListener("pointerdown",ev=>{ down=[ev.clientX,ev.clientY]; });
   R.domElement.addEventListener("pointerup",ev=>{ if(!down||Math.hypot(ev.clientX-down[0],ev.clientY-down[1])>6) return; down=null;
     const r=R.domElement.getBoundingClientRect(); mv.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1); ray.setFromCamera(mv,cam);
+    if(k.calib&&k.calib.b.length<k.calib.a.length){ const h=ray.intersectObjects(k.calib.lt===2?[slab]:[floor,base])[0]; if(h) calPick3d(h.point); return; }
     if(k.adding){ const h=ray.intersectObjects(k.mode===2?[slab]:[floor,base])[0]; if(h) tryAdd(h.point); return; }
     const vm=pick.filter(o=>{ let p=o; while(p){ if(!p.visible) return false; p=p.parent; } return true; });
     let h=ray.intersectObjects(vm)[0]; if(!h&&G.gedung.visible) h=ray.intersectObjects(B.filter(b=>!b.ghost).map(b=>b.mesh))[0]||ray.intersectObjects(B.map(b=>b.mesh))[0];
@@ -346,5 +382,5 @@ function dispose(){ const k=K; if(!k) return; K=null; k.disposed=true; cancelAni
   try{ k.R.dispose(); k.R.forceContextLoss(); if(k.R.domElement.parentNode) k.R.domElement.remove(); }catch(er){}
   if(k.cv){ k.cv.width=k.cv.height=1; } }
 
-window.K3D={ mount, dispose, update(){ if(K&&K.update) K.update(); }, active(){ return !!K&&document.body.contains(K.root); } };
+window.K3D={ mount, dispose, update(){ if(K&&K.update) K.update(); }, active(){ return !!K&&document.body.contains(K.root); }, _k(){ return K; } };
 })();

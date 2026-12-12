@@ -1161,7 +1161,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.11 · 12/12/2026 (memo pembelian ringkas)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.12 · 12/12/2026 (Layout 3D: cocokkan 2 titik)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -4864,7 +4864,7 @@ function ptTitle(k){ const t=ptType(k.type), ap=ptApar(k); if(!k.nama&&ap) retur
 // ---- Layout 3D: modul terpisah (folder 3d/), dimuat hanya saat menu dibuka
 function p3dLoad(){ if(window.K3D) return Promise.resolve(); if(S._p3dLoading) return S._p3dLoading;
   const add=src=>new Promise((res,rej)=>{ const el=document.createElement("script"); el.src=src; el.onload=res; el.onerror=()=>rej(new Error(src)); document.head.appendChild(el); });
-  S._p3dLoading=(window.THREE?Promise.resolve():add("3d/three.min.js")).then(()=>window.THREE&&THREE.OrbitControls?0:add("3d/OrbitControls.js")).then(()=>add("3d/layout3d.js?v=1")).catch(e=>{ S._p3dLoading=null; throw e; });
+  S._p3dLoading=(window.THREE?Promise.resolve():add("3d/three.min.js")).then(()=>window.THREE&&THREE.OrbitControls?0:add("3d/OrbitControls.js")).then(()=>add("3d/layout3d.js?v=2")).catch(e=>{ S._p3dLoading=null; throw e; });
   return S._p3dLoading; }
 // jembatan terbatas untuk modul 3D (aplikasi utama berada di dalam fungsi tertutup)
 function p3dBridge(){ if(window.K3APP) return; const def=(o,k,f)=>Object.defineProperty(o,k,{get:f,enumerable:true});
