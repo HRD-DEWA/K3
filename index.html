@@ -840,8 +840,8 @@ body.lvpend nav.side .navgrp,body.lvpend nav.side .navsub,body.lvpend nav.side>a
 .lknote.sl textarea,.cktab textarea.cknsl{border-color:var(--amber);border-width:1.5px}
 .linkbtn.lknadd{font-size:12.5px;padding:0}
 .lkgrp{flex-wrap:wrap;row-gap:2px}.lkgrp>.gcnt{flex:1 0 100%;margin:0}
-.tgmemo{font-family:"Times New Roman",Times,serif;font-size:11pt;color:#000}.tgmemo .tgm-co{font-family:Arial,sans-serif;font-size:8.5pt;font-weight:700;border-bottom:1.2px solid #000;padding-bottom:1.5mm}.tgmemo .tgm-ti{text-align:center;font-weight:700;font-size:15pt;letter-spacing:4px;margin:4mm 0 3mm;text-decoration:underline}
-.tgmemo .tgm-hd{border-collapse:collapse;margin:0 0 4mm}.tgmemo .tgm-hd td{padding:.6mm 0;font-size:11pt;border:0}.tgmemo .tgm-p{margin:0 0 2.5mm;text-align:justify;line-height:1.45}.tgmemo .tgm-tb{font-family:Arial,sans-serif;margin:1mm 0 0}.tgmemo .tgm-tb th,.tgmemo .tgm-tb td{font-size:9pt;padding:1.2mm 1.5mm}.tgmemo .tgm-tb th{background:#fff!important;color:#000!important;border:1px solid #000}.tgmemo .tgm-tb td{border:1px solid #000}.tgmemo .hsg{margin-top:8mm}
+.tgmemo{font-family:"Times New Roman",Times,serif;font-size:10.5pt;color:#000}.tgmemo .tgm-co{font-family:Arial,sans-serif;font-size:8.5pt;font-weight:700;border-bottom:1.2px solid #000;padding-bottom:1.5mm}.tgmemo .tgm-ti{text-align:center;font-weight:700;font-size:14pt;letter-spacing:4px;margin:2mm 0 2mm;text-decoration:underline}
+.tgmemo .tgm-hd{border-collapse:collapse;margin:0 0 2mm}.tgmemo .tgm-hd td{padding:.3mm 0;font-size:10.5pt;border:0}.tgmemo .tgm-p{margin:0 0 1.5mm;text-align:justify;line-height:1.3}.tgmemo .tgm-tb{font-family:Arial,sans-serif;margin:1mm 0 0}.tgmemo .tgm-tb th,.tgmemo .tgm-tb td{font-size:8pt;padding:.5mm 1mm;line-height:1.15}.tgmemo .tgm-tb th{background:#fff!important;color:#000!important;border:1px solid #000}.tgmemo .tgm-tb td{border:1px solid #000}.tgmemo .hsg{margin-top:3mm}.tgmemo .tgm-end{break-inside:avoid;page-break-inside:avoid}
 .tgket{width:100%;min-width:110px;padding:5px 7px;font-size:13.5px}
 nav.side .navk3 .navgrp{font-size:14px;padding:7px 10px;opacity:.85}nav.side .navk3 .navsub{margin-left:10px}nav.side .navk3>a.nsub{font-weight:600}
 @media (max-width:900px){nav.side .navk3,nav.side .navk3 .navsub{flex-direction:column!important}nav.side .navk3 .navgrp{display:flex!important;width:100%}}
@@ -1161,7 +1161,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.10 · 11/12/2026 (kamera di lampiran investigasi)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.11 · 12/12/2026 (memo pembelian ringkas)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -6408,8 +6408,8 @@ function tgIntDocHtml(){ const list=tgSelRows(), W=[7,15,32,21,28,18,17,22,30];
    <p class="tgm-p">Batas penarikan agar diganti Bagian Pembelian: paling lambat <b>${ggBatas()} bulan sebelum tanggal kadaluarsa</b>. Item di bawah ini melewati batas tersebut sehingga penggantiannya menjadi tanggung jawab pemeriksa, atau hilang sehingga menjadi tanggung jawab bagian masing-masing.</p>
    ${sec("A. Ditarik terlambat (kurang dari "+ggBatas()+" bulan sebelum kadaluarsa) – diganti pemeriksa",A)}${sec("B. Ditarik setelah lewat kadaluarsa – pengganti harus dibeli pemeriksa",B)}${sec("C. Hilang – tanggung jawab bagian masing-masing",C)}
    ${list.some(x=>x.expBenar)?`<p class="tgm-p" style="font-size:8pt">* tanggal kadaluarsa sudah dikoreksi (salah tanggal pada data barcode).</p>`:""}${tgGudangNote(list)}
-   <table class="hsg"><tr><td></td><td></td><td>Cimahi, ${esc(tgLongDate(todayISO()))}<br>Dibuat oleh,<br><br><br><b>( ____________________ )</b><br>Bagian Personalia</td></tr></table></div>`; }
-function tgDocHtml(){ if((S.tgDoc||"beli")==="int") return tgIntDocHtml(); const list=tgSelRows(), sum=tgSum(list), W=[8,16,40,22,38,21,21,24];
+   <div class="tgm-end"><table class="hsg"><tr><td></td><td></td><td>Cimahi, ${esc(tgLongDate(todayISO()))}<br>Dibuat oleh,<br><br><br><b>( ____________________ )</b><br>Bagian Personalia</td></tr></table></div></div>`; }
+function tgDocHtml(){ if((S.tgDoc||"beli")==="int") return tgIntDocHtml(); const list=tgSelRows(), sum=tgSum(list), W=[7,19,40,21,38,19,19,27];
   return `<div class="kdoc tgmemo"><div class="tgm-co">${esc(unitCo())} · Bagian Personalia / HRD</div><div class="tgm-ti">MEMO</div>
    <table class="tgm-hd"><tr><td style="width:24mm">Kepada Yth.</td><td>: Bagian Pembelian</td></tr><tr><td>Dari</td><td>: Bagian Personalia (HRD)</td></tr><tr><td>Perihal</td><td>: Penggantian isi kotak P3K yang ditarik (kadaluarsa)${list.some(x=>x.kat==="terpakai")?" dan habis terpakai":""}</td></tr><tr><td>Tanggal</td><td>: ${esc(tgLongDate(todayISO()))}</td></tr></table>
    <p class="tgm-p">Dengan hormat,</p>
@@ -6418,9 +6418,9 @@ function tgDocHtml(){ if((S.tgDoc||"beli")==="int") return tgIntDocHtml(); const
     ${list.map((x,i)=>`<tr><td class="c">${i+1}</td><td class="c">${esc(x._box)}</td><td>${esc([x._bag,x._pen].filter(Boolean).join(" – "))}</td><td class="c">${esc(x.bc)}</td><td>${esc(itemOf(x.kode).nama)}</td><td class="c">${x.exp?fmt(x.exp):"–"}${x.expBenar?"*":""}</td><td class="c">${fmt(x.tgl)}</td><td class="c">${esc(tgKetMemo(x))}${x.expBenar?"<br>Salah tgl. kadaluarsa*":""}</td></tr>`).join("")}</tbody></table>
    <p class="tgm-p" style="margin-top:2.5mm"><b>Jumlah per jenis item:</b> ${sum.map(o=>esc(o.nama)+" "+o.n+(o.satuan?" "+esc(o.satuan):"")).join("; ")} &nbsp;(total ${list.length} item).</p>
    ${tgGudangNote(list)}
-   <p class="tgm-p"${list.some(x=>x.expBenar)?' style="margin-top:2.5mm"':""}>Barang tersebut telah dikonfirmasi ulang fisiknya oleh Bagian Gudang. Maka dengan ini kami mengajukan agar dapat dilakukan pengorderan ulang / ditukar dengan yang baru.</p>
+   <div class="tgm-end"><p class="tgm-p"${list.some(x=>x.expBenar)?' style="margin-top:2.5mm"':""}>Barang tersebut telah dikonfirmasi ulang fisiknya oleh Bagian Gudang. Maka dengan ini kami mengajukan agar dapat dilakukan pengorderan ulang / ditukar dengan yang baru.</p>
    <p class="tgm-p">Demikian memo ini kami buat, atas perhatian dan kerja samanya kami ucapkan terima kasih.</p>
-   <table class="hsg"><tr><td>Dikonfirmasi oleh,<br><br><br><br><b>( ____________________ )</b><br>Bagian Gudang</td><td></td><td>Cimahi, ${esc(tgLongDate(todayISO()))}<br>Hormat kami,<br><br><br><b>( ____________________ )</b><br>Bagian Personalia</td></tr></table></div>`; }
+   <table class="hsg"><tr><td><br>Dikonfirmasi oleh,<br><br><br><b>( ____________________ )</b><br>Bagian Gudang</td><td></td><td>Cimahi, ${esc(tgLongDate(todayISO()))}<br>Hormat kami,<br><br><br><b>( ____________________ )</b><br>Bagian Personalia</td></tr></table></div></div>`; }
 
 async function tgSetKet(keys,val){ keys.forEach(k=>{ const [box,i]=k.split("|"), d=STORE["kotak/"+box]; if(d&&d.keluar&&d.keluar[+i]) d.keluar[+i].ketMemo=val; }); await persist(); notify(); }
 document.addEventListener("change",ev=>{ const t=ev.target; if(t.dataset&&t.dataset.tgket){ tgSetKet([t.dataset.tgket],t.value.trim()); } });
