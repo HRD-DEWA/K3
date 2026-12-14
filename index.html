@@ -536,6 +536,8 @@ body.hprole nav.side [data-navg="track"],body.hprole nav.side .navgrp[data-navg=
 .tpjd{margin:6px 0 2px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.tpjd>div{flex-basis:100%}
 .impgone{border:1px solid var(--line-strong);border-radius:8px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}.impgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}.impgi{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;align-items:center;padding:5px 0;border-top:1px dashed var(--line)}.impdiff select{width:auto!important;max-width:100%;min-height:34px!important;height:34px;padding:2px 8px!important;font-size:13px!important}
 #printArea .odtdoc *{background:transparent}.odtdoc{color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.odtdoc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.odtdoc p{margin:0}.odtdoc table.odtt{border-collapse:collapse;table-layout:fixed}.odtdoc td{overflow-wrap:anywhere}.odtdoc tr{break-inside:avoid;page-break-inside:avoid}
+.apflt summary{cursor:pointer;padding:2px 0}.apfgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}.apfg{border:1px solid var(--line);border-radius:8px;padding:6px 10px 8px;margin:0;display:flex;flex-direction:column;gap:2px;max-height:240px;overflow:auto}.apfg legend{font-weight:600;font-size:13.5px;padding:0 4px}
+.aplap h2{font-family:Arial,sans-serif}.aplap .aprk{width:auto;min-width:50%}.aplap .aprk td,.aplap .aprk th{padding:1mm 2mm}.aplap .aprd td,.aplap .aprd th{font-size:7.5pt}
 .ptrckt tr.g td{background:#eeeeee}.ptrlpk{margin-top:2mm}.ptrlpk th{background:#d9d9d9}.ptrckt tr{break-inside:avoid}
 .ptrlp{margin:0 0 2mm}.ptrlp b{display:block}.ptrlp div{border-bottom:.6pt solid #000;padding:.5mm 0 1mm;min-height:4mm}
 .ptrsg4{margin-top:5mm;table-layout:fixed;break-inside:avoid}.ptrsg4 td{border:0;text-align:center;vertical-align:top;width:25%}
@@ -1161,7 +1163,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.12 · 12/12/2026 (Layout 3D: cocokkan 2 titik)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.13 · 14/12/2026 (filter & laporan APAR)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -5047,7 +5049,7 @@ document.addEventListener("submit",ev=>{ if(ev.target.id!=="ckScanF"||!S.ck) ret
 
 // ---------- APAR: master data, pemeriksaan (scan barcode), PIC per bagian, laporan ----------
 const AP_POIN=[["nozzle","Nozzle"],["selang","Selang"],["pin","Pin"],["tuas","Tuas"],["segel","Segel"],["tekanan","Isi / tekanan"],["expire","Expire"]];
-S.apar=new Map(); S.apPic=null; S.apF={q:"",bag:"",jenis:"",bahan:"",st:"aktif",cek:""}; S.apC=null; S.apL={y:"",bag:"",hasil:""};
+S.apar=new Map(); S.apPic=null; S.apF={q:"",bag:"",jenis:"",bahan:"",st:"aktif",cek:"",uk:[],bh:[],jn:[]}; S.apC=null; S.apL={y:"",bag:"",hasil:""};
 function apList(){ return [...S.apar.values()].sort((a,b)=>(a.bagian||"").localeCompare(b.bagian||"","id")||(+a.urut||0)-(+b.urut||0)||a.bc.localeCompare(b.bc)); }
 function apStatusOf(r){ const p=String(r.penempatan||"").toUpperCase(), k=String(r.ket||"").toUpperCase(); if(/GUDANG ATAS/.test(p)) return "afkir"; if(/DIPINJAM/.test(k)) return "dipinjam"; return "aktif"; }
 const AP_ST={aktif:["Aktif","green"],afkir:["Afkir / rusak (gudang atas)","gray"],dipinjam:["Dipinjamkan","amber"]};
@@ -5061,10 +5063,45 @@ function apPicTxt(bag){ return apPicFor(bag).map(p=>p.nama).join(", "); }
 function apExpChip(a){ if(!a.tglExp) return ""; const d=daysBetween(todayISO(),a.tglExp); return d<0?`<span class="chip red">Exp. ${fmt(a.tglExp)}</span>`:d<=60?`<span class="chip amber">Exp. ${fmt(a.tglExp)}</span>`:`<span class="muted num">${fmt(a.tglExp)}</span>`; }
 function apLabel(a){ return `${a.bagian?a.bagian+" ":""}${a.urut?"#"+String(a.urut).padStart(3,"0"):""}`.trim()||a.bc; }
 function apHasilChip(p){ if(!p) return `<span class="chip gray">Belum diperiksa</span>`; if(p.isiUlang) return `<span class="chip amber">Menunggu isi ulang</span>`; const b=apBad(p); return b.length?`<span class="chip red" title="${esc(b.join(", "))}">Tidak baik: ${esc(b.join(", "))}</span>`:`<span class="chip green">Baik</span>`; }
+function apKapN(a){ const v=String(a.kap||"").trim().replace(",","."); const n=parseFloat(v); return isNaN(n)?null:n; }
+function apUk(a){ const n=apKapN(a); return n==null?(String(a.kap||"").trim()?String(a.kap).trim()+" "+(a.sat||""):"Tanpa ukuran"):(String(+n.toFixed(2)).replace(".",",")+" "+(a.sat||"KG")).trim(); }
+function apBh(a){ return a.bahan||"Tanpa isi"; } function apJn(a){ return a.jenis||"Tanpa jenis"; }
+function apUkSort(x,y){ const n=t=>{ const m=/^([\d,]+)\s*(\S*)/.exec(t); return m?[m[2],parseFloat(m[1].replace(",","."))]:["~",0]; }; const a=n(x), b=n(y); return a[0].localeCompare(b[0])||a[1]-b[1]; }
 function apRows(){ const F=S.apF, q=F.q.trim().toLowerCase(), ym=apMonth();
   return apList().filter(a=>(!F.st||(a.status||"aktif")===F.st)&&(!F.bag||a.bagian===F.bag)&&(!F.jenis||a.jenis===F.jenis)&&(!F.bahan||a.bahan===F.bahan)
+    &&(!(F.uk||[]).length||F.uk.includes(apUk(a)))&&(!(F.bh||[]).length||F.bh.includes(apBh(a)))&&(!(F.jn||[]).length||F.jn.includes(apJn(a)))
     &&(!F.cek||(F.cek==="isi"?!!apPakaiAktif(a):F.cek==="belum"?!apChecked(a,ym):F.cek==="sudah"?apChecked(a,ym):apBad(apLast(a)).length))
     &&(!q||[a.bc,a.seri,a.bagian,a.penempatan,a.ket,a.urut,a.bahan].join(" ").toLowerCase().includes(q))); }
+function apFltBase(){ const F=S.apF, q=F.q.trim().toLowerCase(); return apList().filter(a=>(!F.st||(a.status||"aktif")===F.st)&&(!F.bag||a.bagian===F.bag)&&(!q||[a.bc,a.seri,a.bagian,a.penempatan,a.ket,a.urut,a.bahan].join(" ").toLowerCase().includes(q))); }
+function apFltTxt(){ const F=S.apF, t=[]; if((F.uk||[]).length) t.push("ukuran: "+F.uk.join(", ")); if((F.bh||[]).length) t.push("isi: "+F.bh.join(", ")); if((F.jn||[]).length) t.push("jenis: "+F.jn.join(", ")); if(F.bag) t.push("bagian: "+F.bag); if(F.st) t.push("status: "+AP_ST[F.st][0]); return t.join(" · "); }
+function apFltPanel(){ const F=S.apF, base=apFltBase(), on=(F.uk||[]).length+(F.bh||[]).length+(F.jn||[]).length;
+  const grp=(key,label,fn,sort)=>{ const m=new Map(); base.forEach(a=>{ const v=fn(a); m.set(v,(m.get(v)||0)+1); }); const ks=[...m.keys()].sort(sort||((a,b)=>a.localeCompare(b,"id")));
+    return `<fieldset class="apfg"><legend>${label}</legend>${ks.map(v=>`<label class="cb"><input type="checkbox" data-apfk="${key}" value="${esc(v)}" ${(F[key]||[]).includes(v)?"checked":""}> <span>${esc(v)} <span class="muted">(${m.get(v)})</span></span></label>`).join("")||`<span class="muted">–</span>`}</fieldset>`; };
+  return `<details class="panel apflt" ${on||S.apFOpen?"open":""}><summary><b>Filter detail</b> <span class="muted">· centang ukuran, isi, dan jenis yang ingin ditampilkan${on?` · ${on} dipilih`:""}</span></summary>
+   <div class="apfgs">${grp("uk","Ukuran (kapasitas)",apUk,apUkSort)}${grp("bh","Isi (jenis bahan)",apBh)}${grp("jn","Jenis APAR",apJn)}</div>
+   <div class="row" style="gap:6px;margin-top:8px"><button class="btn small" data-act="ap-flt-reset" ${on?"":"disabled"}>Hapus centang filter</button><span class="hint">Angka dalam kurung = jumlah APAR sesuai pencarian, bagian, dan status yang dipilih.</span></div></details>`; }
+function apRekap(rows){ const uks=[...new Set(rows.map(apUk))].sort(apUkSort), bhs=[...new Set(rows.map(apBh))].sort((a,b)=>a.localeCompare(b,"id")), jns=[...new Set(rows.map(apJn))].sort((a,b)=>a.localeCompare(b,"id"));
+  const n=(f)=>rows.filter(f).length; return {uks,bhs,jns,cell:(b,u)=>n(a=>apBh(a)===b&&apUk(a)===u),rowT:b=>n(a=>apBh(a)===b),colT:u=>n(a=>apUk(a)===u),jn:j=>n(a=>apJn(a)===j),jnUk:(j,u)=>n(a=>apJn(a)===j&&apUk(a)===u)}; }
+function apDafHtml(){ const rows=apRows(), R=apRekap(rows), now=todayISO();
+  const head=`<tr><th>Isi / Ukuran</th>${R.uks.map(u=>`<th>${esc(u)}</th>`).join("")}<th>Jumlah</th></tr>`;
+  return `<div class="kdoc aplap"><div class="tgm-co" style="font-family:Arial,sans-serif;font-size:8.5pt;font-weight:700;border-bottom:1.2px solid #000;padding-bottom:1.5mm">${esc(unitCo())} · K3 / HSE</div>
+   <h2 style="text-align:center;margin:3mm 0 1mm;font-size:13pt">DAFTAR ALAT PEMADAM API RINGAN (APAR)</h2><p style="text-align:center;margin:0 0 3mm">Per ${esc(tgLongDate(now))}${apFltTxt()?" · Filter: "+esc(apFltTxt()):""}</p>
+   <p style="margin:0 0 1mm"><b>A. Rekap jumlah APAR menurut isi dan ukuran</b> (total ${rows.length} tabung)</p>
+   <table class="ktb aprk"><thead>${head}</thead><tbody>${R.bhs.map(b=>`<tr><td>${esc(b)}</td>${R.uks.map(u=>`<td class="c">${R.cell(b,u)||"–"}</td>`).join("")}<td class="c"><b>${R.rowT(b)}</b></td></tr>`).join("")}
+    <tr><td><b>Jumlah</b></td>${R.uks.map(u=>`<td class="c"><b>${R.colT(u)}</b></td>`).join("")}<td class="c"><b>${rows.length}</b></td></tr></tbody></table>
+   <p style="margin:3mm 0 1mm"><b>B. Rekap menurut jenis APAR</b></p>
+   <table class="ktb aprk"><thead><tr><th>Jenis / Ukuran</th>${R.uks.map(u=>`<th>${esc(u)}</th>`).join("")}<th>Jumlah</th></tr></thead><tbody>${R.jns.map(j=>`<tr><td>${esc(j)}</td>${R.uks.map(u=>`<td class="c">${R.jnUk(j,u)||"–"}</td>`).join("")}<td class="c"><b>${R.jn(j)}</b></td></tr>`).join("")}</tbody></table>
+   <p style="margin:3mm 0 1mm"><b>C. Rincian APAR</b></p>
+   <table class="ktb aprd"><colgroup><col style="width:8mm"><col style="width:24mm"><col style="width:26mm"><col style="width:34mm"><col style="width:10mm"><col><col style="width:30mm"><col style="width:16mm"><col style="width:18mm"><col style="width:18mm"><col style="width:20mm"></colgroup>
+    <thead><tr><th>No</th><th>Barcode</th><th>No. seri</th><th>Bagian</th><th>No.</th><th>Penempatan</th><th>Isi</th><th>Ukuran</th><th>Jenis</th><th>Expire</th><th>Status</th></tr></thead><tbody>
+    ${rows.map((a,i)=>`<tr><td class="c">${i+1}</td><td class="c">${esc(a.bc)}</td><td>${esc(a.seri&&a.seri!=="-"?a.seri:"")}</td><td>${esc(a.bagian||"")}</td><td class="c">${a.urut?esc(String(a.urut).padStart(3,"0")):""}</td><td>${esc(a.penempatan||"")}</td><td>${esc(a.bahan||"")}</td><td class="c">${esc(apUk(a))}</td><td class="c">${esc(a.jenis||"")}</td><td class="c">${a.tglExp?fmt(a.tglExp):"–"}</td><td class="c">${esc((AP_ST[a.status||"aktif"]||["–"])[0].split(" (")[0])}</td></tr>`).join("")}</tbody></table></div>`; }
+function apDafPrint(){ const pa=$("#printArea"); pa.innerHTML=apDafHtml(); const ps=document.createElement("style"); ps.textContent="@page{size:A4 landscape;margin:10mm}"; document.head.appendChild(ps); document.body.classList.add("printing");
+  const done=()=>{ document.body.classList.remove("printing"); ps.remove(); window.removeEventListener("afterprint",done); }; window.addEventListener("afterprint",done); setTimeout(()=>{ window.print(); setTimeout(done,500); },120); }
+function apDafOds(){ const rows=apRows(), R=apRekap(rows), sub=`${unitCo()}  |  Per ${fmt(todayISO())}${apFltTxt()?"  |  Filter: "+apFltTxt():""}`;
+  const blob=buildSimpleOds([{name:"Rekap isi x ukuran",title:"REKAP APAR MENURUT ISI DAN UKURAN",sub,head:["Isi / Ukuran"].concat(R.uks,["Jumlah"]),widths:[5].concat(R.uks.map(()=>2.4),[2.4]),rows:R.bhs.map(b=>[b].concat(R.uks.map(u=>R.cell(b,u)),[R.rowT(b)])).concat([["Jumlah"].concat(R.uks.map(u=>R.colT(u)),[rows.length])])},
+    {name:"Rekap jenis",title:"REKAP APAR MENURUT JENIS",sub,head:["Jenis / Ukuran"].concat(R.uks,["Jumlah"]),widths:[5].concat(R.uks.map(()=>2.4),[2.4]),rows:R.jns.map(j=>[j].concat(R.uks.map(u=>R.jnUk(j,u)),[R.jn(j)]))},
+    {name:"Rincian APAR",title:"RINCIAN APAR",sub,head:["No","Barcode","No. seri","Bagian","No.","Penempatan","Isi","Ukuran","Jenis","Expire","Status","Keterangan"],widths:[1,3,3.4,4.5,1.4,6,4,2.4,2.4,2.6,3,5],rows:rows.map((a,i)=>[i+1,a.bc,a.seri&&a.seri!=="-"?a.seri:"",a.bagian||"",a.urut||"",a.penempatan||"",a.bahan||"",apUk(a),a.jenis||"",a.tglExp?fmt(a.tglExp):"",(AP_ST[a.status||"aktif"]||["–"])[0],a.ket||""])}]);
+  saveBlob("Laporan-APAR-"+todayISO()+".ods",blob,"application/vnd.oasis.opendocument.spreadsheet"); }
 function viewApar(){
   if(!S.loaded) return `<h1>Master APAR</h1><p class="muted">Memuat data…</p>`;
   const all=apList(), F=S.apF, akt=all.filter(a=>(a.status||"aktif")==="aktif"), ym=apMonth();
@@ -5076,11 +5113,10 @@ function viewApar(){
     <button class="tile ${bad?"bad":""}" data-aptile="bad"><span class="num">${bad}</span>Hasil terakhir tidak baik</button><button class="tile ${all.some(apPakaiAktif)?"warn":""}" data-aptile="isi"><span class="num">${all.filter(apPakaiAktif).length}</span>Menunggu isi ulang</button><button class="tile" data-aptile="afkir"><span class="num">${all.filter(a=>a.status==="afkir").length}</span>Afkir / rusak (gudang atas)</button></div>
    <div class="toolbar"><input type="search" id="apQ" placeholder="Cari barcode, no. seri, bagian, penempatan" value="${esc(F.q)}" aria-label="Cari APAR">
     <select id="apBag" aria-label="Bagian">${opt("","Semua bagian",F.bag)}${uniq("bagian").map(b=>opt(b,b,F.bag)).join("")}</select>
-    <select id="apJenis" aria-label="Jenis">${opt("","Semua jenis",F.jenis)}${uniq("jenis").map(b=>opt(b,b,F.jenis)).join("")}</select>
-    <select id="apBahan" aria-label="Bahan">${opt("","Semua bahan",F.bahan)}${uniq("bahan").map(b=>opt(b,b,F.bahan)).join("")}</select>
     <select id="apSt" aria-label="Status">${opt("","Semua status",F.st)}${Object.entries(AP_ST).map(([k,[l]])=>opt(k,l,F.st)).join("")}</select>
     <select id="apCek" aria-label="Pemeriksaan">${opt("","Semua",F.cek)}${opt("belum","Belum diperiksa bulan ini",F.cek)}${opt("sudah","Sudah diperiksa bulan ini",F.cek)}${opt("bad","Hasil terakhir tidak baik",F.cek)}</select></div>
-   <p class="muted" style="margin:0 0 8px">${rows.length} APAR</p>
+   ${apFltPanel()}
+   <div class="row" style="justify-content:space-between;align-items:center;margin:0 0 8px"><p class="muted" style="margin:0">${rows.length} APAR${apFltTxt()?" · "+esc(apFltTxt()):""}</p><div class="row" style="gap:6px"><button class="btn small" data-act="ap-daf-print" ${rows.length?"":"disabled"}>Cetak daftar APAR</button><button class="btn small" data-act="ap-daf-ods" ${rows.length?"":"disabled"}>Unduh rekap (.ods)</button></div></div>
    <div class="panel" style="padding:4px 8px"><div class="tablewrap"><table class="aptab"><thead><tr><th>Barcode</th><th>Bagian · no.</th><th>Penempatan</th><th>Isi</th><th>Jenis</th><th>PIC</th><th>Expire</th><th>Pemeriksaan terakhir</th><th></th></tr></thead><tbody>
     ${shown.map(a=>{ const p=apLast(a); return `<tr><td class="num"><b>${esc(a.bc)}</b>${a.seri&&a.seri!=="-"?`<div class="muted" style="font-size:12px">${esc(a.seri)}</div>`:""}</td><td>${esc(a.bagian||"–")}${a.urut?` <span class="muted">#${esc(String(a.urut).padStart(3,"0"))}</span>`:""}</td><td>${esc(a.penempatan||"–")}${a.ket?`<div class="muted" style="font-size:12px">${esc(a.ket)}</div>`:""}</td>
      <td>${esc(a.bahan||"")} ${esc(a.kap||"")} ${esc(a.sat||"")}</td><td>${esc(a.jenis||"")}${(a.status||"aktif")!=="aktif"?` <span class="chip ${AP_ST[a.status][1]}">${esc(AP_ST[a.status][0])}</span>`:""}${apIsiChip(a)}${S.unit==="ALL"?unitChip(a):""}</td><td style="font-size:13px">${esc(apPicTxt(a.bagian)||"–")}</td><td>${apExpChip(a)||"–"}</td>
@@ -5230,6 +5266,7 @@ document.addEventListener("click",ev=>{ const bg=ev.target.closest("[data-apbag]
   const pk=ev.target.closest("[data-apk]"); if(pk){ const c=apCState(); c.cek[pk.dataset.apk]=pk.dataset.v; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   const t=ev.target.closest("[data-act]"); if(!t||!t.dataset.act.startsWith("ap-")) return;
   switch(t.dataset.act){
+    case "ap-daf-print": apDafPrint(); break; case "ap-daf-ods": apDafOds(); break; case "ap-flt-reset": Object.assign(S.apF,{uk:[],bh:[],jn:[]}); S.apFOpen=true; render(); break;
     case "ap-add": dlgApar(null); break; case "ap-imp": $("#apImp").click(); break; case "ap-csv": apCsv(); break; case "ap-more": S.apLim=(S.apLim||200)+200; render(); break;
     case "ap-del": { const bc=t.dataset.bc; $("#dlg").close(); openDlg(`<header><h2>Hapus APAR ${esc(bc)}?</h2></header><div class="body"><p style="margin:0">Data dan riwayat pemeriksaan APAR ini dihapus permanen. Untuk APAR rusak, sebaiknya ubah statusnya menjadi afkir.</p></div>${foot("Hapus")}`, async ()=>{ await S.db.doc("apar/"+bc).delete(); toast("APAR dihapus."); }); break; }
     case "ap-pic-add": dlgApPic(null); break; case "ap-pic-edit": dlgApPic(+t.dataset.i); break;
@@ -5245,6 +5282,7 @@ document.addEventListener("input",ev=>{ const el=ev.target; const c=S.apC;
   if(c&&el.dataset&&el.dataset.pick==="ap-pem") c.pemNrp=el.value.trim(); if(c&&el.dataset&&el.dataset.pick==="ap-pic") c.picNrp=el.value.trim(); });
 document.addEventListener("change",ev=>{ const el=ev.target; const c=S.apC;
   if(el.id==="apImp"&&el.files[0]){ const f=el.files[0]; el.value=""; apImportFile(f); return; }
+  if(el.dataset&&el.dataset.apfk){ const k=el.dataset.apfk, L=new Set(S.apF[k]||[]); if(el.checked) L.add(el.value); else L.delete(el.value); S.apF[k]=[...L]; S.apFOpen=true; S.apLim=200; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   const m={apBag:"bag",apJenis:"jenis",apBahan:"bahan",apSt:"st",apCek:"cek"}[el.id]; if(m){ S.apF[m]=el.value; S.apLim=200; render(); return; }
   const l={apLy:"y",apLb:"bag",apLh:"hasil"}[el.id]; if(l){ S.apL[l]=el.value; render(); return; }
   if(c&&el.dataset&&el.dataset.apf&&el.type==="date") c[el.dataset.apf]=el.value; });
