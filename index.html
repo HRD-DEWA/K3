@@ -538,6 +538,7 @@ body.hprole nav.side [data-navg="track"],body.hprole nav.side .navgrp[data-navg=
 #printArea .odtdoc *{background:transparent}.odtdoc{color:#000;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.odtdoc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.odtdoc p{margin:0}.odtdoc table.odtt{border-collapse:collapse;table-layout:fixed}.odtdoc td{overflow-wrap:anywhere}.odtdoc tr{break-inside:avoid;page-break-inside:avoid}
 .apflt summary{cursor:pointer;padding:2px 0}.apfgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}.apfg{border:1px solid var(--line);border-radius:8px;padding:6px 10px 8px;margin:0;display:flex;flex-direction:column;gap:2px;max-height:240px;overflow:auto}.apfg legend{font-weight:600;font-size:13.5px;padding:0 4px}
 .aplap h2{font-family:Arial,sans-serif}.aplap .aprk{width:auto;min-width:50%}.aplap .aprk td,.aplap .aprk th{padding:1mm 2mm}.aplap .aprd td,.aplap .aprd th{font-size:7.5pt}
+.tpbag{font-size:12px;line-height:1.25;margin-top:1px}.tpklr{font-size:12.5px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.tpr7{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:end;margin:4px 0 10px}.tpr7 .f{min-width:130px}.tpr7>.btn{margin-bottom:4px}
 .ptrckt tr.g td{background:#eeeeee}.ptrlpk{margin-top:2mm}.ptrlpk th{background:#d9d9d9}.ptrckt tr{break-inside:avoid}
 .ptrlp{margin:0 0 2mm}.ptrlp b{display:block}.ptrlp div{border-bottom:.6pt solid #000;padding:.5mm 0 1mm;min-height:4mm}
 .ptrsg4{margin-top:5mm;table-layout:fixed;break-inside:avoid}.ptrsg4 td{border:0;text-align:center;vertical-align:top;width:25%}
@@ -1163,7 +1164,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.13 · 14/12/2026 (filter & laporan APAR)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.14 · 15/12/2026 (izin keluar: jam keluar & kembali)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -3004,6 +3005,20 @@ S.track=new Map(); S.tpSet=null;
 function tpKodes(){ const s=S.tpSet&&S.tpSet.kode; return ((s&&s.length)?s:TP_KODE).filter(([k])=>!isSP(k)); }
 function tpLabel(k){ const x=tpKodes().concat(TP_SP).find(a=>a[0]===k); return x?x[1]:""; }
 function nowHM(){ const d=new Date(); return pad(d.getHours())+":"+pad(d.getMinutes()); }
+function tpHasJ2(t){ return (t.kode||[]).includes("J2")||(t.tglAbsen&&(t.hari||[]).some(h=>(h.kode||[]).includes("J2"))); }
+function tpDur(a,b){ const m=x=>{ const q=/^(\d{1,2}):(\d{2})/.exec(x||""); return q?+q[1]*60+ +q[2]:null; }, A=m(a), B=m(b); if(A==null||B==null) return ""; let d=B-A; if(d<0) d+=1440; return (Math.floor(d/60)?Math.floor(d/60)+" j ":"")+(d%60)+" m"; }
+function tpBagian(r){ const k=r.nrp?kByNrp(r.nrp):null; return r.bagian||(k&&k.bagian)||""; }
+function tpKlrTxt(r,btn){ if(!(r.kode||[]).includes("J2")||(!r.jamKeluar&&!r.jamKembali)) return ""; const d=r.jamKeluar&&r.jamKembali?tpDur(r.jamKeluar,r.jamKembali):"";
+  return `<div class="tpklr">Keluar <b>${esc(r.jamKeluar||"–")}</b> · kembali ${r.jamKembali?`<b>${esc(r.jamKembali)}</b>${d?` <span class="muted">(${d})</span>`:""}`:`<span class="chip amber">belum kembali</span>${btn&&S.canWrite?` <button class="btn small" data-tpkembali="${esc(r.id)}" title="Isi jam kembali dengan jam sekarang">✓ Kembali sekarang</button>`:""}`}${r.tidakKembali?` <span class="chip gray">tidak kembali</span>`:""}</div>`; }
+function tpKeluarHtml(){ const t=S.tp; if(!tpHasJ2(t)) return ""; const v=f=>esc(t[f]||"");
+  return `<div class="tpr7"><label class="f"><span>Jam keluar</span><input type="time" data-tpf="jamKeluar" value="${v("jamKeluar")}"></label><button type="button" class="btn small" data-tpnow="jamKeluar">Sekarang</button>
+   <label class="f"><span>Jam kembali <span class="muted" style="font-weight:400">(isi saat kembali)</span></span><input type="time" data-tpf="jamKembali" value="${v("jamKembali")}"></label><button type="button" class="btn small" data-tpnow="jamKembali">Sekarang</button>
+   <label class="cb" style="align-self:end;padding-bottom:9px"><input type="checkbox" data-tpf="tidakKembali" ${t.tidakKembali?"checked":""}> <span>Tidak kembali lagi</span></label>
+   ${t.jamKeluar&&t.jamKembali?`<span class="hint" style="align-self:end;padding-bottom:9px">Lama keluar: ${tpDur(t.jamKeluar,t.jamKembali)}</span>`:""}</div>`; }
+document.addEventListener("click",async ev=>{ const n=ev.target.closest&&ev.target.closest("[data-tpnow]"); if(n){ S.tp[n.dataset.tpnow]=nowHM(); render(); return; }
+  const k=ev.target.closest&&ev.target.closest("[data-tpkembali]"); if(!k) return; const id=k.dataset.tpkembali, r=S.track.get(id); if(!r) return;
+  const d=Object.assign({},STORE["track/"+id]||r,{jamKembali:nowHM(),diubah:new Date().toISOString()}); delete d._id; delete d.id;
+  try{ await S.db.doc("track/"+id).set(d); toast(r.nama+" kembali pukul "+d.jamKembali+"."); }catch(e){ writeErr(e); } });
 function tpBlank(){ return {id:null,nrp:"",nama:"",ku:"",bagian:"",tglAbsen:"",tglAbsen2:"",alasan:"",kode:[],sp:"",spKet:"",surat:"",catatan:"",tgl:"",jam:"",hris:false,grup:""}; }
 function grupOf(k){ if(!k) return ""; const p=kbParse(k.kodeBagian); const g=p?kbShift(p.sh):""; return g||k.shift||""; }
 function tpGrup(r){ return r.grup||grupOf(kByNrp(r.nrp))||""; }
@@ -3095,7 +3110,7 @@ document.addEventListener("input",ev=>{ const el=ev.target; if(!el.dataset) retu
   if(el.dataset.tph&&el.type==="text"){ const [i,f]=el.dataset.tph.split("|"); const h=(t.hari||[])[+i]; if(h) h[f]=el.value; return; } });
 document.addEventListener("change",ev=>{ const el=ev.target; if(!el.dataset) return; const t=S.tp;
   if(el.dataset.tps&&el.type==="date"){ const [i,f]=el.dataset.tps.split("|"); const s=(t.suratL||[])[+i]; if(!s) return; s[f]=el.value; if(f==="dari"&&s.sampai&&s.sampai<s.dari) s.sampai=s.dari; tpSuratAssign(t,s); render(); return; }
-  if(el.dataset.tph&&el.tagName==="SELECT"){ const [i,f]=el.dataset.tph.split("|"); const h=(t.hari||[])[+i]; if(!h) return; if(f==="surat") h.surat=el.value; else { const k=[...(h.kode||[])]; k[f==="k0"?0:1]=el.value; h.kode=k.filter(Boolean).filter((x,j,a)=>a.indexOf(x)===j); } return; }
+  if(el.dataset.tph&&el.tagName==="SELECT"){ const [i,f]=el.dataset.tph.split("|"); const h=(t.hari||[])[+i]; if(!h) return; if(f==="surat") h.surat=el.value; else { const j=tpHasJ2(t), k=[...(h.kode||[])]; k[f==="k0"?0:1]=el.value; h.kode=k.filter(Boolean).filter((x,j,a)=>a.indexOf(x)===j); if(j!==tpHasJ2(t)) render(); } return; }
   if(el.dataset.tpf==="tglAbsen"||el.dataset.tpf==="tglAbsen2"){ setTimeout(()=>{ tpSync(S.tp); render(); },0); } });
 function viewTrack(){
   if(!S.loaded) return `<h1>Track proses</h1><p class="muted">Memuat data…</p>`;
@@ -3103,7 +3118,7 @@ function viewTrack(){
   const belum=tpList().filter(r=>!r.hris).length, ed=!!t.id;
   const v=f=>esc(t[f]||"");
   const body=rows.map((r,i)=>`<tr class="${S.tp.id===r.id?"tpedit":""}"><td class="num">${i+1}</td><td class="num">${esc(r.jam||"–")}</td><td class="num"><button class="linkbtn tpn" data-act="tp-person" data-nrp="${esc(r.nrp)}">${esc(r.nrp||"–")}</button></td><td>${esc(r.ku||"")}</td><td class="c">${esc(grupShort(tpGrup(r))||"–")}</td>
-    <td>${r.nrp?`<button type="button" class="linkbtn tpname" data-pfnrp="${esc(r.nrp)}" title="Buka profil & riwayat">${esc(r.nama)}</button>`:`<b>${esc(r.nama)}</b>`}${r.nrp?pndMark(r.nrp):""}</td><td class="num">${tpAbsen(r)||"–"}</td><td>${esc(r.alasan)}${r.catatan?`<div class="muted" style="font-size:12.5px">${esc(r.catatan)}</div>`:""}</td><td>${tpKodeChips(r)}${tpHariLines(r)}</td><td>${spChip(r)}</td><td>${tpSuratCell(r)}</td>
+    <td>${r.nrp?`<button type="button" class="linkbtn tpname" data-pfnrp="${esc(r.nrp)}" title="Buka profil & riwayat">${esc(r.nama)}</button>`:`<b>${esc(r.nama)}</b>`}${r.nrp?pndMark(r.nrp):""}${tpBagian(r)?`<div class="muted tpbag">${esc(tpBagian(r))}</div>`:""}</td><td class="num">${tpAbsen(r)||"–"}</td><td>${esc(r.alasan)}${r.catatan?`<div class="muted" style="font-size:12.5px">${esc(r.catatan)}</div>`:""}</td><td>${tpKodeChips(r)}${tpHariLines(r)}${tpKlrTxt(r,true)}</td><td>${spChip(r)}</td><td>${tpSuratCell(r)}</td>
     <td class="c"><input type="checkbox" data-tphris="${esc(r.id)}" ${r.hris?"checked":""} aria-label="Sudah diinput ke HRIS: ${esc(r.nama)}" ${S.canWrite?"":"disabled"}></td>
     <td class="num">${S.canWrite?`<button class="btn small" data-act="tp-edit" data-id="${esc(r.id)}">Ubah</button> <button class="btn small danger" data-act="tp-del" data-id="${esc(r.id)}" aria-label="Hapus">Hapus</button>`:""}</td></tr>`).join("");
   return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Track proses</h1><div class="row"><button class="btn" data-act="tp-go-riwayat">Riwayat & rekap</button></div></div>
@@ -3119,7 +3134,7 @@ function viewTrack(){
      <div class="tpr2"><label class="f"><span>Tanggal absen</span><input type="date" data-tpf="tglAbsen" value="${v("tglAbsen")}"></label>
       <label class="f"><span>Sampai tanggal</span><input type="date" data-tpf="tglAbsen2" value="${v("tglAbsen2")}" min="${v("tglAbsen")}"></label>
       <div class="tpquick">${[0,-1,-2].map(n=>{ const d=addDays(todayISO(),n); return `<button type="button" class="btn small" data-tpabs="${d}">${n===0?"Hari ini":n===-1?"Kemarin":fmt(d).slice(0,5)}</button>`; }).join("")}<button type="button" class="linkbtn" data-tpabs="">kosongkan</button></div></div>
-     ${tpDetailHtml()}
+     ${tpDetailHtml()}${tpKeluarHtml()}
      <div class="tpr6"><label class="f"><span>Surat peringatan (SP)</span><select data-tpf="sp"><option value="">Tidak ada SP</option>${TP_SP.map(([k,l])=>`<option value="${k}" ${t.sp===k?"selected":""}>${k} – ${l}</option>`).join("")}</select></label>
       <label class="f"><span>No. / keterangan SP <span class="muted" style="font-weight:400">(opsional)</span></span><input type="text" data-tpf="spKet" value="${v("spKet")}" placeholder="Misal: No. SP, pelanggaran, masa berlaku"></label></div>
      <div class="tpr4"><label class="f"><span>Tanggal proses</span><input type="date" data-tpf="tgl" value="${v("tgl")}"></label>
@@ -3143,8 +3158,8 @@ function viewTrackRiwayat(){
   if(!S.loaded) return `<h1>Riwayat track proses</h1><p class="muted">Memuat data…</p>`;
   const f=tpFilter(), rows=tpFiltered(), all=tpList(), belum=all.filter(r=>!r.hris).length, q=f.q.trim(), p=/^\d{5,}$/.test(q)?tpPerson(q):null;
   const shown=rows.slice(0,S.tpLim);
-  const body=shown.map(r=>`<tr><td class="num">${fmt(r.tgl)}<div class="muted">${esc(r.jam||"")}</div></td><td class="num"><button class="linkbtn tpn" data-act="tp-person" data-nrp="${esc(r.nrp)}">${esc(r.nrp||"–")}</button></td><td>${esc(r.ku||"")}</td><td class="c">${esc(grupShort(tpGrup(r))||"–")}</td><td>${r.nrp?`<button type="button" class="linkbtn tpname" data-pfnrp="${esc(r.nrp)}" title="Buka profil & riwayat">${esc(r.nama)}</button>`:`<b>${esc(r.nama)}</b>`}${r.nrp?pndMark(r.nrp):""}</td>
-    <td class="num">${tpAbsen(r)||"–"}</td><td>${esc(r.alasan)}${r.catatan?`<div class="muted" style="font-size:12.5px">${esc(r.catatan)}</div>`:""}</td><td>${tpKodeChips(r)}${tpHariLines(r)}</td><td>${spChip(r)}${r.spKet?`<div class="muted" style="font-size:12.5px">${esc(r.spKet)}</div>`:""}</td><td>${tpSuratCell(r)}</td>
+  const body=shown.map(r=>`<tr><td class="num">${fmt(r.tgl)}<div class="muted">${esc(r.jam||"")}</div></td><td class="num"><button class="linkbtn tpn" data-act="tp-person" data-nrp="${esc(r.nrp)}">${esc(r.nrp||"–")}</button></td><td>${esc(r.ku||"")}</td><td class="c">${esc(grupShort(tpGrup(r))||"–")}</td><td>${r.nrp?`<button type="button" class="linkbtn tpname" data-pfnrp="${esc(r.nrp)}" title="Buka profil & riwayat">${esc(r.nama)}</button>`:`<b>${esc(r.nama)}</b>`}${r.nrp?pndMark(r.nrp):""}${tpBagian(r)?`<div class="muted tpbag">${esc(tpBagian(r))}</div>`:""}</td>
+    <td class="num">${tpAbsen(r)||"–"}</td><td>${esc(r.alasan)}${r.catatan?`<div class="muted" style="font-size:12.5px">${esc(r.catatan)}</div>`:""}</td><td>${tpKodeChips(r)}${tpHariLines(r)}${tpKlrTxt(r,true)}</td><td>${spChip(r)}${r.spKet?`<div class="muted" style="font-size:12.5px">${esc(r.spKet)}</div>`:""}</td><td>${tpSuratCell(r)}</td>
     <td class="c"><input type="checkbox" data-tphris="${esc(r.id)}" ${r.hris?"checked":""} aria-label="Sudah diinput ke HRIS: ${esc(r.nama)}" ${S.canWrite?"":"disabled"}></td><td>${S.canWrite?`<button class="btn small" data-act="tp-edit" data-id="${esc(r.id)}">Ubah</button>`:""}</td></tr>`).join("");
   const kc={}; rows.forEach(r=>(r.kode||[]).forEach(k=>kc[k]=(kc[k]||0)+1));
   const opt=(v,l,cur)=>`<option value="${esc(v)}" ${cur===v?"selected":""}>${esc(l)}</option>`;
@@ -3195,13 +3210,15 @@ async function tpSave(){
   if(!t.tgl) t.tgl=todayISO(); if(!t.jam) t.jam=nowHM();
   const old=t.id?S.track.get(t.id):null, id=t.id||uidGen("tp"), now=new Date().toISOString();
   const rec={nrp:t.nrp,ku:t.ku,grup:String(t.grup||"").trim(),nama:t.nama,bagian:t.bagian||"",tglAbsen:t.tglAbsen||"",tglAbsen2:t.tglAbsen2||"",alasan:t.alasan,kode:[...t.kode],sp:t.sp||"",spKet:t.sp?t.spKet:"",surat:t.surat,catatan:t.catatan,tgl:t.tgl,jam:t.jam,hris:!!t.hris,
-    petugas:old?(old.petugas||""):(S.uid||""),dibuat:old?(old.dibuat||now):now,diubah:now}; if(old&&old.impor) rec.impor=true; if(hari){ rec.hari=hari; rec.suratL=suratL; }
+    petugas:old?(old.petugas||""):(S.uid||""),dibuat:old?(old.dibuat||now):now,diubah:now}; if(old&&old.impor) rec.impor=true;
+  if(rec.kode.includes("J2")){ rec.jamKeluar=t.jamKeluar||""; rec.jamKembali=t.jamKembali||""; rec.tidakKembali=!!t.tidakKembali; }
+  if(!rec.bagian&&rec.nrp){ const kk=kByNrp(rec.nrp); if(kk&&kk.bagian) rec.bagian=kk.bagian; } if(hari){ rec.hari=hari; rec.suratL=suratL; }
   try{ await S.db.doc("track/"+id).set(rec); }catch(e){ writeErr(e); return; }
   toast((old?"Perubahan disimpan: ":"Tersimpan: ")+rec.nama+" · "+rec.jam); S.tp=tpBlank(); S.tpDay=rec.tgl; if(S.route!=="track") go("track"); else render();
   setTimeout(()=>{ const n=document.querySelector('[data-pick="tp-nrp"]'); if(n) n.focus(); },30);
 }
-function tpCsv(){ const rows=tpFiltered().slice().reverse(); const out=[["No","NRP","KU","Grup","Nama","Bagian","Alasan","Tgl. absen","Sampai tgl.","Kode","Keterangan kode","Rincian per tanggal","SP","Keterangan SP","Surat / bukti yang diserahkan","Catatan","Tanggal proses","Jam proses","Sudah input HRIS","Petugas"]];
-  rows.forEach((r,i)=>out.push([i+1,r.nrp,r.ku,tpGrup(r),r.nama,r.bagian||"",r.alasan,r.tglAbsen?fmt(r.tglAbsen):"",r.tglAbsen2?fmt(r.tglAbsen2):"",(r.kode||[]).join(", "),(r.kode||[]).map(k=>tpLabel(k)?k+" ("+tpLabel(k)+")":k).join(", "),tpHariCsv(r),r.sp||"",r.spKet||"",r.surat,r.catatan,fmt(r.tgl),r.jam,r.hris?"Ya":"Belum",r.petugas||""]));
+function tpCsv(){ const rows=tpFiltered().slice().reverse(); const out=[["No","NRP","KU","Grup","Nama","Bagian","Alasan","Tgl. absen","Sampai tgl.","Kode","Keterangan kode","Rincian per tanggal","Jam keluar","Jam kembali","SP","Keterangan SP","Surat / bukti yang diserahkan","Catatan","Tanggal proses","Jam proses","Sudah input HRIS","Petugas"]];
+  rows.forEach((r,i)=>out.push([i+1,r.nrp,r.ku,tpGrup(r),r.nama,r.bagian||"",r.alasan,r.tglAbsen?fmt(r.tglAbsen):"",r.tglAbsen2?fmt(r.tglAbsen2):"",(r.kode||[]).join(", "),(r.kode||[]).map(k=>tpLabel(k)?k+" ("+tpLabel(k)+")":k).join(", "),tpHariCsv(r),r.jamKeluar||"",r.jamKembali||(r.tidakKembali?"tidak kembali":""),r.sp||"",r.spKet||"",r.surat,r.catatan,fmt(r.tgl),r.jam,r.hris?"Ya":"Belum",r.petugas||""]));
   const f=tpFilter(); exportCsv("track-proses-"+(f.dari||"awal")+"_sd_"+(f.sampai||todayISO())+".csv",out); }
 function tpImport(p){
   const d=(p&&p.data)||{}, keys=Object.keys(d).filter(k=>/^track\/[^/]+$/.test(k)); if(!keys.length){ toast("File ini tidak berisi data track proses."); return; }
@@ -3256,7 +3273,7 @@ document.addEventListener("change",async ev=>{ const el=ev.target;
   if(el.id==="tpDari"){ tpFilter().dari=el.value; S.tpLim=200; render(); return; }
   if(el.id==="tpSampai"){ tpFilter().sampai=el.value; S.tpLim=200; render(); return; }
   if(el.id==="tpKode"){ tpFilter().kode=el.value; S.tpLim=200; render(); return; }
-  if(el.dataset&&el.dataset.tpkode!=null){ const v=[...document.querySelectorAll("[data-tpkode]")].map(x=>x.value); S.tp.kode=v.concat((S.tp.kode||[]).slice(2)).filter((k,i,arr)=>k&&arr.indexOf(k)===i); return; }
+  if(el.dataset&&el.dataset.tpkode!=null){ const v=[...document.querySelectorAll("[data-tpkode]")].map(x=>x.value); const j=tpHasJ2(S.tp); S.tp.kode=v.concat((S.tp.kode||[]).slice(2)).filter((k,i,arr)=>k&&arr.indexOf(k)===i); if(j!==tpHasJ2(S.tp)){ if(!S.tp.jamKeluar&&tpHasJ2(S.tp)) S.tp.jamKeluar=nowHM(); render(); } return; }
   if(el.id==="tpSp"){ tpFilter().sp=el.value; S.tpLim=200; render(); return; }
   if(el.id==="tpHris"){ tpFilter().hris=el.value; S.tpLim=200; render(); return; }
   if(el.id==="tpImport"&&el.files[0]){ const fr=new FileReader(); fr.onload=()=>{ let p; try{ p=JSON.parse(fr.result); }catch(x){ toast("File tidak dapat dibaca. Pilih file impor track proses (.json)."); return; } tpImport(p); }; fr.readAsText(el.files[0]); el.value=""; }
