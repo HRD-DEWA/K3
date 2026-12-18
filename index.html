@@ -1164,7 +1164,7 @@ function backupReminder(){
 function viewBackup(){
   const lb=lastBackup(); const n=S.list.size;
   const nr=[...S.list.values()].reduce((a,k)=>a+(k.riwayat||[]).length,0), ni=S.inc.size;
-  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.14 · 15/12/2026 (izin keluar: jam keluar & kembali)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
+  return `<h1>Backup data</h1><p class="muted" style="margin:-6px 0 12px;font-size:13px">Versi program: <b>V13.15 · 18/12/2026 (kosongkan data APAR)</b></p><p class="sub">Semua data tersimpan di komputer ini (${esc(STORAGE_LABEL)}). Simpan salinannya secara rutin.</p>
    <section class="panel"><h2>Simpan backup</h2>
     <p style="margin-top:0">${n} karyawan, ${nr} catatan penerimaan APD, ${ni} kejadian kecelakaan kerja, ${S.kotak.size} kotak P3K. Backup terakhir: <b>${lb?fmt(lb.slice(0,10)):"belum pernah"}</b>.</p>
     <p class="muted">File backup (.json) berisi seluruh data. Simpan di flashdisk atau folder bersama, minimal seminggu sekali.</p>${lb&&daysBetween(lb.slice(0,10),todayISO())>7?`<div class="banner" style="margin:0 0 10px">File backup terakhir sudah ${daysBetween(lb.slice(0,10),todayISO())} hari lalu. Sebaiknya simpan backup baru sekarang.</div>`:""}
@@ -5119,12 +5119,26 @@ function apDafOds(){ const rows=apRows(), R=apRekap(rows), sub=`${unitCo()}  |  
     {name:"Rekap jenis",title:"REKAP APAR MENURUT JENIS",sub,head:["Jenis / Ukuran"].concat(R.uks,["Jumlah"]),widths:[5].concat(R.uks.map(()=>2.4),[2.4]),rows:R.jns.map(j=>[j].concat(R.uks.map(u=>R.jnUk(j,u)),[R.jn(j)]))},
     {name:"Rincian APAR",title:"RINCIAN APAR",sub,head:["No","Barcode","No. seri","Bagian","No.","Penempatan","Isi","Ukuran","Jenis","Expire","Status","Keterangan"],widths:[1,3,3.4,4.5,1.4,6,4,2.4,2.4,2.6,3,5],rows:rows.map((a,i)=>[i+1,a.bc,a.seri&&a.seri!=="-"?a.seri:"",a.bagian||"",a.urut||"",a.penempatan||"",a.bahan||"",apUk(a),a.jenis||"",a.tglExp?fmt(a.tglExp):"",(AP_ST[a.status||"aktif"]||["–"])[0],a.ket||""])}]);
   saveBlob("Laporan-APAR-"+todayISO()+".ods",blob,"application/vnd.oasis.opendocument.spreadsheet"); }
+function dlgApClear(){ if(!S.isAdmin){ toast("Hanya admin yang dapat mengosongkan data APAR."); return; } const all=[...S.apar.values()], nPem=all.reduce((a,x)=>a+(x.pemeriksaan||[]).length,0), np=apPics().length;
+  const cnt=st=>all.filter(a=>(a.status||"aktif")===st).length;
+  openDlg(`<header><h2>Kosongkan data APAR?</h2></header><div class="body">
+   <p style="margin:0 0 8px">Semua data di Master APAR akan <b>dihapus permanen</b> dari semua perangkat yang tersinkron:</p>
+   <div class="msplan"><span><b>${all.length}</b>APAR</span><span><b>${cnt("aktif")}</b>aktif</span><span><b>${cnt("afkir")}</b>afkir</span>${cnt("dipinjam")?`<span><b>${cnt("dipinjam")}</b>dipinjamkan</span>`:""}<span><b>${nPem}</b>catatan pemeriksaan</span></div>
+   <p class="hint" style="margin:8px 0">Riwayat pemeriksaan setiap APAR ikut terhapus. Titik APAR di Peta K3 tetap ada, tetapi hubungannya ke barcode APAR akan terlepas sampai data diimpor lagi dengan barcode yang sama.</p>
+   ${np?`<label class="cb"><input type="checkbox" name="pic"> <span>Hapus juga daftar PIC APAR (${np} orang)</span></label>`:""}
+   <div class="row" style="gap:8px;align-items:center;margin:10px 0"><button type="button" class="btn" data-act="ap-clear-bk">⬇ Unduh backup dulu</button><span class="hint">Sangat disarankan sebelum mengosongkan.</span></div>
+   <label class="f"><span>Ketik <b>KOSONGKAN</b> untuk konfirmasi</span><input type="text" name="ok" autocomplete="off" placeholder="KOSONGKAN"></label></div>${foot("Kosongkan data APAR")}`, async f=>{
+    if(f.ok.value.trim().toUpperCase()!=="KOSONGKAN"){ toast("Ketik KOSONGKAN untuk konfirmasi."); f.ok.focus(); return false; }
+    const keys=[...S.apar.keys()]; let n=0; toast("Menghapus "+keys.length+" data APAR…");
+    for(const k of keys){ try{ await S.db.doc("apar/"+k).delete(); n++; }catch(e){ console.error(e); } }
+    if(f.pic&&f.pic.checked) await S.db.doc("pengaturan/aparpic").set({list:[]});
+    S.apF=Object.assign(S.apF,{q:"",bag:"",uk:[],bh:[],jn:[]}); toast(`Data APAR dikosongkan: ${n} APAR dihapus${f.pic&&f.pic.checked?", PIC APAR dihapus":""}.`); render(); }); }
 function viewApar(){
   if(!S.loaded) return `<h1>Master APAR</h1><p class="muted">Memuat data…</p>`;
   const all=apList(), F=S.apF, akt=all.filter(a=>(a.status||"aktif")==="aktif"), ym=apMonth();
   const belum=akt.filter(a=>!apChecked(a,ym)).length, bad=akt.filter(a=>apBad(apLast(a)).length).length, rows=apRows(), shown=rows.slice(0,S.apLim||200);
   const uniq=k=>[...new Set(all.map(a=>a[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),"id")), opt=(v,l,c)=>`<option value="${esc(v)}" ${c===v?"selected":""}>${esc(l)}</option>`;
-  return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Master APAR</h1><div class="row" style="gap:6px">${S.canWrite?`<button class="btn primary" data-act="ap-add">Tambah APAR</button><button class="btn" data-act="ap-imp">Impor database (.ods/.xlsx)</button><input type="file" id="apImp" accept=".ods,.xlsx,.csv" hidden>`:""}<button class="btn" data-act="ap-csv">Ekspor CSV</button></div></div>
+  return `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h1>Master APAR</h1><div class="row" style="gap:6px">${S.canWrite?`<button class="btn primary" data-act="ap-add">Tambah APAR</button><button class="btn" data-act="ap-imp">Impor database (.ods/.xlsx)</button><input type="file" id="apImp" accept=".ods,.xlsx,.csv" hidden>`:""}${S.isAdmin&&S.apar.size?`<button class="btn danger" data-act="ap-clear-all">Kosongkan data APAR</button>`:""}<button class="btn" data-act="ap-csv">Ekspor CSV</button></div></div>
    <p class="sub">${all.length} tabung tercatat · ${akt.length} aktif. APAR di penempatan <b>Gudang atas</b> otomatis berstatus afkir/rusak dan tidak masuk jadwal pemeriksaan.</p>
    <div class="tiles"><button class="tile" data-aptile="aktif"><span class="num">${akt.length}</span>APAR aktif</button><button class="tile ${belum?"warn":""}" data-aptile="belum"><span class="num">${belum}</span>Belum diperiksa ${esc(kxPeriod(ym))}</button>
     <button class="tile ${bad?"bad":""}" data-aptile="bad"><span class="num">${bad}</span>Hasil terakhir tidak baik</button><button class="tile ${all.some(apPakaiAktif)?"warn":""}" data-aptile="isi"><span class="num">${all.filter(apPakaiAktif).length}</span>Menunggu isi ulang</button><button class="tile" data-aptile="afkir"><span class="num">${all.filter(a=>a.status==="afkir").length}</span>Afkir / rusak (gudang atas)</button></div>
@@ -5286,6 +5300,7 @@ document.addEventListener("click",ev=>{ const bg=ev.target.closest("[data-apbag]
     case "ap-daf-print": apDafPrint(); break; case "ap-daf-ods": apDafOds(); break; case "ap-flt-reset": Object.assign(S.apF,{uk:[],bh:[],jn:[]}); S.apFOpen=true; render(); break;
     case "ap-add": dlgApar(null); break; case "ap-imp": $("#apImp").click(); break; case "ap-csv": apCsv(); break; case "ap-more": S.apLim=(S.apLim||200)+200; render(); break;
     case "ap-del": { const bc=t.dataset.bc; $("#dlg").close(); openDlg(`<header><h2>Hapus APAR ${esc(bc)}?</h2></header><div class="body"><p style="margin:0">Data dan riwayat pemeriksaan APAR ini dihapus permanen. Untuk APAR rusak, sebaiknya ubah statusnya menjadi afkir.</p></div>${foot("Hapus")}`, async ()=>{ await S.db.doc("apar/"+bc).delete(); toast("APAR dihapus."); }); break; }
+    case "ap-clear-all": dlgApClear(); break; case "ap-clear-bk": doBackup(); break;
     case "ap-pic-add": dlgApPic(null); break; case "ap-pic-edit": dlgApPic(+t.dataset.i); break;
     case "ap-pic-del": { const pics=clone(apPics()), p=pics[+t.dataset.i]; openDlg(`<header><h2>Hapus PIC ${esc(p.nama)}?</h2></header>${foot("Hapus")}`, async ()=>{ pics.splice(+t.dataset.i,1); await S.db.doc("pengaturan/aparpic").set({list:pics}); }); break; }
     case "ap-cek-close": apCState().bc=""; render(); break;
